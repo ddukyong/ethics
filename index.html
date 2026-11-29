@@ -1120,7 +1120,7 @@ input,textarea,select{max-width:100%}
 <script src="qrcode.js"></script>
 <script>
 /* 새 버전 알림: version.json이 바뀌면 화면 아래에 [새로 고침] 안내 */
-const APP_VER = "202611130226";
+const APP_VER = "202611291304";
 async function checkVer(){ try{ const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" }); if(!r.ok) return; const v = (await r.json()).v;
   if(v && v !== APP_VER && typeof me !== "undefined" && me && (me.teacher || (me.back && me.back.teacher))) document.getElementById("verBar").hidden = false; }catch(e){} }
 setTimeout(checkVer, 5000); setInterval(checkVer, 60000);
@@ -1522,7 +1522,7 @@ $("teacherToggle").onclick = () => {
 function saveMe(){ try{ localStorage.setItem(LS, JSON.stringify(me)); }catch(e){} }
 const whoText = () => me.teacher ? (tmode === "moum" ? `선생님 · ${me.moum}모둠 보는 중` : "선생님") : `${me.moum}모둠 ${me.sid} ${me.name}`;
 $("joinBtn").onclick = async () => {
-  if(!asTeacher && typeof fsOk !== "undefined" && fsOk && !appleWebKit && !fsEl()){ fsAuto = true; fsEnter(); }
+  if(!asTeacher && typeof fsOk !== "undefined" && fsOk && !appleWebKit && !touchDev && !fsEl()){ fsAuto = true; fsEnter(); }
   me = asTeacher ? { code:$("jcode").value.trim(), moum:"1", sid:"", name:"선생님", teacher:true, key:$("jkey").value.trim() }
                  : { code:$("jcode").value.trim(), moum:$("jmoum").value, sid:$("jsid").value.trim(), name:$("jname").value.trim() };
   $("joinBtn").disabled = true; $("joinMsg").textContent = "들어가는 중…";
@@ -3045,12 +3045,14 @@ let fsWas = false, fsAuto = false, splitAway = false;
 const UA = navigator.userAgent;
 const appleWebKit = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
   || (/Safari/.test(UA) && /AppleWebKit/.test(UA) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|Android|SamsungBrowser/.test(UA));
-const fsNeed = () => lockOn() && typeof fsOk !== "undefined" && fsOk && !appleWebKit;
+/* 태블릿·휴대폰(손가락 터치가 주 입력)은 화면 키보드가 뜰 때 전체 화면이 풀리거나 입력이 막히는 기기가 있어 → 전체 화면을 강제하지 않고, 앱 전환·화면 분할만 기록 */
+var touchDev = matchMedia("(pointer:coarse)").matches;
+const fsNeed = () => lockOn() && typeof fsOk !== "undefined" && fsOk && !appleWebKit && !touchDev;
 /* 태블릿 화면 분할 알아채기: 앱 창이 화면 폭보다 많이 좁아지면 분할로 봄 (전체 화면을 강제하지 않는 기기용) */
+/* 화면 키보드가 뜨면 창 높이가 줄어 가로·세로를 잘못 볼 수 있어 → 높이는 쓰지 않고, 창 폭이 화면의 짧은 변보다 많이 좁을 때만 분할로 봄 */
 function splitNow(){
-  if(!matchMedia("(pointer:coarse)").matches || Math.min(screen.width, screen.height) < 600) return false;
-  const full = innerWidth > innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-  return innerWidth < full * 0.85;
+  if(!touchDev || Math.min(screen.width, screen.height) < 600) return false;
+  return innerWidth < Math.min(screen.width, screen.height) * 0.8;
 }
 function splitCheck(){
   if(!lockOn() || fsNeed()){ if(splitAway){ splitAway = false; fsGate(); } return; }
