@@ -1120,7 +1120,7 @@ input,textarea,select{max-width:100%}
 <script src="qrcode.js"></script>
 <script>
 /* 새 버전 알림: version.json이 바뀌면 화면 아래에 [새로 고침] 안내 */
-const APP_VER = "202611291304";
+const APP_VER = "202611291310";
 async function checkVer(){ try{ const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" }); if(!r.ok) return; const v = (await r.json()).v;
   if(v && v !== APP_VER && typeof me !== "undefined" && me && (me.teacher || (me.back && me.back.teacher))) document.getElementById("verBar").hidden = false; }catch(e){} }
 setTimeout(checkVer, 5000); setInterval(checkVer, 60000);
@@ -3049,10 +3049,10 @@ const appleWebKit = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === "MacI
 var touchDev = matchMedia("(pointer:coarse)").matches;
 const fsNeed = () => lockOn() && typeof fsOk !== "undefined" && fsOk && !appleWebKit && !touchDev;
 /* 태블릿 화면 분할 알아채기: 앱 창이 화면 폭보다 많이 좁아지면 분할로 봄 (전체 화면을 강제하지 않는 기기용) */
-/* 화면 키보드가 뜨면 창 높이가 줄어 가로·세로를 잘못 볼 수 있어 → 높이는 쓰지 않고, 창 폭이 화면의 짧은 변보다 많이 좁을 때만 분할로 봄 */
+/* 화면 키보드가 뜨면 창 높이가 줄어 가로·세로를 잘못 볼 수 있어 → 높이는 쓰지 않고, 창 폭이 화면 짧은 변의 90%보다 좁을 때만 분할로 봄 */
 function splitNow(){
   if(!touchDev || Math.min(screen.width, screen.height) < 600) return false;
-  return innerWidth < Math.min(screen.width, screen.height) * 0.8;
+  return innerWidth < Math.min(screen.width, screen.height) * 0.9;
 }
 function splitCheck(){
   if(!lockOn() || fsNeed()){ if(splitAway){ splitAway = false; fsGate(); } return; }
