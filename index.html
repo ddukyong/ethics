@@ -119,7 +119,7 @@ button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .pl-stu{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--hair);border-radius:10px;padding:8px 10px;margin:3px 0;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer}
 .pl-stu[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
 .pl-tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}
-.pl-tag.s0{background:var(--soft,#eee);color:var(--muted)} .pl-tag.s1{background:#FFE3E3;color:#C92A2A} .pl-tag.s2{background:#E7F5FF;color:#1864AB} .pl-tag.s3{background:#D3F9D8;color:#2B8A3E}
+.pl-tag.s4{background:#F1F3F5;color:#868E96} .pl-tag.s0{background:var(--soft,#eee);color:var(--muted)} .pl-tag.s1{background:#FFE3E3;color:#C92A2A} .pl-tag.s2{background:#E7F5FF;color:#1864AB} .pl-tag.s3{background:#D3F9D8;color:#2B8A3E}
 .pl-doc{background:var(--paper);border:1px solid var(--hair);border-radius:14px;padding:16px 18px;display:grid;gap:12px;min-width:0}
 .pl-doc h3{margin:0;font-size:19px}
 .pl-sec{border-top:1px dashed var(--hair);padding-top:10px}
@@ -127,6 +127,12 @@ button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .pl-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.6;margin:3px 0}
 @media (max-width:560px){ .pl-row{grid-template-columns:1fr} }
 .pl-row span:first-child{color:var(--muted);font-size:13px}
+.pl-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media (max-width:700px){ .pl-sum{grid-template-columns:1fr} }
+.pl-box{border-radius:12px;padding:10px 14px;display:grid;gap:4px;align-content:start;color:#16150F}
+.pl-box.ok{background:#EBFBEE;border:1.5px solid #8CE99A} .pl-box.no{background:#FFF5F5;border:1.5px solid #FFA8A8}
+.pl-box p{margin:0;font-size:14px;line-height:1.7}
+.pl-box button{justify-self:start;color:#16150F}
 .pl-fb{background:#FFF9DB;border:1.5px solid #FAB005;border-radius:12px;padding:12px 14px;display:grid;gap:8px;color:#16150F}
 .pl-fb textarea{min-height:120px}
 .pl-chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -1145,7 +1151,7 @@ input,textarea,select{max-width:100%}
 <script src="qrcode.js"></script>
 <script>
 /* 새 버전 알림: version.json이 바뀌면 화면 아래에 [새로 고침] 안내 */
-const APP_VER = "202612010933";
+const APP_VER = "202612010935";
 async function checkVer(){ try{ const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" }); if(!r.ok) return; const v = (await r.json()).v;
   if(v && v !== APP_VER && typeof me !== "undefined" && me && (me.teacher || (me.back && me.back.teacher))) document.getElementById("verBar").hidden = false; }catch(e){} }
 setTimeout(checkVer, 5000); setInterval(checkVer, 60000);
@@ -1420,9 +1426,10 @@ $("tReport").onclick = () => setTMode("report");
 $("tRefl").onclick = () => setTMode("refl");
 $("tPlans").onclick = () => setTMode("plans");
 /* ===== 교사: 탐구 계획서 보고 피드백 주기 ===== */
-let PLANS = null, planSel = "";
+let PLANS = null, planSel = "", planFilter = "all";
 const tParse = t => { const m = String(t || "").match(/(\d+)\D+(\d+)\D+(\d+):(\d+)/); return m ? ((+m[1] * 100 + +m[2]) * 10000 + +m[3] * 100 + +m[4]) : 0; };
-const planState = f => !f.s5sub ? [0, "작성 중"] : !f.t5fb ? [1, "피드백 필요"] : ((f.s5subTs && f.t5fbTs) ? +f.s5subTs > +f.t5fbTs : tParse(f.s5sub) > tParse(f.t5fbAt)) ? [3, "다시 제출함"] : [2, "피드백 보냄"];
+const hasPlan = f => Object.keys(f).some(k => /^s5/.test(k) && k !== "s5sub" && k !== "s5subTs" && String(f[k]).trim());
+const planState = f => !f.s5sub ? (hasPlan(f) ? [0, "작성 중"] : [4, "시작 안 함"]) : !f.t5fb ? [1, "피드백 필요"] : ((f.s5subTs && f.t5fbTs) ? +f.s5subTs > +f.t5fbTs : tParse(f.s5sub) > tParse(f.t5fbAt)) ? [3, "다시 제출함"] : [2, "피드백 보냄"];
 async function loadPlans(){
   $("plans").innerHTML = '<p class="hint" style="margin-top:18px">불러오는 중…</p>';
   try{ const d = await api({ action:"plans" }); PLANS = d.rows || []; }
@@ -1433,8 +1440,12 @@ async function loadPlans(){
 const FB_CHIPS = ["탐구 주제의 지역·대상을 더 좁혀 보세요.", "공간 불평등인 이유(생활의 필요·기회 차이·구조적 원인)를 더 구체적으로 써 보세요.", "하위 질문이 탐구 질문에 답하는 데 어떻게 쓰이는지 다시 확인해 보세요.", "찾을 자료를 기관 통계·보고서처럼 구체적으로 정해 보세요.", "해결 방향을 구조적 원인과 짝지어 보세요.", "과학적 원리를 탐구하는 하위 질문을 하나 넣어 보면 탐구가 깊어져요.", "아주 잘 짰어요! 이대로 조사를 시작해도 좋아요."];
 function drawPlans(){
   if(!PLANS) return;
-  const by = {}; PLANS.forEach(r => (by[r.moum || "-"] ||= []).push(r));
+  const isSub = r => !!r.f.s5sub;
+  const shown = PLANS.filter(r => planFilter === "all" || (planFilter === "sub" ? isSub(r) : !isSub(r)));
+  const by = {}; shown.forEach(r => (by[r.moum || "-"] ||= []).push(r));
   const cnt = k => PLANS.filter(r => planState(r.f)[0] === k).length;
+  const subs = PLANS.filter(isSub), nots = PLANS.filter(r => !isSub(r));
+  const nameList = rs => rs.map(r => `${r.moum}모둠 ${dn(r.uid)}`).join(", ");
   const cur = PLANS.find(r => r.uid === planSel);
   const row = (lab, k, f) => { const v = String(f[k] || "").trim(); return `<div class="pl-row"><span>${lab}</span><span>${v ? esc(v).replace(/\n/g, "<br>") : '<span class="hint">-</span>'}</span></div>`; };
   const doc = r => { const f = r.f, st = planState(f);
@@ -1450,11 +1461,16 @@ function drawPlans(){
         <textarea id="pfbText" maxlength="2000" placeholder="학생 화면의 탐구 계획서 맨 위에 그대로 보여요. 고칠 곳을 구체적으로 적어 주세요.">${esc(f.t5fb || "")}</textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" data-act="pfbSend">피드백 보내기</button><button class="ghost" data-act="pfbNext">다음 학생 →</button></div></div></div>`; };
   $("plans").innerHTML = `<div class="repbar"><b class="bh" style="font-size:18px">탐구 계획서 피드백</b>
-      <span class="hint">작성 중 ${cnt(0)} · 피드백 필요 ${cnt(1)} · 피드백 보냄 ${cnt(2)} · 다시 제출함 ${cnt(3)}</span>
+      <span class="hint">제출 ${subs.length}명 · 미제출 ${nots.length}명 (작성 중 ${cnt(0)}, 시작 안 함 ${cnt(4)}) · 피드백 필요 ${cnt(1)} · 피드백 보냄 ${cnt(2)} · 다시 제출함 ${cnt(3)}</span>
       <button class="ghost" data-act="plansReload">새로 고침</button></div>
+    <div class="pl-sum">
+      <div class="pl-box ok"><b>✅ 제출함 ${subs.length}명</b><p>${subs.length ? esc(nameList(subs)) : "아직 없어요"}</p></div>
+      <div class="pl-box no"><b>⏳ 미제출 ${nots.length}명</b><p>${nots.length ? esc(nameList(nots)) : "모두 제출했어요 🎉"}</p>${nots.length ? `<button class="ghost mini" data-act="copyNots">미제출 명단 복사</button>` : ""}</div>
+    </div>
+    <div class="srcpick" style="margin:12px 0 0">${[["all", `전체 ${PLANS.length}`], ["sub", `제출함 ${subs.length}`], ["not", `미제출 ${nots.length}`]].map(([k, n]) => `<button data-act="planFilter" data-id="${k}" aria-pressed="${k === planFilter}">${n}</button>`).join("")}</div>
     ${PLANS.length ? `<div class="pl-wrap"><div class="pl-list">${Object.entries(by).map(([m, rs]) => `<div class="pl-group"><b>${esc(m)}모둠</b>${rs.map(r => { const st = planState(r.f); return `<button class="pl-stu" data-act="planPick" data-id="${esc(r.uid)}" aria-pressed="${r.uid === planSel}"><span>${esc(dn(r.uid))}</span><span class="pl-tag s${st[0]}">${st[1]}</span></button>`; }).join("")}</div>`).join("")}</div>
-      <div>${cur ? doc(cur) : '<p class="empty">왼쪽에서 학생 이름을 누르면 탐구 계획서가 보여요.</p>'}</div></div>`
-      : '<p class="empty" style="margin-top:18px">아직 탐구 계획서를 쓴 학생이 없어요.</p>'}`;
+      <div>${cur ? (hasPlan(cur.f) || cur.f.s5sub ? doc(cur) : `<p class="empty">${esc(cur.moum)}모둠 ${esc(dn(cur.uid))} 학생은 아직 탐구 계획서를 쓰기 시작하지 않았어요.</p>`) : '<p class="empty">왼쪽에서 학생 이름을 누르면 탐구 계획서가 보여요.</p>'}</div></div>`
+      : '<p class="empty" style="margin-top:18px">아직 앱에 들어온 학생이 없어요.</p>'}`;
 }
 
 /* ===== 교사: 배움 정리 모아 보기 (키워드별) ===== */
@@ -2751,7 +2767,7 @@ document.addEventListener("click", async e => {
     drawPend(); return; }
   const b = e.target.closest("[data-act]"); if(!b || !S) return;
   const { act, id, g } = b.dataset;
-  if(me.preview && !["showSrcQ","boardSel","boardRefresh","copy","copyText","pvAs","pvBack","tGo","tRep","rflTab","rflKey","rflReload","rflView","planPick","plansReload","fbChip","pfbNext","cmtKind","zoneHelp","warmRank"].includes(act)){ toast(PVMSG); return; }
+  if(me.preview && !["showSrcQ","boardSel","boardRefresh","copy","copyText","pvAs","pvBack","tGo","tRep","rflTab","rflKey","rflReload","rflView","planPick","plansReload","fbChip","pfbNext","planFilter","copyNots","cmtKind","zoneHelp","warmRank"].includes(act)){ toast(PVMSG); return; }
   if(act === "pvAs"){ startPreview(id); return; }
   if(act === "warmAdd"){ warmAdd(); return; }
   if(act === "warmRank"){ warmRank(); return; }
@@ -2784,6 +2800,8 @@ document.addEventListener("click", async e => {
   if(act === "tGo"){ openMoum(id); return; }
   if(act === "planPick"){ planSel = id; drawPlans(); window.scrollTo({ top: $("plans").offsetTop - 10, behavior: "smooth" }); return; }
   if(act === "plansReload"){ loadPlans(); return; }
+  if(act === "planFilter"){ planFilter = id; drawPlans(); return; }
+  if(act === "copyNots"){ const t = PLANS.filter(r => !r.f.s5sub).map(r => `${r.moum}모둠 ${dn(r.uid)}`).join("\n"); try{ await navigator.clipboard.writeText(t); toast("미제출 명단을 복사했어요", true); }catch(e){ toast("복사하지 못했어요"); } return; }
   if(act === "fbChip"){ const t = $("pfbText"); if(t){ t.value = (t.value.trim() ? t.value.replace(/\s+$/, "") + "\n" : "") + "· " + FB_CHIPS[+id]; t.focus(); } return; }
   if(act === "pfbNext"){ const i = PLANS.findIndex(r => r.uid === planSel); const nx = PLANS.slice(i + 1).concat(PLANS.slice(0, i + 1)).find(r => planState(r.f)[0] === 1 || planState(r.f)[0] === 3); if(nx){ planSel = nx.uid; drawPlans(); } else toast("피드백을 기다리는 학생이 더 없어요"); return; }
   if(act === "pfbSend"){ const r = PLANS.find(x => x.uid === planSel); if(!r) return; const text = $("pfbText").value.trim();
