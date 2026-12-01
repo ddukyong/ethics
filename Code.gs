@@ -148,8 +148,13 @@ function handle_(p){
         .map(r => { let pp = {}; try{ pp = JSON.parse(r[2] || "{}") || {}; }catch(e){} const f = pp.f || {}, out = {};
           Object.keys(f).forEach(k => { if(/^(s5|s6|t5)/.test(k)) out[k] = String(f[k]).slice(0, 3000); });
           return { uid:String(r[1]), moum:String(pp.moum || ""), f:out }; })
-        .filter(x => Object.keys(x.f).some(k => /^s5/.test(k) && String(x.f[k]).trim()))
-        .sort((a, b) => a.moum.localeCompare(b.moum) || a.uid.localeCompare(b.uid));
+        .filter(x => /^\S+\s+\S+/.test(x.uid));
+      const seen = {}; rows.forEach(x => { seen[x.uid] = 1; });
+      for(let m = 1; m <= MOUMS; m++){
+        const st = load_(code, String(m));
+        (st.mem || []).forEach(u => { if(u && !seen[u] && /^\S+\s+\S+/.test(u)){ seen[u] = 1; rows.push({ uid:String(u), moum:String(m), f:{} }); } });
+      }
+      rows.sort((a, b) => a.moum.localeCompare(b.moum, undefined, { numeric:true }) || a.uid.localeCompare(b.uid));
       return { ok:true, rows };
     }
     case "pfb": {
