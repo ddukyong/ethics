@@ -97,6 +97,7 @@ function handle_(p){
         if(/sub$/.test(f)){
           const on = !!p.val;
           pp.f[f] = on ? Utilities.formatDate(new Date(), "Asia/Seoul", "M월 d일 HH:mm") : "";
+          if(f === "s5sub" && on) pp.f.s5subTs = String(Date.now());
           submitted = on;
         } else {
           pp.f[f] = String(p.val == null ? "" : p.val).slice(0, 3000);
@@ -138,6 +139,35 @@ function handle_(p){
       const states = [];
       for(let m = 1; m <= MOUMS; m++) states.push(load_(code, String(m)));
       return { ok:true, states };
+    }
+    case "plans": {
+      checkTeacher_(p.key);
+      const sh = book_().getSheetByName("개인상태");
+      const rows = !sh || sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues()
+        .filter(r => String(r[0]) === code)
+        .map(r => { let pp = {}; try{ pp = JSON.parse(r[2] || "{}") || {}; }catch(e){} const f = pp.f || {}, out = {};
+          Object.keys(f).forEach(k => { if(/^(s5|s6|t5)/.test(k)) out[k] = String(f[k]).slice(0, 3000); });
+          return { uid:String(r[1]), moum:String(pp.moum || ""), f:out }; })
+        .filter(x => Object.keys(x.f).some(k => /^s5/.test(k) && String(x.f[k]).trim()))
+        .sort((a, b) => a.moum.localeCompare(b.moum) || a.uid.localeCompare(b.uid));
+      return { ok:true, rows };
+    }
+    case "pfb": {
+      checkTeacher_(p.key);
+      const target = String(p.uid || "").slice(0, 60), text = String(p.text == null ? "" : p.text).slice(0, 2000);
+      if(!target) throw new Error("학생을 골라 주세요.");
+      const lock = LockService.getScriptLock();
+      lock.waitLock(20000);
+      let pp;
+      try{
+        pp = loadP_(code, target);
+        pp.f.t5fb = text;
+        pp.f.t5fbAt = text.trim() ? Utilities.formatDate(new Date(), "Asia/Seoul", "M월 d일 HH:mm") : "";
+        pp.f.t5fbTs = text.trim() ? String(Date.now()) : "";
+        pp.v++; saveP_(code, target, pp);
+      } finally { lock.releaseLock(); }
+      try{ sheet_("계획서피드백", ["시각", "반", "학생", "피드백"]).appendRow([new Date(), cls.name, target, text]); }catch(err){ console.error(err); }
+      return { ok:true, at:pp.f.t5fbAt };
     }
     case "reflect": {
       checkTeacher_(p.key);

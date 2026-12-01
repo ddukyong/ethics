@@ -112,6 +112,29 @@ button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .dpill small{font-weight:400;color:var(--muted)}
 .dpill.ok{background:var(--soft);border-color:var(--ink)}
 .repbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.pl-wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}
+@media (max-width:820px){ .pl-wrap{grid-template-columns:1fr} }
+.pl-list{display:grid;gap:10px;align-content:start;align-self:start;position:sticky;top:10px;max-height:calc(100vh - 40px);overflow:auto}
+.pl-group b{display:block;font-size:13px;color:var(--muted);margin:4px 2px}
+.pl-stu{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:var(--paper);border:1.5px solid var(--hair);border-radius:10px;padding:8px 10px;margin:3px 0;font:inherit;font-size:14.5px;color:var(--ink);cursor:pointer}
+.pl-stu[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--ink)}
+.pl-tag{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.pl-tag.s0{background:var(--soft,#eee);color:var(--muted)} .pl-tag.s1{background:#FFE3E3;color:#C92A2A} .pl-tag.s2{background:#E7F5FF;color:#1864AB} .pl-tag.s3{background:#D3F9D8;color:#2B8A3E}
+.pl-doc{background:var(--paper);border:1px solid var(--hair);border-radius:14px;padding:16px 18px;display:grid;gap:12px;min-width:0}
+.pl-doc h3{margin:0;font-size:19px}
+.pl-sec{border-top:1px dashed var(--hair);padding-top:10px}
+.pl-sec h4{margin:0 0 6px;font-size:14.5px}
+.pl-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.6;margin:3px 0}
+@media (max-width:560px){ .pl-row{grid-template-columns:1fr} }
+.pl-row span:first-child{color:var(--muted);font-size:13px}
+.pl-fb{background:#FFF9DB;border:1.5px solid #FAB005;border-radius:12px;padding:12px 14px;display:grid;gap:8px;color:#16150F}
+.pl-fb textarea{min-height:120px}
+.pl-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pl-chips button{font:inherit;font-size:12.5px;border:1px solid #E0C36A;background:#fff;color:#16150F;border-radius:999px;padding:3px 10px;cursor:pointer}
+.fbbox{background:#FFF9DB;border:2px solid #FAB005;border-radius:14px;padding:12px 16px;color:#16150F;display:grid;gap:6px}
+.fbbox b{font-size:15px}
+.fbbox p{margin:0;white-space:pre-wrap;line-height:1.7}
+
 .tp-roads{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 @media (max-width:560px){ .tp-roads{grid-template-columns:1fr} }
 .tp-road{border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:4px}
@@ -809,6 +832,7 @@ input,textarea,select{max-width:100%}
       <button id="tDash">현황판</button>
       <button id="tReport">연수용 결과물</button>
       <button id="tRefl">📝 배움 정리 모아 보기</button>
+      <button id="tPlans">📋 탐구 계획서 피드백</button>
       <button id="tLeaves">화면 이탈 기록</button>
       <select id="tMoum" aria-label="모둠 활동 보기"></select>
       <span id="tStatus"></span>
@@ -819,6 +843,7 @@ input,textarea,select{max-width:100%}
     <section id="dash" hidden></section>
     <section id="report" hidden></section>
     <section id="refl" hidden></section>
+    <section id="plans" hidden></section>
     <div id="lessonArea">
     <div class="pvbar" id="pvBar" hidden></div>
     <nav class="lessons" role="tablist" aria-label="차시" id="lessonNav"></nav>
@@ -1120,7 +1145,7 @@ input,textarea,select{max-width:100%}
 <script src="qrcode.js"></script>
 <script>
 /* 새 버전 알림: version.json이 바뀌면 화면 아래에 [새로 고침] 안내 */
-const APP_VER = "202611291310";
+const APP_VER = "202612010933";
 async function checkVer(){ try{ const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" }); if(!r.ok) return; const v = (await r.json()).v;
   if(v && v !== APP_VER && typeof me !== "undefined" && me && (me.teacher || (me.back && me.back.teacher))) document.getElementById("verBar").hidden = false; }catch(e){} }
 setTimeout(checkVer, 5000); setInterval(checkVer, 60000);
@@ -1370,10 +1395,12 @@ function setTMode(m){
   tmode = m;
   $("dash").hidden = m !== "dash"; $("report").hidden = m !== "report"; $("lessonArea").hidden = m !== "moum";
   $("refl").hidden = m !== "refl"; $("tRefl").style.outline = m === "refl" ? "3px solid #fff" : "";
+  $("plans").hidden = m !== "plans"; $("tPlans").style.outline = m === "plans" ? "3px solid #fff" : "";
   $("tDash").style.outline = m === "dash" ? "3px solid #fff" : ""; $("tReport").style.outline = m === "report" ? "3px solid #fff" : "";
   if(m !== "moum") $("tMoum").value = "";
   $("whoText").textContent = whoText(); hideMarkBar();
   if(m === "refl") return loadRefl();
+  if(m === "plans") return loadPlans();
   if(m !== "moum") loadAll();
 }
 async function loadAll(){
@@ -1391,6 +1418,45 @@ $("tWarm").onclick = async () => {
 $("tDash").onclick = () => setTMode("dash");
 $("tReport").onclick = () => setTMode("report");
 $("tRefl").onclick = () => setTMode("refl");
+$("tPlans").onclick = () => setTMode("plans");
+/* ===== 교사: 탐구 계획서 보고 피드백 주기 ===== */
+let PLANS = null, planSel = "";
+const tParse = t => { const m = String(t || "").match(/(\d+)\D+(\d+)\D+(\d+):(\d+)/); return m ? ((+m[1] * 100 + +m[2]) * 10000 + +m[3] * 100 + +m[4]) : 0; };
+const planState = f => !f.s5sub ? [0, "작성 중"] : !f.t5fb ? [1, "피드백 필요"] : ((f.s5subTs && f.t5fbTs) ? +f.s5subTs > +f.t5fbTs : tParse(f.s5sub) > tParse(f.t5fbAt)) ? [3, "다시 제출함"] : [2, "피드백 보냄"];
+async function loadPlans(){
+  $("plans").innerHTML = '<p class="hint" style="margin-top:18px">불러오는 중…</p>';
+  try{ const d = await api({ action:"plans" }); PLANS = d.rows || []; }
+  catch(err){ $("plans").innerHTML = `<p class="locked" style="margin-top:18px">탐구 계획서를 불러오지 못했어요. (${esc(err.message)})</p>`; return; }
+  if(planSel && !PLANS.find(r => r.uid === planSel)) planSel = "";
+  drawPlans();
+}
+const FB_CHIPS = ["탐구 주제의 지역·대상을 더 좁혀 보세요.", "공간 불평등인 이유(생활의 필요·기회 차이·구조적 원인)를 더 구체적으로 써 보세요.", "하위 질문이 탐구 질문에 답하는 데 어떻게 쓰이는지 다시 확인해 보세요.", "찾을 자료를 기관 통계·보고서처럼 구체적으로 정해 보세요.", "해결 방향을 구조적 원인과 짝지어 보세요.", "과학적 원리를 탐구하는 하위 질문을 하나 넣어 보면 탐구가 깊어져요.", "아주 잘 짰어요! 이대로 조사를 시작해도 좋아요."];
+function drawPlans(){
+  if(!PLANS) return;
+  const by = {}; PLANS.forEach(r => (by[r.moum || "-"] ||= []).push(r));
+  const cnt = k => PLANS.filter(r => planState(r.f)[0] === k).length;
+  const cur = PLANS.find(r => r.uid === planSel);
+  const row = (lab, k, f) => { const v = String(f[k] || "").trim(); return `<div class="pl-row"><span>${lab}</span><span>${v ? esc(v).replace(/\n/g, "<br>") : '<span class="hint">-</span>'}</span></div>`; };
+  const doc = r => { const f = r.f, st = planState(f);
+    return `<div class="pl-doc"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>${esc(r.moum)}모둠 ${esc(dn(r.uid))}</h3><span class="pl-tag s${st[0]}">${st[1]}${f.s5sub ? ` · 제출 ${esc(f.s5sub)}` : ""}</span></div>
+      <div class="pl-sec"><h4>탐구 주제</h4>${row("진로(관심) 분야", "s5career", f)}${row("탐구 주제", "s5title", f)}${row("눈에 띈 사실", "s5facts", f)}${row("출처", "s5source", f)}${row("더 깊이 알고 싶은 것", "s5deep", f)}</div>
+      <div class="pl-sec"><h4>나의 탐구 질문</h4>${row("출발 질문", "s5start", f)}${row("① 개념 연결", "s5c1", f)}${row("② 범위·대상", "s5c2", f)}${row("③ 탐구형", "s5c3", f)}${row("도착 · 탐구 질문", "s5myq", f)}</div>
+      <div class="pl-sec"><h4>공간 불평등인지 확인</h4>${row("① 생활의 필요", "s5n1", f)}${row("② 기회·부담의 차이", "s5n2", f)}${row("③ 구조적 원인", "s5n3", f)}</div>
+      <div class="pl-sec"><h4>하위 질문과 찾을 자료</h4>${[1,2,3].map(i => row(`하위 질문 ${"①②③"[i-1]}`, "s5h" + i, f) + row("찾을 자료", "s5h" + i + "s", f)).join("")}</div>
+      <div class="pl-sec"><h4>해결 방향</h4>${row("제도", "s5inst", f)}${row("시민 실천", "s5civic", f)}</div>
+      ${f.s5ask ? `<div class="pl-sec"><h4>선생님께 묻고 싶은 점</h4><p style="margin:0">${esc(f.s5ask)}</p></div>` : ""}
+      <div class="pl-fb"><b>💬 이 학생에게 피드백${f.t5fbAt ? ` <small style="font-weight:400">(마지막으로 보냄 ${esc(f.t5fbAt)})</small>` : ""}</b>
+        <div class="pl-chips">${FB_CHIPS.map((t, i) => `<button type="button" data-act="fbChip" data-id="${i}">+ ${esc(t.length > 22 ? t.slice(0, 22) + "…" : t)}</button>`).join("")}</div>
+        <textarea id="pfbText" maxlength="2000" placeholder="학생 화면의 탐구 계획서 맨 위에 그대로 보여요. 고칠 곳을 구체적으로 적어 주세요.">${esc(f.t5fb || "")}</textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" data-act="pfbSend">피드백 보내기</button><button class="ghost" data-act="pfbNext">다음 학생 →</button></div></div></div>`; };
+  $("plans").innerHTML = `<div class="repbar"><b class="bh" style="font-size:18px">탐구 계획서 피드백</b>
+      <span class="hint">작성 중 ${cnt(0)} · 피드백 필요 ${cnt(1)} · 피드백 보냄 ${cnt(2)} · 다시 제출함 ${cnt(3)}</span>
+      <button class="ghost" data-act="plansReload">새로 고침</button></div>
+    ${PLANS.length ? `<div class="pl-wrap"><div class="pl-list">${Object.entries(by).map(([m, rs]) => `<div class="pl-group"><b>${esc(m)}모둠</b>${rs.map(r => { const st = planState(r.f); return `<button class="pl-stu" data-act="planPick" data-id="${esc(r.uid)}" aria-pressed="${r.uid === planSel}"><span>${esc(dn(r.uid))}</span><span class="pl-tag s${st[0]}">${st[1]}</span></button>`; }).join("")}</div>`).join("")}</div>
+      <div>${cur ? doc(cur) : '<p class="empty">왼쪽에서 학생 이름을 누르면 탐구 계획서가 보여요.</p>'}</div></div>`
+      : '<p class="empty" style="margin-top:18px">아직 탐구 계획서를 쓴 학생이 없어요.</p>'}`;
+}
+
 /* ===== 교사: 배움 정리 모아 보기 (키워드별) ===== */
 const RTHEMES = [
   ["질문 만들기", "질문을? ?만들|질문을? ?만드|질문이 생기|질문을 생각|질문 거리"],
@@ -1648,6 +1714,8 @@ const PLAN_EX = () => `<details class="box" style="margin:8px 0"><summary><b>�
   <p class="ro" style="margin:8px 0 2px"><b>구역 3 · 하위 질문과 찾을 자료</b><br>① 도시와 산간 마을의 택배 도착 기간과 추가 배송비는 얼마나 다를까? → 한국소비자원 조사, 지역 신문<br>② 배송 거리와 집이 흩어진 정도에 따라 배송 비용은 어떻게 늘어날까? (원리) → 물류 연구 보고서, 국토교통부 물류 통계<br>③ 택배가 늦으면 거동이 불편한 노인의 생필품 구입은 어떻게 달라질까? → 지역 기사, 인터뷰</p>
   <p class="ro" style="margin:8px 0 2px"><b>구역 4 · 해결 방향</b><br>제도: 우체국 공공 배송망과 이어진 마을 공동 수령함 설치비를 지원한다<br>시민 실천: 이웃끼리 공동 주문·공동 수령을 제안해 배송 부담을 줄인다</p>
   <small class="hint">수치는 반드시 기관 자료에서 찾아 출처와 함께 쓰기</small></details>`;
+const fbBox = () => pv("t5fb") ? `<div class="fbbox"><b>💬 선생님 피드백 <small style="font-weight:400">${esc(pv("t5fbAt"))}</small></b><p>${esc(pv("t5fb"))}</p>
+  <small>피드백을 반영해 고친 뒤, 활동 3 탐구 계획서 맨 아래 <b>[고친 내용으로 다시 제출하기]</b>를 눌러요 (${PLAN_RE}까지)</small></div>` : "";
 const myCase = () => `<div class="qbox"><small class="hint">내 사례</small><br><b>${esc(pv("s5title")) || '<span class="empty">활동 1에서 먼저 쓰기</span>'}</b>${pv("s5career") ? ` <small class="hint">· ${esc(pv("s5career"))}</small>` : ""}
   <br><small class="hint">나의 탐구 질문</small><br><b>${esc(pv("s5myq")) || '<span class="empty">활동 1에서 먼저 정하기</span>'}</b></div>`;
 const teacherNote = '<p class="locked">학생 개인 활동이에요. 선생님 화면에서는 쓸 수 없고, 학생이 제출한 내용은 스프레드시트에서 볼 수 있어요.</p>';
@@ -2393,7 +2461,7 @@ VIEWS["5-1"] = () => {
   if(me.teacher) return teacherNote;
   const D = locked56();
   const qok = !!pv("s5qsub");
-  return `${road56("5-1")}${SLOT}${dlNote()}
+  return `${road56("5-1")}${SLOT}${dlNote()}${fbBox()}
     ${todo([["① 진로(관심) 분야와 탐구 주제(새 사례)", filled("s5career", "s5title")], ["① 눈에 띈 사실과 출처", filled("s5facts", "s5source")], ["② 질문 5개 이상 쏟아내기", myQs().length >= 5], ["③ 질문사다리로 다듬어 [나의 탐구 질문 확정하기]", qok]])}
     <div class="panel"><span class="num">① 탐구 주제(새 사례) 정하기</span>${topicHow()}
       ${pf("s5career", "내 진로(관심) 분야", { line:true, dis:D, hint:"예) 간호, 도시공학, 미디어, 교육" })}
@@ -2542,7 +2610,7 @@ const planDue = sub => { const now = typeof srvNow === "function" ? srvNow() : D
 VIEWS["5-3"] = () => {
   if(me.teacher) return teacherNote;
   const D = locked56(), sub = pv("s5sub");
-  return `${road56("5-3")}${dlNote()}${planDue(sub)}${myCase()}
+  return `${road56("5-3")}${dlNote()}${fbBox()}${planDue(sub)}${myCase()}
     ${todo([["구역 1 · 탐구 주제 (진로와 새 사례)", filled("s5career", "s5title")], ["구역 2 · 세 물음에 답하기", filled("s5n1", "s5n2", "s5n3")], ["구역 3 · 하위 질문 3개", filled("s5h1", "s5h2", "s5h3")], ["구역 4 · 해결 방향 두 줄", filled("s5inst", "s5civic")]])}
     <div class="box"><b>📚 왼쪽 자료 칸에 있는 도움 자료</b>
       <ul style="margin:6px 0 0;padding-left:20px"><li><b>도움 자료</b> — 지금 펼친 구역의 예시와 요령 (구역을 펼치면 바뀌어요)</li>
@@ -2683,7 +2751,7 @@ document.addEventListener("click", async e => {
     drawPend(); return; }
   const b = e.target.closest("[data-act]"); if(!b || !S) return;
   const { act, id, g } = b.dataset;
-  if(me.preview && !["showSrcQ","boardSel","boardRefresh","copy","copyText","pvAs","pvBack","tGo","tRep","rflTab","rflKey","rflReload","rflView","cmtKind","zoneHelp","warmRank"].includes(act)){ toast(PVMSG); return; }
+  if(me.preview && !["showSrcQ","boardSel","boardRefresh","copy","copyText","pvAs","pvBack","tGo","tRep","rflTab","rflKey","rflReload","rflView","planPick","plansReload","fbChip","pfbNext","cmtKind","zoneHelp","warmRank"].includes(act)){ toast(PVMSG); return; }
   if(act === "pvAs"){ startPreview(id); return; }
   if(act === "warmAdd"){ warmAdd(); return; }
   if(act === "warmRank"){ warmRank(); return; }
@@ -2714,6 +2782,15 @@ document.addEventListener("click", async e => {
   if(act === "zoneHelp"){ e.preventDefault(); const z = +id; inlineHelp.has(z) ? inlineHelp.delete(z) : inlineHelp.add(z); openZones.add(z); planZone = z; render(); return; }
   if(act === "pvBack"){ endPreview(); return; }
   if(act === "tGo"){ openMoum(id); return; }
+  if(act === "planPick"){ planSel = id; drawPlans(); window.scrollTo({ top: $("plans").offsetTop - 10, behavior: "smooth" }); return; }
+  if(act === "plansReload"){ loadPlans(); return; }
+  if(act === "fbChip"){ const t = $("pfbText"); if(t){ t.value = (t.value.trim() ? t.value.replace(/\s+$/, "") + "\n" : "") + "· " + FB_CHIPS[+id]; t.focus(); } return; }
+  if(act === "pfbNext"){ const i = PLANS.findIndex(r => r.uid === planSel); const nx = PLANS.slice(i + 1).concat(PLANS.slice(0, i + 1)).find(r => planState(r.f)[0] === 1 || planState(r.f)[0] === 3); if(nx){ planSel = nx.uid; drawPlans(); } else toast("피드백을 기다리는 학생이 더 없어요"); return; }
+  if(act === "pfbSend"){ const r = PLANS.find(x => x.uid === planSel); if(!r) return; const text = $("pfbText").value.trim();
+    b.disabled = true;
+    try{ const d = await api({ action:"pfb", uid:r.uid, text }); r.f.t5fb = text; r.f.t5fbAt = d.at || ""; r.f.t5fbTs = String(Date.now()); toast(text ? "피드백을 보냈어요 — 학생 화면에 바로 떠요" : "피드백을 지웠어요", true); drawPlans(); }
+    catch(err){ toast("보내지 못했어요: " + err.message); b.disabled = false; }
+    return; }
   if(act === "rflTab"){ rflTab = id; drawRefl(); return; }
   if(act === "rflKey"){ rflKey = id; drawRefl(); return; }
   if(act === "rflView"){ rflView = id; drawRefl(); return; }
