@@ -10,8 +10,8 @@
  */
 
 /* ===== 진행자가 바꾸는 곳 ===== */
-const TEACHER_KEY = "2027";                   // 진행자 화면에 들어갈 때 쓰는 비밀번호
-                                               // 스크립트 속성 TEACHER_KEY가 있으면 그것을 먼저 씀
+const TEACHER_KEY = "";   // 비워 두기 — 비밀번호는 이 파일에 쓰지 않아요(사이트에서 누구나 볼 수 있어서)
+                          // Apps Script ⚙️ 프로젝트 설정 → 스크립트 속성에 TEACHER_KEY 로 넣어 둔 값을 씀
 const SHEET_ID = "";                           // 스프레드시트에 붙은 스크립트면 비워 둠
 /* ============================== */
 
@@ -249,6 +249,7 @@ function counts_(ROOM, game, round){
 
 function checkTeacher_(key){
   const real = PropertiesService.getScriptProperties().getProperty("TEACHER_KEY") || TEACHER_KEY;
+  if(!real) throw new Error("진행자 비밀번호가 아직 정해지지 않았어요. Apps Script의 스크립트 속성에 TEACHER_KEY를 넣어 주세요.");
   if(!key || String(key) !== real) throw new Error("진행자 비밀번호가 맞지 않아요.");
 }
 
