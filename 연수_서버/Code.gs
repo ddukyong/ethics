@@ -1,7 +1,8 @@
 /**
  * Q-메이커스 교사 연수용 서버 (Google Apps Script) — 그림 보고 질문 쏟아내기
  * - 학생 수업 서버와 완전히 따로 쓰는 서버예요. 새 스프레드시트에 붙여서 배포해요.
- * - 참가 선생님은 이름과 모둠만 쓰고 들어와요(학번 없음).
+ * - 참가 선생님은 연수 기수·이름·모둠만 쓰고 들어와요(학번 없음).
+ * - 연수 기수마다 타이머·라운드·점수·질문이 따로예요. 여러 연수가 동시에 열려도 섞이지 않아요.
  * - 라운드 1은 5분, 라운드 2는 2분. 같은 그림으로 두 라운드를 하고 총합 순위를 매겨요.
  * - 이 파일 전체를 Apps Script의 Code.gs에 붙여 넣고, [배포 → 새 배포 → 웹 앱]으로 배포해요.
  */
@@ -28,31 +29,32 @@ function doPost(e){
 }
 
 function handle_(p){
+  const room = room_(p);
   switch(p.action){
     case "state":
-      return { ok:true, warm:getWarm_(), now:Date.now() };
+      return { ok:true, warm:getWarm_(room), now:Date.now() };
 
     case "teacher":
       checkTeacher_(p.key);
-      return { ok:true, warm:getWarm_(), now:Date.now() };
+      return { ok:true, warm:getWarm_(room), now:Date.now() };
 
     case "warmStart": {
       checkTeacher_(p.key);
       const lock = LockService.getScriptLock();
       lock.waitLock(20000);
       try{
-        const w = getWarm_();
+        const w = getWarm_(room);
         const r = Math.min(2, Math.max(1, +p.round || 1));
         const game = p.newGame || !w.game ? (w.game || 0) + 1 : w.game;
         const nw = { game, round:r, start:p.reset ? 0 : Date.now() + 3000, sec:WARM_SEC[r] };
-        PropertiesService.getScriptProperties().setProperty("WARM", JSON.stringify(nw));
+        PropertiesService.getScriptProperties().setProperty("WARM:" + room, JSON.stringify(nw));
         return { ok:true, warm:nw, now:Date.now() };
       } finally { lock.releaseLock(); }
     }
 
     case "warm": {
       const who = person_(p);
-      const w = getWarm_(), now = Date.now();
+      const w = getWarm_(room), now = Date.now();
       if(!w.game || !w.start || now < w.start - 1000 || now > w.start + w.sec * 1000 + 2500) throw new Error("지금은 질문을 올리는 시간이 아니에요.");
       const text = String(p.text || "").trim().slice(0, 200);
       if(text.length < 2) throw new Error("질문을 써 주세요.");
@@ -60,21 +62,21 @@ function handle_(p){
       lock.waitLock(20000);
       let counts;
       try{
-        counts = counts_(w.game, w.round);
+        counts = counts_(room, w.game, w.round);
         const c = counts[who.uid] = counts[who.uid] || { name:who.name, moum:who.moum, n:0, last:[] };
         if(c.last.indexOf(text) >= 0) return { ok:true, n:c.n, dup:true };
         c.n++; c.last = c.last.concat(text).slice(-50); c.name = who.name; c.moum = who.moum;
-        CacheService.getScriptCache().put(ckey_(w.game, w.round), JSON.stringify(counts), CACHE_SEC);
+        CacheService.getScriptCache().put(ckey_(room, w.game, w.round), JSON.stringify(counts), CACHE_SEC);
       } finally { lock.releaseLock(); }
-      try{ sheet_("질문", ["시각", "게임", "라운드", "모둠", "이름", "참가자ID", "질문"]).appendRow([new Date(), w.game, w.round, who.moum, who.name, who.uid, text]); }catch(err){ console.error(err); }
+      try{ sheet_("질문", ["시각", "기수", "게임", "라운드", "모둠", "이름", "참가자ID", "질문"]).appendRow([new Date(), room + "기", w.game, w.round, who.moum, who.name, who.uid, text]); }catch(err){ console.error(err); }
       return { ok:true, n:counts[who.uid].n };
     }
 
     case "warmRank": {
-      const w = getWarm_();
+      const w = getWarm_(room);
       if(!w.game) return { ok:true, game:0, round:0, rank:[], total:[], qs:[[], []] };
       const list = cs => Object.keys(cs).map(u => ({ uid:u, name:cs[u].name, moum:cs[u].moum, n:cs[u].n, r1:cs[u].r1, r2:cs[u].r2 })).sort((a, b) => b.n - a.n);
-      const per = [1, 2].map(r => counts_(w.game, r)), sum = {};
+      const per = [1, 2].map(r => counts_(room, w.game, r)), sum = {};
       per.forEach(cs => Object.keys(cs).forEach(u => { const x = sum[u] = sum[u] || { name:cs[u].name, moum:cs[u].moum, n:0, r1:0, r2:0 }; x.n += cs[u].n; }));
       per.forEach((cs, i) => Object.keys(cs).forEach(u => { sum[u]["r" + (i + 1)] = cs[u].n; }));
       const qs = per.map(cs => Object.keys(cs).reduce((a, u) => a.concat(cs[u].last || []), []));
@@ -94,22 +96,28 @@ function person_(p){
   return { uid, name, moum };
 }
 
-function getWarm_(){
-  try{ return JSON.parse(PropertiesService.getScriptProperties().getProperty("WARM") || "null") || { game:0 }; }catch(e){ return { game:0 }; }
+/* 연수 기수 — 숫자만 (‘3기’라고 써도 3) */
+function room_(p){
+  const r = String(p.room || "").replace(/\D/g, "").replace(/^0+/, "").slice(0, 3);
+  if(!r) throw new Error("연수 기수를 숫자로 써 주세요.");
+  return r;
 }
-const ckey_ = (game, round) => "yc:" + game + ":" + round;
+function getWarm_(ROOM){
+  try{ return JSON.parse(PropertiesService.getScriptProperties().getProperty("WARM:" + ROOM) || "null") || { game:0 }; }catch(e){ return { game:0 }; }
+}
+const ckey_ = (ROOM, game, round) => "yc:" + ROOM + ":" + game + ":" + round;
 
-/* 라운드별 질문 수 — 캐시에 없으면 ‘질문’ 시트에서 다시 셈 */
-function counts_(game, round){
-  const hit = CacheService.getScriptCache().get(ckey_(game, round));
+/* 기수·라운드별 질문 수 — 캐시에 없으면 ‘질문’ 시트에서 다시 셈 */
+function counts_(ROOM, game, round){
+  const hit = CacheService.getScriptCache().get(ckey_(ROOM, game, round));
   if(hit){ try{ return JSON.parse(hit); }catch(e){} }
   const counts = {}, sh = book_().getSheetByName("질문");
   if(sh && sh.getLastRow() >= 2){
-    sh.getRange(2, 1, sh.getLastRow() - 1, 7).getValues().forEach(r => {
-      if(String(r[1]) !== String(game) || String(r[2]) !== String(round)) return;
-      const u = String(r[5]);
-      const c = counts[u] = counts[u] || { name:String(r[4]), moum:String(r[3]), n:0, last:[] };
-      c.n++; c.last.push(String(r[6]));
+    sh.getRange(2, 1, sh.getLastRow() - 1, 8).getValues().forEach(r => {
+      if(String(r[1]) !== ROOM + "기" || String(r[2]) !== String(game) || String(r[3]) !== String(round)) return;
+      const u = String(r[6]);
+      const c = counts[u] = counts[u] || { name:String(r[5]), moum:String(r[4]), n:0, last:[] };
+      c.n++; c.last.push(String(r[7]));
     });
   }
   return counts;
@@ -128,8 +136,11 @@ function sheet_(name, header){
   return sh;
 }
 
-/* 다음 연수를 위해 점수를 0부터 새로 시작하고 싶을 때 ▶ 실행 (진행자 화면의 [새 게임]과 같음, 시트의 질문 기록은 그대로 남음) */
+/* 모든 기수의 점수를 0부터 새로 시작하고 싶을 때 ▶ 실행 (진행자 화면의 [새 게임]과 같음, 시트의 질문 기록은 그대로 남음) */
 function resetGame(){
-  const w = getWarm_();
-  PropertiesService.getScriptProperties().setProperty("WARM", JSON.stringify({ game:(w.game || 0) + 1, round:1, start:0, sec:WARM_SEC[1] }));
+  const props = PropertiesService.getScriptProperties();
+  props.getKeys().filter(k => k.indexOf("WARM:") === 0).forEach(k => {
+    let w = { game:0 }; try{ w = JSON.parse(props.getProperty(k)) || w; }catch(e){}
+    props.setProperty(k, JSON.stringify({ game:(w.game || 0) + 1, round:1, start:0, sec:WARM_SEC[1] }));
+  });
 }
