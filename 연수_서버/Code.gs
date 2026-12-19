@@ -2,7 +2,7 @@
  * Q-메이커스 교사 연수용 서버 (Google Apps Script) — 그림 보고 질문 쏟아내기
  * - 학생 수업 서버와 완전히 따로 쓰는 서버예요. 새 스프레드시트에 붙여서 배포해요.
  * - 참가 선생님은 연수 기수·이름만 쓰고 들어와요(학번·모둠 없음).
- * - 진행자는 라운드 중에 잠깐 멈추고(일시정지) 다시 이어 갈 수 있어요.
+ * - 진행자는 라운드 중에 잠깐 멈추고(일시정지) 다시 이어 가거나, 시간이 남아도 바로 끝낼 수 있어요(라운드 끝내기).
  * - 연수 기수마다 타이머·라운드·점수·질문이 따로예요. 여러 연수가 동시에 열려도 섞이지 않아요.
  * - 라운드 1은 5분, 라운드 2는 2분. 같은 그림으로 두 라운드를 하고 총합 순위를 매겨요.
  * - 이 파일 전체를 Apps Script의 Code.gs에 붙여 넣고, [배포 → 새 배포 → 웹 앱]으로 배포해요.
@@ -65,6 +65,23 @@ function handle_(p){
           if(!w.start || now < w.start || now >= w.start + w.sec * 1000) throw new Error("라운드가 진행 중일 때만 멈출 수 있어요.");
           if(!w.pausedAt) w.pausedAt = now;
         }
+        PropertiesService.getScriptProperties().setProperty("WARM:" + room, JSON.stringify(w));
+        return { ok:true, warm:w, now:Date.now() };
+      } finally { lock.releaseLock(); }
+    }
+
+    /* 라운드 끝내기 — 시간이 남아 있어도 지금 바로 이 라운드를 끝냄 */
+    case "warmEnd": {
+      checkTeacher_(p.key);
+      const lock = LockService.getScriptLock();
+      lock.waitLock(20000);
+      try{
+        const w = getWarm_(room), now = Date.now();
+        if(!w.start || (!w.pausedAt && now >= w.start + w.sec * 1000)) throw new Error("진행 중인 라운드가 없어요.");
+        const at = w.pausedAt || now;
+        if(at < w.start){ w.start = at; w.sec = 0; }
+        else w.sec = Math.min(w.sec, (at - w.start) / 1000);
+        delete w.pausedAt;
         PropertiesService.getScriptProperties().setProperty("WARM:" + room, JSON.stringify(w));
         return { ok:true, warm:w, now:Date.now() };
       } finally { lock.releaseLock(); }
