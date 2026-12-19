@@ -1,7 +1,8 @@
 /**
  * Q-메이커스 교사 연수용 서버 (Google Apps Script) — 그림 보고 질문 쏟아내기
  * - 학생 수업 서버와 완전히 따로 쓰는 서버예요. 새 스프레드시트에 붙여서 배포해요.
- * - 참가 선생님은 연수 기수·이름·모둠만 쓰고 들어와요(학번 없음).
+ * - 참가 선생님은 연수 기수·이름만 쓰고 들어와요(학번·모둠 없음).
+ * - 진행자는 라운드 중에 잠깐 멈추고(일시정지) 다시 이어 갈 수 있어요.
  * - 연수 기수마다 타이머·라운드·점수·질문이 따로예요. 여러 연수가 동시에 열려도 섞이지 않아요.
  * - 라운드 1은 5분, 라운드 2는 2분. 같은 그림으로 두 라운드를 하고 총합 순위를 매겨요.
  * - 이 파일 전체를 Apps Script의 Code.gs에 붙여 넣고, [배포 → 새 배포 → 웹 앱]으로 배포해요.
@@ -10,7 +11,6 @@
 /* ===== 진행자가 바꾸는 곳 ===== */
 const TEACHER_KEY = "여기에-진행자-비밀번호";   // 진행자 화면에 들어갈 때 쓰는 비밀번호 (꼭 바꾸기)
                                                // 스크립트 속성 TEACHER_KEY가 있으면 그것을 먼저 씀
-const MOUMS = 8;                               // 모둠(테이블) 수 (yeonsu.html의 MOUMS와 같게)
 const SHEET_ID = "";                           // 스프레드시트에 붙은 스크립트면 비워 둠
 /* ============================== */
 
@@ -52,9 +52,28 @@ function handle_(p){
       } finally { lock.releaseLock(); }
     }
 
+    /* 일시정지(p.resume 없음) · 다시 시작(p.resume:true) — 멈춘 동안은 타이머가 흐르지 않음 */
+    case "warmPause": {
+      checkTeacher_(p.key);
+      const lock = LockService.getScriptLock();
+      lock.waitLock(20000);
+      try{
+        const w = getWarm_(room), now = Date.now();
+        if(p.resume){
+          if(w.pausedAt){ w.start += now - w.pausedAt; delete w.pausedAt; }
+        } else {
+          if(!w.start || now < w.start || now >= w.start + w.sec * 1000) throw new Error("라운드가 진행 중일 때만 멈출 수 있어요.");
+          if(!w.pausedAt) w.pausedAt = now;
+        }
+        PropertiesService.getScriptProperties().setProperty("WARM:" + room, JSON.stringify(w));
+        return { ok:true, warm:w, now:Date.now() };
+      } finally { lock.releaseLock(); }
+    }
+
     case "warm": {
       const who = person_(p);
       const w = getWarm_(room), now = Date.now();
+      if(w.pausedAt) throw new Error("진행자가 잠깐 멈췄어요. 다시 시작하면 써 주세요.");
       if(!w.game || !w.start || now < w.start - 1000 || now > w.start + w.sec * 1000 + 2500) throw new Error("지금은 질문을 올리는 시간이 아니에요.");
       const text = String(p.text || "").trim().slice(0, 200);
       if(text.length < 2) throw new Error("질문을 써 주세요.");
@@ -89,10 +108,9 @@ function handle_(p){
 function person_(p){
   const uid = String(p.uid || "").trim().slice(0, 40);
   const name = String(p.name || "").trim().slice(0, 12);
-  const moum = String(p.moum || "");
+  const moum = "";   // 모둠은 쓰지 않음 (시트의 모둠 열은 비워 둠)
   if(!/^[a-z0-9]{6,40}$/.test(uid)) throw new Error("다시 들어와 주세요.");
   if(!name) throw new Error("이름을 써 주세요.");
-  if(!/^\d+$/.test(moum) || +moum < 1 || +moum > MOUMS) throw new Error("모둠을 다시 골라 주세요.");
   return { uid, name, moum };
 }
 

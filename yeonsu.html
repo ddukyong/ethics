@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Q-메이커스">
 <meta property="og:title" content="그림 보고 질문 쏟아내기 · Q-메이커스 교사 연수">
-<meta property="og:description" content="이름과 모둠만 쓰고 들어와 질문을 쏟아내요.">
+<meta property="og:description" content="연수 기수와 이름만 쓰고 들어와 질문을 쏟아내요.">
 <meta property="og:image" content="https://ddukyong.github.io/ethics/og.png?v=2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD02B'/%3E%3Ctext x='32' y='46' font-size='42' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%2316150F'%3EQ%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -144,15 +144,13 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
   <div class="card">
     <div class="brand"><span class="mark" aria-hidden="true">Q</span><b>Q-메이커스 · 교사 연수</b></div>
     <h1 class="bh">그림 보고<br>질문 쏟아내기</h1>
-    <p class="hint">그림 한 장을 보고 떠오르는 질문을 쉬지 않고 써요. 라운드 1 <b>5분</b> · 라운드 2 <b>2분</b>, 두 라운드 총합이 가장 많은 분께 상품 🎁</p>
+    <p class="hint">그림 한 장을 보고 떠오르는 질문을 쉬지 않고 써요. 라운드 1은 그림만 보고, 라운드 2는 그림에 담긴 이야기를 듣고 나서 써요. 라운드 1 <b>5분</b> · 라운드 2 <b>2분</b>, 두 라운드 총합이 가장 많은 분께 상품 🎁</p>
     <div id="noApi" class="notice" hidden style="margin-top:16px">아직 연수용 서버 주소가 들어 있지 않아요. <code>연수_서버/연수_서버_만들기.md</code>를 따라 서버를 배포한 뒤, 주소를 <code>yeonsu.html</code>의 <code>API_URL</code>에 넣어 주세요.</div>
     <label for="jRoom">연수 기수</label>
     <input type="text" id="jRoom" inputmode="numeric" maxlength="4" placeholder="예: 3 (3기)">
     <p class="hint">연수가 여러 개 열려 있어요. 내가 듣는 연수의 기수를 숫자로 써 주세요.</p>
     <label for="jName">이름</label>
     <input type="text" id="jName" maxlength="12" autocomplete="name" placeholder="예: 김선생">
-    <label for="jMoum">모둠(테이블)</label>
-    <select id="jMoum"></select>
     <button class="primary" id="jGo">들어가기</button>
     <details id="hostBox"><summary>진행자로 들어가기</summary>
       <label for="jKey">진행자 비밀번호</label>
@@ -172,7 +170,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 <div id="qwall" class="ov" hidden></div>
 <div id="talk" class="ov" hidden></div>
 <div id="zoom" hidden><img src="yeonsu1.webp" alt="그림 크게 보기"></div>
-<div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#5F5C54" id="qrBigNote">기수 · 이름 · 모둠만 쓰면 돼요</p></div></div>
+<div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#5F5C54" id="qrBigNote">기수 · 이름만 쓰면 돼요</p></div></div>
 <div id="toast" hidden></div>
 <div id="modal" hidden><div class="mb"><p id="modalMsg" style="margin:0"></p><div class="acts"><button class="ghost" id="modalNo">아니요</button><button class="ghost" id="modalYes" style="background:var(--ink);color:var(--paper)">네</button></div></div></div>
 
@@ -182,8 +180,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 const API_URL = "https://script.google.com/macros/s/AKfycbzP5jTwlNONBVAIOFRo1W0c2iOADFmvlwjNp01xeZFM7wgjOnl0E4-4L0WQzxdxKMlD/exec";
 /* 주소를 넣기 전 시험용: yeonsu.html?api=웹앱주소 로 열면 그 주소를 씀 (QR에도 함께 들어감) */
 const API_Q = new URLSearchParams(location.search).get("api") || "";
-const API = API_URL || API_Q;
-const MOUMS = 8;
+const API = API_Q || API_URL;
 const PIC = "yeonsu1.webp";
 const LS = "qm-yeonsu";
 
@@ -227,7 +224,7 @@ const srvNow = () => Date.now() + skew;
 
 async function api(payload){
   if(!API) throw new Error("연수용 서버 주소가 아직 없어요.");
-  const res = await fetch(API, { method:"POST", body:JSON.stringify({ room:me.room, uid:me.uid, name:me.name, moum:me.moum, key:me.key || "", ...payload }) });
+  const res = await fetch(API, { method:"POST", body:JSON.stringify({ room:me.room, uid:me.uid, name:me.name, moum:"1", key:me.key || "", ...payload }) });
   if(!res.ok) throw new Error("서버 응답 오류 (" + res.status + ")");
   const d = await res.json();
   if(!d.ok) throw new Error(d.error || "알 수 없는 오류");
@@ -240,19 +237,26 @@ function ask(msg){ return new Promise(r => { $("modalMsg").textContent = msg; $(
   $("modalYes").onclick = () => { $("modal").hidden = true; r(true); }; $("modalNo").onclick = () => { $("modal").hidden = true; r(false); }; }); }
 
 /* ----- 라운드 상태 ----- */
-function ws(){ const w = W, t = srvNow();
-  if(!w || !w.game || !w.start) return { phase:"wait", w };
-  if(t < w.start) return { phase:"ready", left:Math.ceil((w.start - t) / 1000), w };
-  if(t < w.start + w.sec * 1000) return { phase:"run", left:Math.ceil((w.start + w.sec * 1000 - t) / 1000), w };
-  return { phase:"end", w }; }
-const curR = s => s.w && s.w.game && s.w.start ? s.w.round : 0;
-const nextR = s => { const R = curR(s); return Math.min(2, (s.phase === "end" ? R + 1 : R) || 1); };
-const timerText = s => s.phase === "wait" ? mmss(WARM_SEC[nextR(s)]) : s.phase === "ready" ? `${s.left}…` : s.phase === "run" ? mmss(s.left) : "끝!";
-/* 작품 이야기는 라운드 1이 끝난 뒤부터 참가자 화면에 보임 */
-const storyOpen = s => { const R = curR(s); return R === 2 || (R === 1 && s.phase === "end"); };
+/* phase: wait(R 라운드 시작 전) · ready(3초 준비) · run · pause(진행자가 멈춤) · end */
+function ws(){ const w = W || {}, R = w.game ? (w.round || 1) : 1;
+  if(!w.game || !w.start) return { phase:"wait", R, w };
+  const t = w.pausedAt || srvNow();
+  if(t < w.start) return { phase:"ready", R, left:Math.ceil((w.start - t) / 1000), w };
+  if(t < w.start + w.sec * 1000) return { phase:w.pausedAt ? "pause" : "run", R, left:Math.ceil((w.start + w.sec * 1000 - t) / 1000), w };
+  return { phase:"end", R, w }; }
+const live = s => s.phase === "ready" || s.phase === "run" || s.phase === "pause";
+const timerText = s => s.phase === "wait" ? mmss(WARM_SEC[s.R]) : s.phase === "ready" ? `${s.left}…` : s.phase === "end" ? "끝!" : mmss(s.left);
+/* 그림은 라운드 1이 시작돼야 보임 · 작품 이야기는 라운드 1이 끝난 뒤부터 */
+const picOn = s => s.R === 2 || s.phase !== "wait";
+const storyOpen = s => s.R === 2 || (s.R === 1 && s.phase === "end");
+/* 진행 순서: 라운드 1 → 작품 이야기 열기 → 라운드 2 (이야기를 연 적이 있어야 라운드 2를 누를 수 있음) */
+const storyKey = () => `ys:${me.room}:${W.game || 0}`;
+const storySeen = () => !!localStorage.getItem(storyKey());
+const canR1 = s => s.R === 1 && s.phase === "wait";
+const canR2 = s => (s.R === 1 && s.phase === "end" && storySeen()) || (s.R === 2 && s.phase === "wait");
 const rankOk = () => WR && W && WR.game === W.game ? WR : null;
 const rBreak = r => r.r1 !== undefined ? ` <small class="rb">(1라운드 ${r.r1 || 0} · 2라운드 ${r.r2 || 0})</small>` : "";
-const rankList = (list, max, br) => `<ol class="wrank">${list.slice(0, max).map((r, i) => `<li class="${r.uid === me.uid ? "me" : ""}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)} <small>${esc(r.moum)}모둠</small></span><b>${br ? "총 " : ""}${r.n}개${br ? rBreak(r) : ""}</b></li>`).join("") || '<p class="empty">아직 올라온 질문이 없어요</p>'}</ol>`;
+const rankList = (list, max, br) => `<ol class="wrank">${list.slice(0, max).map((r, i) => `<li class="${r.uid === me.uid ? "me" : ""}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)}</span><b>${br ? "총 " : ""}${r.n}개${br ? rBreak(r) : ""}</b></li>`).join("") || '<p class="empty">아직 올라온 질문이 없어요</p>'}</ol>`;
 const storyHtml = () => `<span class="kick">작품 이야기</span><h3>${STORY.title}</h3><p class="by">${STORY.by}</p><ul>${STORY.facts.map(f => `<li>${f}</li>`).join("")}</ul>`;
 
 /* ----- 화면 그리기 ----- */
@@ -264,23 +268,22 @@ function render(){
 function drawJoin(){
   $("noApi").hidden = !!API;
   const g = new URLSearchParams(location.search).get("g"); if(!$("jRoom").value) $("jRoom").value = g || storedRoom || "";
-  if(!$("jMoum").options.length) $("jMoum").innerHTML = '<option value="">골라 주세요</option>' + Array.from({ length:MOUMS }, (_, i) => `<option value="${i + 1}">${i + 1}모둠</option>`).join("");
 }
 function drawPlay(){
-  const s = ws(), R = curR(s), rk = rankOk(), last = R === 2 && s.phase === "end", run = s.phase === "run";
+  const s = ws(), R = s.R, rk = rankOk(), last = R === 2 && s.phase === "end", run = s.phase === "run";
   const key = `${W.game}-${R}`; if(key !== WM.key) WM = { key, mine:[], n:0 };
   const myTotal = rk ? (rk.total.find(x => x.uid === me.uid) || { n:0 }).n : 0;
-  const showPic = R > 0;
-  $("play").innerHTML = `<div class="top"><span class="mark" style="width:34px;height:34px;font-size:22px" aria-hidden="true">Q</span><span class="who">${esc(me.name)} <small>${esc(me.room)}기 · ${esc(me.moum)}모둠</small></span><button class="ghost" data-act="out">나가기</button></div>
+  const showPic = picOn(s);
+  $("play").innerHTML = `<div class="top"><span class="mark" style="width:34px;height:34px;font-size:22px" aria-hidden="true">Q</span><span class="who">${esc(me.name)} <small>${esc(me.room)}기 연수</small></span><button class="ghost" data-act="out">나가기</button></div>
     <div class="pic">${showPic ? `<img src="${PIC}" alt="연수 그림: 두 사람씩 앞뒤로 걷는 어른들 사이를 걸어가는 흰 옷의 어린 흑인 소녀, 뒤 벽에는 낙서와 던져진 토마토 자국" data-act="zoom">` : "<p>진행자가 라운드를 시작하면 그림이 나와요</p>"}</div>
-    <div class="warm"><div class="wround">${R ? `라운드 ${R} / 2` : "라운드 1부터"}</div>
-      <div class="wstate ${s.phase}">${s.phase === "wait" ? "준비" : s.phase === "ready" ? `곧 시작! ${s.left}` : run ? "지금 쏟아내기!" : last ? "두 라운드 끝!" : "이번 라운드 끝!"}</div>
-      <p class="wguide">${R ? GUIDE[R] : "한 줄 쓰고 <b>Enter</b> — 맞춤법은 신경 쓰지 않기. 타이머는 앞 화면을 보세요"}</p>
+    <div class="warm"><div class="wround">라운드 ${R} / 2</div>
+      <div class="wstate ${s.phase}">${s.phase === "wait" ? "준비" : s.phase === "ready" ? `곧 시작! ${s.left}` : run ? "지금 쏟아내기!" : s.phase === "pause" ? "⏸ 잠깐 멈춤" : last ? "두 라운드 끝!" : "이번 라운드 끝!"}</div>
+      <p class="wguide">${s.phase === "pause" ? "진행자가 다시 시작하면 이어서 써요" : R === 1 && s.phase === "wait" ? "한 줄 쓰고 <b>Enter</b> — 맞춤법은 신경 쓰지 않기. 타이머는 앞 화면을 보세요" : GUIDE[R]}</p>
       <div class="fbin"><input type="text" id="wIn" maxlength="200" placeholder="${run ? "질문 쓰고 Enter" : "시작하면 여기에 써요"}" ${run ? "" : "disabled"}><button class="primary" data-act="add" ${run ? "" : "disabled"}>올리기</button></div>
       <p class="wcount" id="wCount">${countText(rk, myTotal)}</p>
     </div>
     ${storyOpen(s) ? `<div class="story">${storyHtml()}</div>` : ""}
-    ${rk && !run && s.phase !== "ready" ? `<div class="sec wranks"><div><h2>${last ? "🏆 총합 순위" : "총합 순위"}</h2>${rankList(rk.total, 10, true)}</div><div><h2>라운드 ${rk.round} 순위</h2>${rankList(rk.rank, 5)}</div></div>` : s.phase === "end" ? '<p class="hint">순위를 불러오는 중…</p>' : ""}
+    ${rk && !live(s) ? `<div class="sec wranks"><div><h2>${last ? "🏆 총합 순위" : "총합 순위"}</h2>${rankList(rk.total, 10, true)}</div><div><h2>라운드 ${rk.round} 순위</h2>${rankList(rk.rank, 5)}</div></div>` : s.phase === "end" ? '<p class="hint">순위를 불러오는 중…</p>' : ""}
     <div class="sec" id="mineBox"${WM.mine.length ? "" : " hidden"}><h2>이번 라운드에 쏟아낸 질문</h2><ul class="mine" id="mine">${mineHtml()}</ul></div>`;
   if(run && $("wIn")) $("wIn").focus();
 }
@@ -291,23 +294,26 @@ function drawMine(){ if(!$("wCount")) return; const rk = rankOk(); $("wCount").i
 
 let storyOn = false;
 function drawHost(){
-  const s = ws(), R = curR(s), rk = rankOk(), last = R === 2 && s.phase === "end", busy = s.phase === "run" || s.phase === "ready", nr = nextR(s);
-  const showPic = R > 0;
+  const s = ws(), R = s.R, rk = rankOk(), last = R === 2 && s.phase === "end", busy = live(s);
+  const showPic = picOn(s), r1End = R === 1 && s.phase === "end", seen = storySeen();
+  const msg = s.phase === "wait" ? (R === 2 ? "이야기를 다 들려줬으면 라운드 2 시작!" : "곧 시작해요") : s.phase === "ready" ? "준비!" : s.phase === "run" ? "쉴 새 없이 쏟아내기!" : s.phase === "pause" ? "⏸ 잠깐 멈춤 — [계속]을 누르면 이어서" : last ? "두 라운드 끝! 총합 순위" : r1End ? (seen ? "이야기를 다 들려줬으면 라운드 2 시작!" : "라운드 1 끝! 📜 작품 이야기를 열어 들려주세요") : "이번 라운드 끝!";
   $("host").innerHTML = `<div class="pv">${showPic ? `<img src="${PIC}" alt="연수 그림">` : `<p>라운드를 시작하면<br>그림이 나와요</p>`}
       ${storyOn ? `<div class="pstory"><h3>${STORY.title}</h3><p class="by">${STORY.by}</p><ul>${STORY.facts.map(f => `<li>${f}</li>`).join("")}</ul></div>` : ""}</div>
     <div class="pr">
-      <div class="pg"><div class="pgt"><b>그림 보고 질문 쏟아내기 <span class="wround" style="margin:0 0 0 .4em;vertical-align:middle">${esc(me.room)}기</span></b><ol><li>${R ? GUIDE[R] : GUIDE[1]}</li><li>한 줄 쓰고 <b>Enter</b>, 바로 다음 질문!</li><li>라운드 1 <b>5분</b> · 라운드 2 <b>2분</b> — <b>총합</b> 1등에게 상품 🎁</li></ol></div>
+      <div class="pg"><div class="pgt"><b>그림 보고 질문 쏟아내기 <span class="wround" style="margin:0 0 0 .4em;vertical-align:middle">${esc(me.room)}기</span></b><ol><li>${GUIDE[R]}</li><li>한 줄 쓰고 <b>Enter</b>, 바로 다음 질문!</li><li>라운드 1 <b>5분</b> · 라운드 2 <b>2분</b> — <b>총합</b> 1등에게 상품 🎁</li></ol></div>
         <button class="pqr" data-act="qrBig" title="누르면 크게">${qrSvg(joinUrl())}<b>QR로 들어오기</b><span>${esc(me.room)}기 연수</span></button></div>
-      <div class="pt"><span class="wround">${R ? `라운드 ${R} / 2` : "라운드 1부터"}</span><div class="num ${s.phase}${s.phase === "run" && s.left <= 10 ? " hurry" : ""}" id="pNum">${timerText(s)}</div>
-        <div class="msg">${s.phase === "wait" ? "곧 시작해요" : s.phase === "ready" ? "준비!" : s.phase === "run" ? "쉴 새 없이 쏟아내기!" : last ? "두 라운드 끝! 총합 순위" : R === 1 ? "라운드 1 끝! 작품 이야기를 열어 볼까요?" : "이번 라운드 끝!"}</div></div>
-      ${rk && !busy ? `<div class="prk"><b>${last ? "🏆 총합 순위 상위 5명" : "총합 순위 상위 5명"}</b><ol>${rk.total.slice(0, 5).map(r => `<li>${esc(r.name)} <small>${esc(r.moum)}모둠</small> — <b>총 ${r.n}개</b>${rBreak(r)}</li>`).join("") || "<li>아직 없음</li>"}</ol></div>` : '<div style="flex:1"></div>'}
-      <div class="pc">${[1, 2].map(r => `<button class="${r === nr && !busy ? "primary y" : "ghost"}" data-act="start" data-id="${r}" ${busy ? "disabled" : ""}>라운드 ${r} 시작</button>`).join("")}
-        <button class="${R === 1 && s.phase === "end" && !storyOn ? "primary y" : "ghost"}" data-act="story" ${storyOpen(s) ? "" : "disabled"} title="라운드 1이 끝나야 열 수 있어요">${storyOn ? "📜 이야기 닫기" : "📜 작품 이야기"}</button>
+      <div class="pt"><span class="wround">라운드 ${R} / 2</span><div class="num ${s.phase}${s.phase === "run" && s.left <= 10 ? " hurry" : ""}" id="pNum">${timerText(s)}</div>
+        <div class="msg">${msg}</div></div>
+      ${rk && !busy ? `<div class="prk"><b>${last ? "🏆 총합 순위 상위 5명" : "총합 순위 상위 5명"}</b><ol>${rk.total.slice(0, 5).map(r => `<li>${esc(r.name)} — <b>총 ${r.n}개</b>${rBreak(r)}</li>`).join("") || "<li>아직 없음</li>"}</ol></div>` : '<div style="flex:1"></div>'}
+      <div class="pc"><button class="${canR1(s) ? "primary y" : "ghost"}" data-act="start" data-id="1" ${canR1(s) ? "" : "disabled"}>① 라운드 1 시작</button>
+        <button class="${r1End && !seen ? "primary y" : "ghost"}" data-act="story" ${storyOpen(s) ? "" : "disabled"} title="라운드 1이 끝나야 열 수 있어요">${storyOn ? "📜 이야기 닫기" : "② 📜 작품 이야기"}</button>
+        <button class="${canR2(s) ? "primary y" : "ghost"}" data-act="start" data-id="2" ${canR2(s) ? "" : "disabled"} title="작품 이야기를 연 뒤에 누를 수 있어요">③ 라운드 2 시작</button>
+        ${s.phase === "pause" ? '<button class="primary y" data-act="resume">▶ 계속</button>' : `<button class="ghost" data-act="pause" ${s.phase === "run" ? "" : "disabled"}>⏸ 일시정지</button>`}
         <button class="${!busy && rk ? (last ? "primary y" : "primary") : "ghost"}" data-act="qwOpen" ${busy || !rk ? "disabled" : ""}>🎲 질문 모아 보기</button>
         <button class="ghost" data-act="talk">💬 연수 나눔</button>
         <button class="ghost" data-act="music">${musicOn ? "🔊 음악" : "🔇 음악"}</button>
         <button class="ghost" data-act="rank">순위</button>
-        <button class="ghost" data-act="reset" ${W.start ? "" : "disabled"}>⏹ 초기화</button>
+        <button class="ghost" data-act="reset" ${W.start ? "" : "disabled"} title="지금 라운드를 시작 전으로 되돌려요">⏹ 이 라운드 초기화</button>
         <button class="ghost" data-act="newGame" ${busy ? "disabled" : ""}>새 게임</button>
         <button class="ghost" data-act="out">나가기</button></div>
     </div>`;
@@ -334,23 +340,23 @@ function drawTalk(on){
 }
 
 /* ----- QR ----- */
-const joinUrl = () => location.origin + location.pathname + "?g=" + encodeURIComponent((me && me.room) || "") + (API_URL || !API_Q ? "" : "&api=" + encodeURIComponent(API_Q));
+const joinUrl = () => location.origin + location.pathname + "?g=" + encodeURIComponent((me && me.room) || "") + (!API_Q || API_Q === API_URL ? "" : "&api=" + encodeURIComponent(API_Q));
 const QRC = {};
 function qrSvg(text){ if(QRC[text]) return QRC[text]; if(typeof qrcode !== "function") return "";
   try{ const q = qrcode(0, "M"); q.addData(text); q.make(); return QRC[text] = q.createSvgTag({ cellSize:4, margin:2, scalable:true, alt:"참가 QR" }); }catch(e){ return ""; } }
 
 /* ----- 동작 ----- */
 async function joinPlay(){
-  const room = roomOf(), name = $("jName").value.trim(), moum = $("jMoum").value;
+  const room = roomOf(), name = $("jName").value.trim();
   if(!room) return toast("연수 기수를 숫자로 써 주세요");
-  if(!name) return toast("이름을 써 주세요"); if(!moum) return toast("모둠을 골라 주세요");
-  me = { uid:storedUid || newUid(), room, name, moum };
+  if(!name) return toast("이름을 써 주세요");
+  me = { uid:storedUid || newUid(), room, name };
   try{ await api({ action:"state" }); save(); render(); if(ws().phase === "end") getRank(); }catch(err){ me = null; toast(err.message); }
 }
 async function joinHost(){
   const room = roomOf(); if(!room) return toast("위의 연수 기수를 먼저 숫자로 써 주세요");
   const key = $("jKey").value; if(!key) return toast("진행자 비밀번호를 써 주세요");
-  me = { uid:"host", room, name:"진행자", moum:"1", key, host:true };
+  me = { uid:"host", room, name:"진행자", key, host:true };
   try{ await api({ action:"teacher" }); save(); render(); getRank(); }catch(err){ me = null; toast(err.message); }
 }
 async function add(){
@@ -368,7 +374,7 @@ async function getRank(){
 }
 async function start(round, opt){
   acx();
-  try{ await api({ action:"warmStart", round, ...(opt || {}) }); storyOn = round === 2 ? storyOn : false; if(opt && opt.newGame) WR = null; render(); }catch(err){ toast(err.message); }
+  try{ await api({ action:"warmStart", round, ...(opt || {}) }); if(round === 1) storyOn = false; if(opt && opt.newGame) WR = null; render(); }catch(err){ toast(err.message); }
 }
 
 document.addEventListener("click", async e => {
@@ -376,13 +382,14 @@ document.addEventListener("click", async e => {
   const act = b.dataset.act, id = b.dataset.id;
   if(act === "add") return add();
   if(act === "zoom"){ $("zoom").hidden = false; return; }
-  if(act === "qrBig"){ const u = joinUrl(); $("qrBigImg").innerHTML = qrSvg(u); $("qrBigUrl").textContent = u; $("qrBigNote").textContent = `${me.room}기 연수 · 이름과 모둠만 쓰면 돼요`; $("qrBig").hidden = false; return; }
+  if(act === "qrBig"){ const u = joinUrl(); $("qrBigImg").innerHTML = qrSvg(u); $("qrBigUrl").textContent = u; $("qrBigNote").textContent = `${me.room}기 연수 · 이름만 쓰면 돼요`; $("qrBig").hidden = false; return; }
   if(act === "out"){ if(!(await ask(me.host ? "진행자 화면을 닫을까요?" : "나갈까요? 다시 들어오면 같은 이름으로 이어서 셀 수 있어요."))) return;
     storedUid = me.host ? null : me.uid; storedRoom = me.room; stopMusic(); me = null; localStorage.setItem(LS, JSON.stringify({ uid:storedUid, room:storedRoom })); render(); return; }
   if(act === "start") return start(+id);
-  if(act === "reset"){ stopMusic(); return start(W.round || 1, { reset:true }); }
+  if(act === "reset"){ if(!(await ask(`라운드 ${W.round || 1}을(를) 시작 전으로 되돌릴까요? 이 라운드에 올라온 질문 수는 그대로 남아요.`))) return; stopMusic(); return start(W.round || 1, { reset:true }); }
   if(act === "newGame"){ if(!(await ask("새 게임을 시작할까요? 라운드 1부터 다시 세고, 총합도 0부터 시작해요."))) return; return start(1, { newGame:true, reset:true }); }
-  if(act === "story"){ storyOn = !storyOn; render(); return; }
+  if(act === "story"){ storyOn = !storyOn; if(storyOn) localStorage.setItem(storyKey(), "1"); render(); return; }
+  if(act === "pause" || act === "resume"){ try{ await api({ action:"warmPause", resume:act === "resume" }); render(); }catch(err){ toast(err.message); } return; }
   if(act === "music"){ musicOn = !musicOn; if(!musicOn) stopMusic(); else if(ws().phase === "run") startMusic(W); render(); return; }
   if(act === "rank") return getRank();
   if(act === "qwOpen") return qwOpen(0);
@@ -400,7 +407,7 @@ document.addEventListener("keydown", e => {
   if(e.isComposing) return;
   if(e.target.id === "wIn" && e.key === "Enter"){ e.preventDefault(); add(); }
   if(e.target.id === "jRoom" && e.key === "Enter"){ e.preventDefault(); $("jName").focus(); }
-  if(e.target.id === "jName" && e.key === "Enter"){ e.preventDefault(); $("jMoum").focus(); }
+  if(e.target.id === "jName" && e.key === "Enter"){ e.preventDefault(); joinPlay(); }
   if(e.target.id === "jKey" && e.key === "Enter"){ e.preventDefault(); joinHost(); }
   if(e.key === "Escape"){ $("zoom").hidden = true; $("qrBig").hidden = true; if(QW.on){ QW.on = false; drawQwall(); } drawTalk(false); }
 });
@@ -438,16 +445,17 @@ async function poll(){
 }
 setInterval(() => {
   if(!me){ stopMusic(); return; }
-  const s = ws(), ph = s.phase + ":" + (W.game || 0) + "-" + (W.round || 0) + ":" + (W.start || 0);
+  const s = ws(), ph = s.phase + ":" + (W.game || 0) + "-" + (W.round || 0) + ":" + (W.start || 0) + ":" + (W.pausedAt || 0);
   if(ph !== lastPh){ const prev = lastPh; lastPh = ph; render();
     if(s.phase === "run" && me.host) startMusic(W);
     if(s.phase === "end"){ stopMusic(); setTimeout(getRank, prev ? 1500 : 0); }
-    if(s.phase === "wait") stopMusic();
+    if(s.phase === "wait" || s.phase === "pause") stopMusic();
     return; }
   if(me.host){ const pn = $("pNum"); if(pn){ pn.textContent = timerText(s); pn.classList.toggle("hurry", s.phase === "run" && s.left <= 10); }
     if(s.phase === "ready" && musicOn){ const k = W.start + ":" + s.left; if(beep !== k){ beep = k; tone(660, 0.15, "square", 0.1); } } }
   else if(s.phase === "ready"){ const st = document.querySelector("#play .wstate"); if(st) st.textContent = `곧 시작! ${s.left}`; }
-  if(++tick % 6 === 0 && s.phase !== "run") poll();
+  /* 멈춤을 알아채도록 진행 중에도 4초마다 확인 (그 밖에는 진행자 1.5초 · 참가자 2초) */
+  if(++tick % (s.phase === "run" ? 16 : me.host ? 6 : 8) === 0) poll();
 }, 250);
 
 /* ----- 시작 ----- */
