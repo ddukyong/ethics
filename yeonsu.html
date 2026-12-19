@@ -179,7 +179,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 <script src="qrcode.js"></script>
 <script>
 /* ===== 연수용 서버 주소 — 연수_서버/Code.gs를 배포하고 받은 웹 앱 주소를 넣어요 ===== */
-const API_URL = "";
+const API_URL = "https://script.google.com/macros/s/AKfycbzP5jTwlNONBVAIOFRo1W0c2iOADFmvlwjNp01xeZFM7wgjOnl0E4-4L0WQzxdxKMlD/exec";
 /* 주소를 넣기 전 시험용: yeonsu.html?api=웹앱주소 로 열면 그 주소를 씀 (QR에도 함께 들어감) */
 const API_Q = new URLSearchParams(location.search).get("api") || "";
 const API = API_URL || API_Q;
