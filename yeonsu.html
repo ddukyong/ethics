@@ -108,6 +108,40 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 #host .pstory .by{color:#5F5C54;margin:0 0 .8vh;padding:0;text-align:left;font-size:.85em}
 #host .pstory ul{margin:0;padding-left:1.2em}
 
+#host .pc2{display:flex;flex-wrap:wrap;gap:.4vh .4vw;justify-content:center;margin-top:.2vh}
+#host .pc2 button{font-size:clamp(11px,1.5vh,15px);padding:.4vh .8vw;margin:0;width:auto;border:1px solid var(--hair);background:transparent;color:var(--muted);font-weight:500}
+#host .pc .primary{font-size:clamp(14px,2.3vh,24px);padding:1.1vh 1.6vw}
+
+/* 질문 분류하기 (참가자) */
+.sortp{margin-top:16px;border:2px solid var(--ink);border-radius:16px;background:var(--paper);padding:16px}
+.sortp h2{font-size:20px;margin:0}
+.crit{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+@media (max-width:520px){ .crit{grid-template-columns:1fr} }
+.crit div{border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}
+.crit .o{background:#D7F5E3;color:#16150F} .crit .c{background:#D7E9FF;color:#16150F}
+.crit b{font-size:15.5px} .crit small{display:block;color:#3A3833;margin-top:4px}
+.crit em{font-style:normal;font-weight:700}
+.tipline{font-size:13.5px;color:var(--muted);margin:0 0 10px}
+.sbar{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0;background:var(--paper)}
+.sbar [data-zone]{border:2.5px dashed #16150F;border-radius:12px;padding:12px 8px;text-align:center;font-weight:700;font-size:16px;color:#16150F;cursor:pointer}
+.sbar [data-zone=o]{background:#D7F5E3} .sbar [data-zone=c]{background:#D7E9FF}
+.sbar [data-zone].over{outline:4px solid var(--yellow)}
+.szone{margin-top:12px;border-radius:12px;padding:8px;min-height:54px;background:var(--bg);border:1.5px solid var(--hair)}
+.szone.over{outline:3px solid var(--yellow)}
+.szone h3{font-size:14px;margin:0 0 6px;color:var(--muted)}
+.szone[data-zone=o]{background:#EFFBF3} .szone[data-zone=c]{background:#EEF5FF}
+@media (prefers-color-scheme: dark){ .szone[data-zone=o]{background:#1E2B22} .szone[data-zone=c]{background:#1D2533} }
+.sc{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:10px;border:1.5px solid #16150F;background:#FFF1A8;color:#16150F;font-weight:500;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.sc.sel{outline:3px solid var(--q)}
+.sc.drag{position:fixed;z-index:90;pointer-events:none;box-shadow:0 8px 22px rgba(0,0,0,.3);opacity:.95}
+.sstat{font-size:14px;color:var(--muted);margin:10px 0 0;text-align:center}
+.sres li{list-style:none;margin:8px 0;padding:10px 12px;border-radius:10px;background:var(--bg);border:1.5px solid var(--hair)}
+.sres{padding:0;margin:8px 0 0}
+.sres .mine{font-size:13px;color:var(--muted)}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;margin-top:6px;font-size:12.5px;font-weight:700;color:#16150F}
+.bar .bo{background:#8FE0AE;display:flex;align-items:center;padding-left:6px;white-space:nowrap}
+.bar .bc{background:#9FC7FF;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;white-space:nowrap;flex:1}
+
 /* 크게 보기 겹창 */
 .ov{position:fixed;inset:0;z-index:55;background:#FAF9F5;color:#16150F;display:flex;flex-direction:column;gap:1.4vh;padding:2vh 2vw;overflow:hidden}
 .ov .qwtop{display:flex;align-items:center;gap:.8vw;flex-wrap:wrap}
@@ -120,6 +154,13 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .qw.p0{background:#FFF1A8} .qw.p1{background:#FFD8E4} .qw.p2{background:#D7F5E3} .qw.p3{background:#D7E9FF} .qw.p4{background:#EBDDFF}
 .qwempty{font-size:2.4vh;color:#5F5C54}
 @keyframes qwIn{from{opacity:0;transform:translateY(8px) rotate(var(--rot))}to{opacity:1;transform:rotate(var(--rot))}}
+.sgrid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4vh 1.4vw;align-content:start;padding:.6vh .4vw}
+.sgrid .sq{background:#fff;border:2px solid #16150F;border-radius:1.4vh;padding:1.4vh 1.2vw;font-size:clamp(13px,2.3vh,26px);line-height:1.4}
+.sgrid .sq.split{border-color:#C2410C;box-shadow:0 0 0 3px #FFD9C2}
+.sgrid .sq .tag{display:inline-block;font-size:.7em;font-weight:700;background:#FFD9C2;color:#7A2A05;border-radius:999px;padding:0 .6em;margin-left:.4em;vertical-align:middle}
+.sgrid .bar{height:3.2vh;font-size:clamp(11px,1.8vh,18px);border-radius:.8vh}
+.scrit{display:flex;gap:1vw;font-size:clamp(12px,1.9vh,20px);line-height:1.45}
+.scrit div{flex:1;border-radius:1.2vh;padding:.8vh 1vw} .scrit .o{background:#D7F5E3} .scrit .c{background:#D7E9FF}
 .talk{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vh 2vw;align-content:center;padding:1vh 2vw}
 .talk div{background:#fff;border:2px solid #16150F;border-radius:2vh;padding:2.4vh 2vw;font-size:clamp(15px,3vh,34px);line-height:1.45}
 .talk div b{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:#FFD02B;margin-right:.4em;font-family:"Black Han Sans",sans-serif;font-weight:400}
@@ -169,6 +210,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 
 <div id="qwall" class="ov" hidden></div>
 <div id="talk" class="ov" hidden></div>
+<div id="sortov" class="ov" hidden></div>
 <div id="zoom" hidden><img src="yeonsu1.webp" alt="그림 크게 보기"></div>
 <div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#5F5C54" id="qrBigNote">기수 · 이름만 쓰면 돼요</p></div></div>
 <div id="toast" hidden></div>
@@ -207,12 +249,19 @@ const TALK = [
   ["학생이 질문을 쏟아내게 하려면, 교사는 무엇을 내려놓아야 할까요?", "정답, 맞춤법, 질문의 ‘수준’에 대한 평가…"]
 ];
 const WARM_SEC = { 1:300, 2:120 };
+/* 질문 분류하기 기준 — 참가자 화면에 비계로 보여 줌 */
+const CRIT = {
+  o:{ name:"개방형 질문", def:"답이 <em>여러 가지</em>로 나올 수 있어요. 생각·이유·의견·가치를 묻는 질문", clue:"왜 그럴까? · 어떻게 해야 할까? · 만약 ~라면? · ~해도 될까?", ex:"“왜 어른들은 아이를 둘러싸고 걸었을까?”" },
+  c:{ name:"폐쇄형 질문", def:"답이 <em>하나로 정해져</em> 있어요. 예·아니요나 사실 한 가지로 답하는 질문", clue:"누구? · 언제? · 어디? · 몇? · ~인가요?", ex:"“그림 속 아이는 몇 살일까?”" },
+  tip:"헷갈리면: 찾아보면 답이 바로 나오나요? → 폐쇄형 · 생각을 말해야 답할 수 있나요? → 개방형. 묻는 말(왜·누구)보다 <b>답이 몇 가지로 나올지</b>를 보고 판단해요."
+};
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const newUid = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).toLowerCase();
 const mmss = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
 
+let SM = null, SI = { id:"", items:[] }, SR = null, SA = {}, sortOn = false, sortBusy = false;
 let me = null, storedUid = null, W = { game:0 }, WR = null, WM = { key:"", mine:[], n:0 }, skew = 0, rankBusy = false, pollBusy = false;
 try{ me = JSON.parse(localStorage.getItem(LS)); }catch(e){}
 let storedRoom = "";
@@ -230,6 +279,7 @@ async function api(payload){
   if(!d.ok) throw new Error(d.error || "알 수 없는 오류");
   if(d.now) skew = d.now - Date.now();
   if(d.warm) W = d.warm;
+  if(d.sort !== undefined) SM = d.sort;
   return d;
 }
 function toast(msg, info){ const t = $("toast"); t.textContent = msg; t.className = info ? "info" : ""; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3800); }
@@ -282,6 +332,7 @@ function drawPlay(){
       <div class="fbin"><input type="text" id="wIn" maxlength="200" placeholder="${run ? "질문 쓰고 Enter" : "시작하면 여기에 써요"}" ${run ? "" : "disabled"}><button class="primary" data-act="add" ${run ? "" : "disabled"}>올리기</button></div>
       <p class="wcount" id="wCount">${countText(rk, myTotal)}</p>
     </div>
+    ${last ? sortPanel() : ""}
     ${storyOpen(s) ? `<div class="story">${storyHtml()}</div>` : ""}
     ${rk && !live(s) ? `<div class="sec wranks"><div><h2>${last ? "🏆 총합 순위" : "총합 순위"}</h2>${rankList(rk.total, 10, true)}</div><div><h2>라운드 ${rk.round} 순위</h2>${rankList(rk.rank, 5)}</div></div>` : s.phase === "end" ? '<p class="hint">순위를 불러오는 중…</p>' : ""}
     <div class="sec" id="mineBox"${WM.mine.length ? "" : " hidden"}><h2>이번 라운드에 쏟아낸 질문</h2><ul class="mine" id="mine">${mineHtml()}</ul></div>`;
@@ -305,19 +356,108 @@ function drawHost(){
       <div class="pt"><span class="wround">라운드 ${R} / 2</span><div class="num ${s.phase}${s.phase === "run" && s.left <= 10 ? " hurry" : ""}" id="pNum">${timerText(s)}</div>
         <div class="msg">${msg}</div></div>
       ${rk && !busy ? `<div class="prk"><b>${last ? "🏆 총합 순위 상위 5명" : "총합 순위 상위 5명"}</b><ol>${rk.total.slice(0, 5).map(r => `<li>${esc(r.name)} — <b>총 ${r.n}개</b>${rBreak(r)}</li>`).join("") || "<li>아직 없음</li>"}</ol></div>` : '<div style="flex:1"></div>'}
-      <div class="pc"><button class="${canR1(s) ? "primary y" : "ghost"}" data-act="start" data-id="1" ${canR1(s) ? "" : "disabled"}>① 라운드 1 시작</button>
-        <button class="${r1End && !seen ? "primary y" : "ghost"}" data-act="story" ${storyOpen(s) ? "" : "disabled"} title="라운드 1이 끝나야 열 수 있어요">${storyOn ? "📜 이야기 닫기" : "② 📜 작품 이야기"}</button>
-        <button class="${canR2(s) ? "primary y" : "ghost"}" data-act="start" data-id="2" ${canR2(s) ? "" : "disabled"} title="작품 이야기를 연 뒤에 누를 수 있어요">③ 라운드 2 시작</button>
-        ${s.phase === "pause" ? '<button class="primary y" data-act="resume">▶ 계속</button>' : `<button class="ghost" data-act="pause" ${s.phase === "run" ? "" : "disabled"}>⏸ 일시정지</button>`}
-        <button class="ghost" data-act="endRound" ${busy ? "" : "disabled"} title="시간이 남아 있어도 지금 이 라운드를 끝내요">⏹ 라운드 끝내기</button>
-        <button class="${!busy && rk ? (last ? "primary y" : "primary") : "ghost"}" data-act="qwOpen" ${busy || !rk ? "disabled" : ""}>🎲 질문 모아 보기</button>
-        <button class="ghost" data-act="talk">💬 연수 나눔</button>
-        <button class="ghost" data-act="music">${musicOn ? "🔊 음악" : "🔇 음악"}</button>
-        <button class="ghost" data-act="rank">순위</button>
-        <button class="ghost" data-act="reset" ${W.start ? "" : "disabled"} title="지금 라운드를 시작 전으로 되돌려요">↺ 이 라운드 초기화</button>
-        <button class="ghost" data-act="newGame" ${busy ? "disabled" : ""}>새 게임</button>
-        <button class="ghost" data-act="out">나가기</button></div>
+      <div class="pc">${hostMain(s, rk, seen)}</div>
+      <div class="pc2">${storyOpen(s) && !(r1End && !seen) && !(R === 2 && s.phase === "wait") ? `<button data-act="story">${storyOn ? "📜 이야기 닫기" : "📜 작품 이야기"}</button>` : ""}
+        <button data-act="music">${musicOn ? "🔊 음악" : "🔇 음악"}</button><button data-act="rank">순위</button>
+        ${W.start ? '<button data-act="reset" title="지금 라운드를 시작 전으로 되돌려요">↺ 이 라운드 초기화</button>' : ""}
+        ${busy ? "" : '<button data-act="newGame">새 게임</button>'}<button data-act="out">나가기</button></div>
     </div>`;
+}
+
+/* 지금 단계에 필요한 단추만 크게 */
+function hostMain(s, rk, seen){
+  const B = (act, label, cls, id) => `<button class="${cls || "primary y"}" data-act="${act}"${id ? ` data-id="${id}"` : ""}>${label}</button>`;
+  if(live(s)) return (s.phase === "pause" ? B("resume", "▶ 계속") : B("pause", "⏸ 일시정지", "ghost")) + B("endRound", "⏹ 라운드 끝내기", "ghost");
+  if(s.R === 1 && s.phase === "wait") return B("start", "① 라운드 1 시작", "primary y", 1);
+  if(s.R === 1 && s.phase === "end" && !seen) return B("story", "② 📜 작품 이야기 열기") + (rk ? B("qwOpen", "🎲 질문 모아 보기", "ghost") : "");
+  if(canR2(s)) return B("story", storyOn ? "📜 이야기 닫기" : "📜 작품 이야기", "ghost") + B("start", "③ 라운드 2 시작", "primary y", 2);
+  if(s.R === 2 && s.phase === "end"){
+    const has = SM && SM.game === W.game;
+    return B("qwOpen", "🎲 질문 모아 보기", rk ? "primary" : "ghost") + B("sortOpen", has ? "🗂 질문 분류 현황" : "🗂 질문 분류하기 시작") + B("talk", "💬 연수 나눔", "ghost");
+  }
+  return "";
+}
+
+/* ----- 질문 분류하기 ----- */
+const critHtml = () => `<div class="crit">${["o", "c"].map(k => `<div class="${k}"><b>${CRIT[k].name}</b><br>${CRIT[k].def}<small>단서: ${CRIT[k].clue}</small><small>예: ${CRIT[k].ex}</small></div>`).join("")}</div><p class="tipline">💡 ${CRIT.tip}</p>`;
+const barHtml = (r, n) => { if(!r || !(r.o + r.c)) return '<div class="bar" style="background:#E5E2D8;color:#5F5C54;padding-left:8px;align-items:center">아직 아무도 나누지 않았어요</div>';
+  const t = r.o + r.c, po = Math.round(r.o / t * 100);
+  return `<div class="bar"><span class="bo" style="width:${r.o + r.c ? po : 50}%">개방 ${r.o}</span><span class="bc">폐쇄 ${r.c}</span></div>`; };
+const isSplit = r => r.o + r.c >= 2 && Math.min(r.o, r.c) / (r.o + r.c) >= 0.34;
+const saKey = () => `ysa:${me.room}:${SM && SM.id}`;
+async function loadSortItems(){
+  if(!SM || SI.id === SM.id || sortBusy) return; sortBusy = true;
+  try{ const d = await api({ action:"sortGet" }); SI = { id:(d.sort && d.sort.id) || "", items:d.items || [] }; try{ SA = JSON.parse(localStorage.getItem(saKey()) || "{}"); }catch(e){ SA = {}; } }catch(err){ toast(err.message); }
+  sortBusy = false; render();
+}
+async function loadSortResult(){
+  if(!SM) return;
+  try{ SR = await api({ action:"sortResult" }); if(!SI.items.length && SR.items) SI = { id:SM.id, items:SR.items }; }catch(err){ toast(err.message); }
+  if(me.host) drawSortOv(); else render();
+}
+function sortPanel(){
+  if(!SM || SM.game !== W.game) return "";
+  if(SI.id !== SM.id){ loadSortItems(); return '<div class="sortp"><h2>🗂 질문 분류하기</h2><p class="hint">질문을 불러오는 중…</p></div>'; }
+  const items = SI.items;
+  if(!SM.open){
+    if(!SR || !SR.sort || SR.sort.id !== SM.id){ loadSortResult(); return '<div class="sortp"><h2>🗂 분류 결과</h2><p class="hint">결과를 불러오는 중…</p></div>'; }
+    return `<div class="sortp"><h2>🗂 분류 결과 <small style="font-weight:400;color:var(--muted)">${SR.n}명 참여</small></h2>${critHtml()}
+      <ul class="sres">${items.map((q, i) => `<li${isSplit(SR.res[i]) ? ' style="border-color:var(--q)"' : ""}>${esc(q.t)}${isSplit(SR.res[i]) ? ' <b style="color:var(--q)">· 의견이 갈렸어요</b>' : ""}<div class="mine">나: ${SA[i] === "o" ? "개방형" : SA[i] === "c" ? "폐쇄형" : "고르지 않음"}</div>${barHtml(SR.res[i])}</li>`).join("")}</ul></div>`;
+  }
+  SR = null;
+  const card = i => `<button class="sc" data-sc="${i}">${esc(items[i].t)}</button>`;
+  const zone = k => items.map((_, i) => i).filter(i => (SA[i] || "") === k);
+  const done = zone("o").length + zone("c").length;
+  return `<div class="sortp"><h2>🗂 질문 분류하기</h2>
+    <p class="hint" style="margin:2px 0 0">두 라운드에서 나온 질문 ${items.length}개예요. 카드를 끌어서 <b>개방형</b>과 <b>폐쇄형</b> 칸에 놓아요. 카드를 누른 뒤 칸을 눌러도 돼요.</p>
+    ${critHtml()}
+    <div class="sbar"><div data-zone="o">⬇ 개방형 (${zone("o").length})</div><div data-zone="c">⬇ 폐쇄형 (${zone("c").length})</div></div>
+    <div class="szone" data-zone=""><h3>아직 나누지 않은 질문 (${zone("").length})</h3>${zone("").map(card).join("") || '<p class="hint" style="margin:0">다 나눴어요! 👏</p>'}</div>
+    <div class="szone" data-zone="o"><h3>개방형 질문</h3>${zone("o").map(card).join("")}</div>
+    <div class="szone" data-zone="c"><h3>폐쇄형 질문</h3>${zone("c").map(card).join("")}</div>
+    <p class="sstat" id="sStat">${done}/${items.length}개 나눔 · 자동으로 저장돼요</p></div>`;
+}
+let sSel = null;
+function sortMove(i, k){ if(!SM || !SM.open) return; if(k) SA[i] = k; else delete SA[i]; sSel = null;
+  localStorage.setItem(saKey(), JSON.stringify(SA)); render(); clearTimeout(sortMove.t); sortMove.t = setTimeout(sortSave, 800); }
+async function sortSave(){ try{ await api({ action:"sortSave", id:SM.id, a:SA }); const st = $("sStat"); if(st) st.textContent = st.textContent.replace(/ · .*$/, " · 저장됨 ✓"); }catch(err){ toast(err.message); } }
+/* 끌어 놓기 — 손가락·마우스 모두 (조금만 움직이면 누르기로 봄) */
+let SD = null;
+document.addEventListener("pointerdown", e => { const c = e.target.closest(".sc"); if(!c) return;
+  SD = { i:+c.dataset.sc, el:c, x:e.clientX, y:e.clientY, moved:false, ghost:null }; c.setPointerCapture && c.setPointerCapture(e.pointerId); });
+document.addEventListener("pointermove", e => { if(!SD) return;
+  if(!SD.moved && Math.hypot(e.clientX - SD.x, e.clientY - SD.y) < 8) return;
+  if(!SD.moved){ SD.moved = true; const r = SD.el.getBoundingClientRect(); const g = SD.el.cloneNode(true); g.classList.add("drag"); g.style.width = r.width + "px"; g.style.left = r.left + "px"; g.style.top = r.top + "px"; document.body.appendChild(g); SD.ghost = g; SD.dx = e.clientX - r.left; SD.dy = e.clientY - r.top; SD.el.style.opacity = ".3"; }
+  SD.ghost.style.left = (e.clientX - SD.dx) + "px"; SD.ghost.style.top = (e.clientY - SD.dy) + "px";
+  document.querySelectorAll("[data-zone].over").forEach(z => z.classList.remove("over"));
+  const z = document.elementFromPoint(e.clientX, e.clientY); const zz = z && z.closest("[data-zone]"); if(zz) zz.classList.add("over");
+  if(e.clientY < 60) window.scrollBy(0, -12); else if(e.clientY > innerHeight - 60) window.scrollBy(0, 12); });
+function endDrag(e){ if(!SD) return; const d = SD; SD = null;
+  document.querySelectorAll("[data-zone].over").forEach(z => z.classList.remove("over"));
+  if(!d.moved){ sSel = sSel === d.i ? null : d.i; document.querySelectorAll(".sc").forEach(c => c.classList.toggle("sel", +c.dataset.sc === sSel)); return; }
+  d.ghost.remove(); d.el.style.opacity = "";
+  const z = e && document.elementFromPoint(e.clientX, e.clientY), zz = z && z.closest("[data-zone]");
+  if(zz) sortMove(d.i, zz.dataset.zone); }
+document.addEventListener("pointerup", endDrag); document.addEventListener("pointercancel", () => endDrag(null));
+document.addEventListener("click", e => { if(sSel === null) return; const zz = e.target.closest("[data-zone]"); if(zz && !e.target.closest(".sc")) sortMove(sSel, zz.dataset.zone); });
+
+/* 진행자: 분류 현황 */
+function drawSortOv(){
+  const ov = $("sortov"); if(!sortOn){ ov.hidden = true; ov.innerHTML = ""; return; }
+  ov.hidden = false; const ok = SR && SR.sort && SM && SR.sort.id === SM.id, items = ok ? SR.items : [], open = SM && SM.open;
+  let order = items.map((_, i) => i);
+  if(ok && !open) order.sort((a, b) => (isSplit(SR.res[b]) - isSplit(SR.res[a])) || (Math.min(SR.res[b].o, SR.res[b].c) - Math.min(SR.res[a].o, SR.res[a].c)));
+  ov.innerHTML = `<div class="qwtop"><b>🗂 질문 분류하기 <span>${ok ? SR.n : 0}명 참여</span></b>
+      <button data-act="sortToggle">${open ? "⏹ 분류 마감하고 결과 공개" : "↺ 다시 열기"}</button><button data-act="sortNew">🎲 다른 질문 뽑기</button><button data-act="sortClose">닫기 ✕</button></div>
+    <div class="scrit">${["o", "c"].map(k => `<div class="${k}"><b>${CRIT[k].name}</b> — ${CRIT[k].def}<br><small>단서: ${CRIT[k].clue}</small></div>`).join("")}</div>
+    <p style="margin:0;font-size:clamp(12px,1.9vh,20px);color:#5F5C54">${open ? "참가자 휴대폰에서 끌어서 나누는 중이에요. 3초마다 새로 모아요." : "분류를 마감했어요. 의견이 갈린 질문부터 보여요 — 왜 다르게 나눴는지 이야기해 봐요."}</p>
+    <div class="sgrid">${ok ? order.map(i => `<div class="sq${!open && isSplit(SR.res[i]) ? " split" : ""}">${esc(items[i].t)}${!open && isSplit(SR.res[i]) ? '<span class="tag">의견이 갈렸어요</span>' : ""}${barHtml(SR.res[i])}</div>`).join("") : '<p class="qwempty">불러오는 중…</p>'}</div>`;
+}
+async function sortOpen(){
+  if(!(SM && SM.game === W.game)){
+    try{ const d = await api({ action:"sortStart" }); SI = { id:d.sort.id, items:d.items }; }catch(err){ return toast(err.message); }
+  }
+  sortOn = true; drawSortOv(); loadSortResult(); render();
 }
 
 /* ----- 질문 모아 보기 · 연수 나눔 ----- */
@@ -400,6 +540,11 @@ document.addEventListener("click", async e => {
   if(act === "qwShuffle"){ QW.order = shuffle(QW.order); drawQwall(); return; }
   if(act === "qwClose"){ QW.on = false; drawQwall(); return; }
   if(act === "talk") return drawTalk(true);
+  if(act === "sortOpen") return sortOpen();
+  if(act === "sortClose"){ sortOn = false; drawSortOv(); return; }
+  if(act === "sortToggle"){ try{ await api({ action:"sortClose", open:!(SM && SM.open) }); }catch(err){ return toast(err.message); } loadSortResult(); render(); return; }
+  if(act === "sortNew"){ if(!(await ask("질문을 새로 뽑을까요? 지금까지 나눈 분류는 시트에만 남고 화면에서는 새로 시작해요."))) return;
+    try{ const d = await api({ action:"sortStart" }); SI = { id:d.sort.id, items:d.items }; SR = null; }catch(err){ return toast(err.message); } loadSortResult(); render(); return; }
   if(act === "talkClose") return drawTalk(false);
   if(act === "qwOpenFromTalk"){ drawTalk(false); return qwOpen(0); }
 });
@@ -412,7 +557,7 @@ document.addEventListener("keydown", e => {
   if(e.target.id === "jRoom" && e.key === "Enter"){ e.preventDefault(); $("jName").focus(); }
   if(e.target.id === "jName" && e.key === "Enter"){ e.preventDefault(); joinPlay(); }
   if(e.target.id === "jKey" && e.key === "Enter"){ e.preventDefault(); joinHost(); }
-  if(e.key === "Escape"){ $("zoom").hidden = true; $("qrBig").hidden = true; if(QW.on){ QW.on = false; drawQwall(); } drawTalk(false); }
+  if(e.key === "Escape"){ $("zoom").hidden = true; if(sortOn){ sortOn = false; drawSortOv(); } $("qrBig").hidden = true; if(QW.on){ QW.on = false; drawQwall(); } drawTalk(false); }
 });
 
 /* ----- 긴박감 음악 — 음원 없이 브라우저에서 만든 소리 (진행자 화면만) ----- */
@@ -448,7 +593,7 @@ async function poll(){
 }
 setInterval(() => {
   if(!me){ stopMusic(); return; }
-  const s = ws(), ph = s.phase + ":" + (W.game || 0) + "-" + (W.round || 0) + ":" + (W.start || 0) + ":" + (W.pausedAt || 0);
+  const s = ws(), ph = s.phase + ":" + (W.game || 0) + "-" + (W.round || 0) + ":" + (W.start || 0) + ":" + (W.pausedAt || 0) + ":" + (SM ? SM.id + (SM.open ? "o" : "c") : "");
   if(ph !== lastPh){ const prev = lastPh; lastPh = ph; render();
     if(s.phase === "run" && me.host) startMusic(W);
     if(s.phase === "end"){ stopMusic(); setTimeout(getRank, prev ? 1500 : 0); }
@@ -459,6 +604,7 @@ setInterval(() => {
   else if(s.phase === "ready"){ const st = document.querySelector("#play .wstate"); if(st) st.textContent = `곧 시작! ${s.left}`; }
   /* 멈춤을 알아채도록 진행 중에도 4초마다 확인 (그 밖에는 진행자 1.5초 · 참가자 2초) */
   if(++tick % (s.phase === "run" ? 16 : me.host ? 6 : 8) === 0) poll();
+  if(me.host && sortOn && SM && SM.open && tick % 12 === 0) loadSortResult();
 }, 250);
 
 /* ----- 시작 ----- */
