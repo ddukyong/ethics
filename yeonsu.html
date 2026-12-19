@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>그림 보고 질문 쏟아내기 · 교사 연수</title>
+<meta name="description" content="Q-메이커스 교사 연수 — 그림 한 장을 보고 질문을 쏟아내는 2라운드 게임">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Q-메이커스">
+<meta property="og:title" content="그림 보고 질문 쏟아내기 · Q-메이커스 교사 연수">
+<meta property="og:description" content="이름과 모둠만 쓰고 들어와 질문을 쏟아내요.">
+<meta property="og:image" content="https://ddukyong.github.io/ethics/og.png?v=2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD02B'/%3E%3Ctext x='32' y='46' font-size='42' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%2316150F'%3EQ%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --yellow:#FFD02B; --ink:#16150F; --paper:#FFFFFF; --bg:#FAF9F5; --docbg:#EFECE3; --soft:#FFF6CF;
+  --muted:#5F5C54; --hair:#D8D4C8; --field:#B9B5A9; --warn:#B3261E; --ok:#2B8A3E; --q:#C2410C;
+  color-scheme:light; box-sizing:border-box;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --ink:#F2F0EA; --paper:#1A1A18; --bg:#121211; --docbg:#24231F; --soft:#2E2914; --muted:#B4B0A6; --hair:#3A3833; --field:#5A5750;
+    --warn:#FF8A80; --ok:#69DB7C; --q:#FFA94D; color-scheme:dark; }
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.65;word-break:keep-all;-webkit-text-size-adjust:100%}
+[hidden]{display:none !important}
+h1,h2{margin:0}
+input[type=text],input[type=password],select{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--field);border-radius:8px;padding:10px 12px}
+input:disabled{opacity:.6;background:var(--bg)}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+.primary{display:block;width:100%;margin-top:18px;padding:13px;border:0;background:var(--ink);color:var(--paper);font-size:17px}
+.primary.y{background:var(--yellow);color:#16150F;border:2px solid #16150F}
+.ghost{padding:8px 14px;border:1.5px solid var(--ink);background:var(--paper)}
+.mark{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--yellow);color:#16150F;font-family:"Black Han Sans",sans-serif;font-size:28px;flex:none}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:24px 22px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.brand b{font-size:15px;color:var(--muted);font-weight:500}
+.bh{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:30px;line-height:1.25}
+label{display:block;font-weight:700;margin:16px 0 6px}
+.hint{color:var(--muted);font-size:14.5px;margin:6px 0 0}
+details{margin-top:22px;border-top:1px dashed var(--hair);padding-top:12px}
+summary{cursor:pointer;color:var(--muted);font-size:14.5px}
+.notice{background:var(--soft);border:1.5px solid var(--ink);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:14.5px}
+code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
+
+/* 참가자 화면 */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top .who{flex:1;font-weight:700} .top .who small{color:var(--muted);font-weight:400}
+.top button{font-size:14px;padding:6px 12px}
+.pic{border-radius:14px;overflow:hidden;background:var(--docbg);border:1.5px solid var(--hair)}
+.pic img{display:block;width:100%;height:auto;cursor:zoom-in}
+.pic p{margin:0;padding:48px 16px;text-align:center;color:var(--muted)}
+.warm{margin-top:16px;padding:18px;border:2px solid var(--ink);border-radius:16px;text-align:center;background:var(--paper)}
+.wround{display:inline-block;padding:2px 12px;border-radius:20px;background:var(--ink);color:var(--paper);font-weight:700;font-size:14px;margin-bottom:6px}
+.wstate{font-family:"Black Han Sans",sans-serif;font-size:34px;line-height:1.2}
+.wstate.run{color:var(--q)} .wstate.end{color:var(--ok)}
+.wguide{margin:8px 0 0;font-size:15.5px}
+.fbin{display:flex;gap:8px;margin-top:14px}
+.fbin button{width:auto;margin:0;padding:8px 18px;flex:none}
+.wcount{font-size:18px;margin:10px 0 0}
+.wcount b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:30px}
+.mine{list-style:none;padding:0;margin:8px 0 0}
+.mine li{padding:8px 12px;border-bottom:1px solid var(--hair)}
+.sec{margin-top:24px} .sec h2{font-size:18px;margin-bottom:6px}
+.wranks{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:600px){ .wranks{grid-template-columns:1fr} }
+.wrank{list-style:none;margin:6px 0 0;padding:0}
+.wrank li{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--hair);font-size:16px}
+.wrank li:nth-child(1) .rk{background:#FFD02B}.wrank li:nth-child(2) .rk{background:#D9D9D9}.wrank li:nth-child(3) .rk{background:#E8B98A}
+.wrank .rk{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;border:2px solid var(--ink);color:#16150F;background:var(--paper);flex:none}
+.wrank .nm{flex:1} .wrank .nm small{color:var(--muted)}
+.wrank li.me{background:var(--soft);border-radius:8px}
+.rb{font-weight:400;color:var(--muted);font-size:.78em;white-space:nowrap}
+.empty{color:var(--muted)}
+.story{margin-top:16px;border:2px solid var(--ink);border-radius:16px;background:var(--paper);padding:18px 20px}
+.story .kick{display:inline-block;background:var(--yellow);color:#16150F;font-weight:700;font-size:13px;border-radius:999px;padding:1px 10px}
+.story h3{margin:8px 0 2px;font-size:20px;line-height:1.35}
+.story .by{color:var(--muted);font-size:14.5px;margin:0 0 8px}
+.story ul{margin:0;padding-left:1.2em} .story li{margin:4px 0}
+
+/* 진행자(발표) 화면 */
+#host{position:fixed;inset:0;background:var(--bg);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2vw;padding:2.5vh 2.5vw;overflow:hidden}
+#host .pv{position:relative;display:flex;align-items:center;justify-content:center;min-height:0;background:var(--docbg);border-radius:2vh;overflow:hidden}
+#host .pv img{max-width:100%;max-height:95vh;object-fit:contain;display:block}
+#host .pv p{font-size:clamp(16px,3.2vh,36px);color:var(--muted);text-align:center;padding:2vh;margin:0}
+#host .pr{display:flex;flex-direction:column;min-height:0;gap:1.6vh}
+#host .pg{display:flex;gap:1.2vw;align-items:center;border:2px solid var(--hair);border-radius:1.6vh;padding:1.6vh 1.6vw;font-size:clamp(13px,2.3vh,26px);line-height:1.5;background:var(--paper)}
+#host .pg .pgt{flex:1;min-width:0} #host .pg ol{margin:.4vh 0 0;padding-left:1.2em}
+#host .pqr{flex:none;display:flex;flex-direction:column;align-items:center;gap:.3vh;background:#fff;border:0;padding:.6vh;border-radius:1vh;cursor:pointer;color:#16150F;font-size:clamp(10px,1.5vh,16px);line-height:1.2}
+#host .pqr svg{width:15vh;height:15vh;display:block}
+#host .pt{text-align:center}
+#host .pt .wround{font-size:clamp(12px,2vh,22px)}
+#host .num{font-family:"Black Han Sans",sans-serif;font-size:clamp(60px,19vh,240px);line-height:1}
+#host .num.hurry{color:var(--q)} #host .num.end{color:var(--ok)}
+#host .msg{font-size:clamp(14px,2.6vh,30px);font-weight:700}
+#host .prk{flex:1;min-height:0;overflow:auto;border:2px solid var(--hair);border-radius:1.6vh;padding:1.4vh 1.6vw;background:var(--paper);font-size:clamp(13px,2.2vh,24px)}
+#host .prk ol{margin:.4vh 0 0;padding-left:1.4em}
+#host .pc{display:flex;flex-wrap:wrap;gap:.6vh .5vw;justify-content:center}
+#host .pc button{font-size:clamp(12px,1.8vh,19px);padding:.8vh 1vw;margin:0;width:auto}
+#host .pstory{position:absolute;inset:auto 1.5vh 1.5vh 1.5vh;background:rgba(255,255,255,.96);color:#16150F;border-radius:1.6vh;padding:2vh 2vw;font-size:clamp(13px,2.3vh,26px);line-height:1.5;box-shadow:0 6px 20px rgba(0,0,0,.25);max-height:70%;overflow:auto}
+#host .pstory h3{margin:0 0 .4vh;font-size:clamp(16px,3.2vh,36px);line-height:1.3}
+#host .pstory .by{color:#5F5C54;margin:0 0 .8vh;padding:0;text-align:left;font-size:.85em}
+#host .pstory ul{margin:0;padding-left:1.2em}
+
+/* 크게 보기 겹창 */
+.ov{position:fixed;inset:0;z-index:55;background:#FAF9F5;color:#16150F;display:flex;flex-direction:column;gap:1.4vh;padding:2vh 2vw;overflow:hidden}
+.ov .qwtop{display:flex;align-items:center;gap:.8vw;flex-wrap:wrap}
+.ov .qwtop b{flex:1;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(20px,4vh,46px)}
+.ov .qwtop b span{background:#FFD02B;border-radius:999px;padding:0 .8vw;margin-left:.4vw}
+.ov .qwtop button{font-size:clamp(12px,1.9vh,20px);padding:.7vh 1.2vw;border:2px solid #16150F;background:#fff;color:#16150F;border-radius:999px}
+.ov .qwtabs{display:flex;gap:.4vw} .ov .qwtabs button[aria-pressed=true]{background:#16150F;color:#FFD02B}
+.qwgrid{flex:1;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;align-content:safe center;justify-content:center;gap:1.6vh 1.2vw;padding:1vh .4vw 2vh}
+.qw{font-size:clamp(13px,var(--fs),40px);line-height:1.35;font-weight:700;color:#16150F;padding:1.2vh 1.1vw;border-radius:6px;max-width:31vw;transform:rotate(var(--rot));box-shadow:0 3px 8px rgba(0,0,0,.14);animation:qwIn .35s ease both}
+.qw.p0{background:#FFF1A8} .qw.p1{background:#FFD8E4} .qw.p2{background:#D7F5E3} .qw.p3{background:#D7E9FF} .qw.p4{background:#EBDDFF}
+.qwempty{font-size:2.4vh;color:#5F5C54}
+@keyframes qwIn{from{opacity:0;transform:translateY(8px) rotate(var(--rot))}to{opacity:1;transform:rotate(var(--rot))}}
+.talk{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2vh 2vw;align-content:center;padding:1vh 2vw}
+.talk div{background:#fff;border:2px solid #16150F;border-radius:2vh;padding:2.4vh 2vw;font-size:clamp(15px,3vh,34px);line-height:1.45}
+.talk div b{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:#FFD02B;margin-right:.4em;font-family:"Black Han Sans",sans-serif;font-weight:400}
+.talk div small{display:block;color:#5F5C54;font-size:.72em;margin-top:.8vh}
+#zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:8px;cursor:zoom-out}
+#zoom img{max-width:100%;max-height:100%;object-fit:contain}
+#qrBig{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+#qrBig .qb{background:#fff;color:#16150F;border-radius:18px;padding:3vh 3vw;text-align:center;max-width:94vw;max-height:94vh;overflow:auto}
+#qrBigImg svg{width:min(62vh,80vw);height:min(62vh,80vw);display:block;margin:0 auto}
+#qrBig p{margin:.6vh 0 0;font-size:clamp(15px,2.4vh,24px)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:var(--warn);color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;max-width:92vw}
+#toast.info{background:var(--ink);color:var(--paper)}
+#modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
+#modal .mb{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:22px;max-width:420px}
+#modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+</style>
+</head>
+<body>
+
+<!-- 들어가기 -->
+<div id="join" class="wrap" hidden>
+  <div class="card">
+    <div class="brand"><span class="mark" aria-hidden="true">Q</span><b>Q-메이커스 · 교사 연수</b></div>
+    <h1 class="bh">그림 보고<br>질문 쏟아내기</h1>
+    <p class="hint">그림 한 장을 보고 떠오르는 질문을 쉬지 않고 써요. 라운드 1 <b>5분</b> · 라운드 2 <b>2분</b>, 두 라운드 총합이 가장 많은 분께 상품 🎁</p>
+    <div id="noApi" class="notice" hidden style="margin-top:16px">아직 연수용 서버 주소가 들어 있지 않아요. <code>연수_서버/연수_서버_만들기.md</code>를 따라 서버를 배포한 뒤, 주소를 <code>yeonsu.html</code>의 <code>API_URL</code>에 넣어 주세요.</div>
+    <label for="jName">이름</label>
+    <input type="text" id="jName" maxlength="12" autocomplete="name" placeholder="예: 김선생">
+    <label for="jMoum">모둠(테이블)</label>
+    <select id="jMoum"></select>
+    <button class="primary" id="jGo">들어가기</button>
+    <details id="hostBox"><summary>진행자로 들어가기</summary>
+      <label for="jKey">진행자 비밀번호</label>
+      <input type="password" id="jKey" autocomplete="current-password">
+      <button class="primary y" id="hGo">진행자 화면 열기</button>
+      <p class="hint">진행자 화면은 앞 화면(프로젝터)에 띄워요. 참가자는 화면의 QR로 들어와요.</p>
+    </details>
+  </div>
+</div>
+
+<!-- 참가자 -->
+<div id="play" class="wrap" hidden></div>
+
+<!-- 진행자 -->
+<div id="host" hidden></div>
+
+<div id="qwall" class="ov" hidden></div>
+<div id="talk" class="ov" hidden></div>
+<div id="zoom" hidden><img src="yeonsu1.webp" alt="그림 크게 보기"></div>
+<div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#5F5C54">이름과 모둠만 쓰면 돼요</p></div></div>
+<div id="toast" hidden></div>
+<div id="modal" hidden><div class="mb"><p id="modalMsg" style="margin:0"></p><div class="acts"><button class="ghost" id="modalNo">아니요</button><button class="ghost" id="modalYes" style="background:var(--ink);color:var(--paper)">네</button></div></div></div>
+
+<script src="qrcode.js"></script>
+<script>
+/* ===== 연수용 서버 주소 — 연수_서버/Code.gs를 배포하고 받은 웹 앱 주소를 넣어요 ===== */
+const API_URL = "";
+/* 주소를 넣기 전 시험용: yeonsu.html?api=웹앱주소 로 열면 그 주소를 씀 (QR에도 함께 들어감) */
+const API_Q = new URLSearchParams(location.search).get("api") || "";
+const API = API_URL || API_Q;
+const MOUMS = 8;
+const PIC = "yeonsu1.webp";
+const LS = "qm-yeonsu";
+
+/* 2라운드 전에 공개하는 작품 이야기 */
+const STORY = {
+  title:"〈우리 모두가 안고 사는 문제〉 (The Problem We All Live With)",
+  by:"노먼 록웰(Norman Rockwell), 1964년 · 잡지 『룩(Look)』 1964년 1월호에 실림",
+  facts:[
+    "1960년 11월 14일, 미국 루이지애나주 뉴올리언스. 여섯 살 <b>루비 브리지스</b>가 백인 아이들만 다니던 윌리엄 프란츠 초등학교에 처음 등교한 흑인 학생이 되었어요.",
+    "학교 앞에 모인 성난 군중 때문에 <b>연방 보안관 네 명</b>이 아이를 호위했어요. 그림의 벽에는 인종 차별 욕설과 ‘KKK’ 낙서, 던져진 토마토 자국이 있어요.",
+    "1954년 미국 연방 대법원은 <b>브라운 판결</b>로 공립학교의 인종 분리가 헌법에 어긋난다고 했지만, 남부 곳곳에서 거센 반대가 이어졌어요.",
+    "2011년 이 그림은 백악관에 걸렸고, 어른이 된 루비 브리지스가 그 앞에서 대통령과 함께 그림을 바라보았어요."
+  ]
+};
+const GUIDE = {
+  1:"제목도 배경도 모른 채, <b>그림만 보고</b> 떠오르는 것은 무엇이든 질문으로",
+  2:"<b>작품 이야기</b>를 알고 나서 다시 쏟아내기 — 질문이 어떻게 달라질까?"
+};
+/* 두 라운드 뒤 연수 나눔 질문 */
+const TALK = [
+  ["라운드 1과 라운드 2, 우리 질문은 어떻게 달라졌나요?", "‘무엇이 보이는가’에서 ‘왜, 어떻게 해야 하는가’로?"],
+  ["수업을 여는 질문으로 하나만 고른다면?", "그 질문은 학생에게 어떤 생각을 하게 할까요?"],
+  ["제목 속 ‘우리(We)’는 누구일까요?", "오늘 우리 교실에도 ‘함께 안고 사는 문제’가 있을까요?"],
+  ["학생이 질문을 쏟아내게 하려면, 교사는 무엇을 내려놓아야 할까요?", "정답, 맞춤법, 질문의 ‘수준’에 대한 평가…"]
+];
+const WARM_SEC = { 1:300, 2:120 };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const newUid = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).toLowerCase();
+const mmss = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
+
+let me = null, storedUid = null, W = { game:0 }, WR = null, WM = { key:"", mine:[], n:0 }, skew = 0, rankBusy = false, pollBusy = false;
+try{ me = JSON.parse(localStorage.getItem(LS)); }catch(e){}
+if(me && !me.name){ storedUid = me.uid || null; me = null; }
+const save = () => localStorage.setItem(LS, JSON.stringify(me));
+const srvNow = () => Date.now() + skew;
+
+async function api(payload){
+  if(!API) throw new Error("연수용 서버 주소가 아직 없어요.");
+  const res = await fetch(API, { method:"POST", body:JSON.stringify({ uid:me.uid, name:me.name, moum:me.moum, key:me.key || "", ...payload }) });
+  if(!res.ok) throw new Error("서버 응답 오류 (" + res.status + ")");
+  const d = await res.json();
+  if(!d.ok) throw new Error(d.error || "알 수 없는 오류");
+  if(d.now) skew = d.now - Date.now();
+  if(d.warm) W = d.warm;
+  return d;
+}
+function toast(msg, info){ const t = $("toast"); t.textContent = msg; t.className = info ? "info" : ""; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3800); }
+function ask(msg){ return new Promise(r => { $("modalMsg").textContent = msg; $("modal").hidden = false;
+  $("modalYes").onclick = () => { $("modal").hidden = true; r(true); }; $("modalNo").onclick = () => { $("modal").hidden = true; r(false); }; }); }
+
+/* ----- 라운드 상태 ----- */
+function ws(){ const w = W, t = srvNow();
+  if(!w || !w.game || !w.start) return { phase:"wait", w };
+  if(t < w.start) return { phase:"ready", left:Math.ceil((w.start - t) / 1000), w };
+  if(t < w.start + w.sec * 1000) return { phase:"run", left:Math.ceil((w.start + w.sec * 1000 - t) / 1000), w };
+  return { phase:"end", w }; }
+const curR = s => s.w && s.w.game && s.w.start ? s.w.round : 0;
+const nextR = s => { const R = curR(s); return Math.min(2, (s.phase === "end" ? R + 1 : R) || 1); };
+const timerText = s => s.phase === "wait" ? mmss(WARM_SEC[nextR(s)]) : s.phase === "ready" ? `${s.left}…` : s.phase === "run" ? mmss(s.left) : "끝!";
+/* 작품 이야기는 라운드 1이 끝난 뒤부터 참가자 화면에 보임 */
+const storyOpen = s => { const R = curR(s); return R === 2 || (R === 1 && s.phase === "end"); };
+const rankOk = () => WR && W && WR.game === W.game ? WR : null;
+const rBreak = r => r.r1 !== undefined ? ` <small class="rb">(1라운드 ${r.r1 || 0} · 2라운드 ${r.r2 || 0})</small>` : "";
+const rankList = (list, max, br) => `<ol class="wrank">${list.slice(0, max).map((r, i) => `<li class="${r.uid === me.uid ? "me" : ""}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)} <small>${esc(r.moum)}모둠</small></span><b>${br ? "총 " : ""}${r.n}개${br ? rBreak(r) : ""}</b></li>`).join("") || '<p class="empty">아직 올라온 질문이 없어요</p>'}</ol>`;
+const storyHtml = () => `<span class="kick">작품 이야기</span><h3>${STORY.title}</h3><p class="by">${STORY.by}</p><ul>${STORY.facts.map(f => `<li>${f}</li>`).join("")}</ul>`;
+
+/* ----- 화면 그리기 ----- */
+function render(){
+  $("join").hidden = !!me; $("play").hidden = !me || me.host; $("host").hidden = !me || !me.host;
+  if(!me) return drawJoin();
+  if(me.host) drawHost(); else drawPlay();
+}
+function drawJoin(){
+  $("noApi").hidden = !!API;
+  if(!$("jMoum").options.length) $("jMoum").innerHTML = '<option value="">골라 주세요</option>' + Array.from({ length:MOUMS }, (_, i) => `<option value="${i + 1}">${i + 1}모둠</option>`).join("");
+}
+function drawPlay(){
+  const s = ws(), R = curR(s), rk = rankOk(), last = R === 2 && s.phase === "end", run = s.phase === "run";
+  const key = `${W.game}-${R}`; if(key !== WM.key) WM = { key, mine:[], n:0 };
+  const myTotal = rk ? (rk.total.find(x => x.uid === me.uid) || { n:0 }).n : 0;
+  const showPic = R > 0;
+  $("play").innerHTML = `<div class="top"><span class="mark" style="width:34px;height:34px;font-size:22px" aria-hidden="true">Q</span><span class="who">${esc(me.name)} <small>${esc(me.moum)}모둠</small></span><button class="ghost" data-act="out">나가기</button></div>
+    <div class="pic">${showPic ? `<img src="${PIC}" alt="연수 그림: 두 사람씩 앞뒤로 걷는 어른들 사이를 걸어가는 흰 옷의 어린 흑인 소녀, 뒤 벽에는 낙서와 던져진 토마토 자국" data-act="zoom">` : "<p>진행자가 라운드를 시작하면 그림이 나와요</p>"}</div>
+    <div class="warm"><div class="wround">${R ? `라운드 ${R} / 2` : "라운드 1부터"}</div>
+      <div class="wstate ${s.phase}">${s.phase === "wait" ? "준비" : s.phase === "ready" ? `곧 시작! ${s.left}` : run ? "지금 쏟아내기!" : last ? "두 라운드 끝!" : "이번 라운드 끝!"}</div>
+      <p class="wguide">${R ? GUIDE[R] : "한 줄 쓰고 <b>Enter</b> — 맞춤법은 신경 쓰지 않기. 타이머는 앞 화면을 보세요"}</p>
+      <div class="fbin"><input type="text" id="wIn" maxlength="200" placeholder="${run ? "질문 쓰고 Enter" : "시작하면 여기에 써요"}" ${run ? "" : "disabled"}><button class="primary" data-act="add" ${run ? "" : "disabled"}>올리기</button></div>
+      <p class="wcount" id="wCount">${countText(rk, myTotal)}</p>
+    </div>
+    ${storyOpen(s) ? `<div class="story">${storyHtml()}</div>` : ""}
+    ${rk && !run && s.phase !== "ready" ? `<div class="sec wranks"><div><h2>${last ? "🏆 총합 순위" : "총합 순위"}</h2>${rankList(rk.total, 10, true)}</div><div><h2>라운드 ${rk.round} 순위</h2>${rankList(rk.rank, 5)}</div></div>` : s.phase === "end" ? '<p class="hint">순위를 불러오는 중…</p>' : ""}
+    <div class="sec" id="mineBox"${WM.mine.length ? "" : " hidden"}><h2>이번 라운드에 쏟아낸 질문</h2><ul class="mine" id="mine">${mineHtml()}</ul></div>`;
+  if(run && $("wIn")) $("wIn").focus();
+}
+const countText = (rk, tot) => `이번 라운드 <b>${WM.n}</b>개${rk ? ` · 총합 <b>${Math.max(tot || 0, 0)}</b>개` : ""}`;
+const mineHtml = () => WM.mine.slice().reverse().map(t => `<li>${esc(t)}</li>`).join("");
+function drawMine(){ if(!$("wCount")) return; const rk = rankOk(); $("wCount").innerHTML = countText(rk, rk ? (rk.total.find(x => x.uid === me.uid) || { n:0 }).n : 0);
+  $("mine").innerHTML = mineHtml(); $("mineBox").hidden = !WM.mine.length; }
+
+let storyOn = false;
+function drawHost(){
+  const s = ws(), R = curR(s), rk = rankOk(), last = R === 2 && s.phase === "end", busy = s.phase === "run" || s.phase === "ready", nr = nextR(s);
+  const showPic = R > 0;
+  $("host").innerHTML = `<div class="pv">${showPic ? `<img src="${PIC}" alt="연수 그림">` : `<p>라운드를 시작하면<br>그림이 나와요</p>`}
+      ${storyOn ? `<div class="pstory"><h3>${STORY.title}</h3><p class="by">${STORY.by}</p><ul>${STORY.facts.map(f => `<li>${f}</li>`).join("")}</ul></div>` : ""}</div>
+    <div class="pr">
+      <div class="pg"><div class="pgt"><b>그림 보고 질문 쏟아내기</b><ol><li>${R ? GUIDE[R] : GUIDE[1]}</li><li>한 줄 쓰고 <b>Enter</b>, 바로 다음 질문!</li><li>라운드 1 <b>5분</b> · 라운드 2 <b>2분</b> — <b>총합</b> 1등에게 상품 🎁</li></ol></div>
+        <button class="pqr" data-act="qrBig" title="누르면 크게">${qrSvg(joinUrl())}<b>QR로 들어오기</b><span>이름 · 모둠만</span></button></div>
+      <div class="pt"><span class="wround">${R ? `라운드 ${R} / 2` : "라운드 1부터"}</span><div class="num ${s.phase}${s.phase === "run" && s.left <= 10 ? " hurry" : ""}" id="pNum">${timerText(s)}</div>
+        <div class="msg">${s.phase === "wait" ? "곧 시작해요" : s.phase === "ready" ? "준비!" : s.phase === "run" ? "쉴 새 없이 쏟아내기!" : last ? "두 라운드 끝! 총합 순위" : R === 1 ? "라운드 1 끝! 작품 이야기를 열어 볼까요?" : "이번 라운드 끝!"}</div></div>
+      ${rk && !busy ? `<div class="prk"><b>${last ? "🏆 총합 순위 상위 5명" : "총합 순위 상위 5명"}</b><ol>${rk.total.slice(0, 5).map(r => `<li>${esc(r.name)} <small>${esc(r.moum)}모둠</small> — <b>총 ${r.n}개</b>${rBreak(r)}</li>`).join("") || "<li>아직 없음</li>"}</ol></div>` : '<div style="flex:1"></div>'}
+      <div class="pc">${[1, 2].map(r => `<button class="${r === nr && !busy ? "primary y" : "ghost"}" data-act="start" data-id="${r}" ${busy ? "disabled" : ""}>라운드 ${r} 시작</button>`).join("")}
+        <button class="${R === 1 && s.phase === "end" && !storyOn ? "primary y" : "ghost"}" data-act="story" ${R ? "" : "disabled"}>${storyOn ? "📜 이야기 닫기" : "📜 작품 이야기"}</button>
+        <button class="${!busy && rk ? (last ? "primary y" : "primary") : "ghost"}" data-act="qwOpen" ${busy || !rk ? "disabled" : ""}>🎲 질문 모아 보기</button>
+        <button class="ghost" data-act="talk">💬 연수 나눔</button>
+        <button class="ghost" data-act="music">${musicOn ? "🔊 음악" : "🔇 음악"}</button>
+        <button class="ghost" data-act="rank">순위</button>
+        <button class="ghost" data-act="reset" ${W.start ? "" : "disabled"}>⏹ 초기화</button>
+        <button class="ghost" data-act="newGame" ${busy ? "disabled" : ""}>새 게임</button>
+        <button class="ghost" data-act="out">나가기</button></div>
+    </div>`;
+}
+
+/* ----- 질문 모아 보기 · 연수 나눔 ----- */
+let QW = { on:false, r:0, order:[] };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const qwList = () => { const q = (WR && WR.qs) || []; return QW.r ? (q[QW.r - 1] || []) : q.flat(); };
+function qwOpen(r){ QW = { on:true, r, order:shuffle(qwList()) }; drawQwall(); }
+function drawQwall(){
+  const ov = $("qwall"); if(!QW.on){ ov.hidden = true; ov.innerHTML = ""; return; }
+  ov.hidden = false; const list = QW.order, n = list.length;
+  const fs = n <= 12 ? 3.3 : n <= 24 ? 2.7 : n <= 48 ? 2.2 : n <= 90 ? 1.8 : 1.5;
+  ov.innerHTML = `<div class="qwtop"><b>${QW.r ? `라운드 ${QW.r}에` : "두 라운드 동안"} 쏟아낸 질문 <span>${n}개</span></b>
+      <div class="qwtabs">${[[1, "라운드 1 · 그림만"], [2, "라운드 2 · 이야기 뒤"], [0, "전체"]].map(([r, t]) => `<button data-act="qwRound" data-id="${r}" aria-pressed="${QW.r === r}">${t}</button>`).join("")}</div>
+      <button data-act="qwShuffle">🔀 다시 섞기</button><button data-act="qwClose">닫기 ✕</button></div>
+    <div class="qwgrid" style="--fs:${fs}vh">${list.map((t, i) => `<div class="qw p${i % 5}" style="--rot:${((i * 37) % 7 - 3) * .8}deg">${esc(t)}</div>`).join("") || '<p class="qwempty">아직 올라온 질문이 없어요. [순위]를 눌러 새로 불러와 보세요.</p>'}</div>`;
+}
+function drawTalk(on){
+  const ov = $("talk"); ov.hidden = !on; if(!on){ ov.innerHTML = ""; return; }
+  ov.innerHTML = `<div class="qwtop"><b>연수 나눔 — 모둠에서 이야기해요</b><button data-act="qwOpenFromTalk">🎲 질문 모아 보기</button><button data-act="talkClose">닫기 ✕</button></div>
+    <div class="talk">${TALK.map((t, i) => `<div><b>${i + 1}</b>${esc(t[0])}<small>${esc(t[1])}</small></div>`).join("")}</div>`;
+}
+
+/* ----- QR ----- */
+const joinUrl = () => location.origin + location.pathname + (API_URL || !API_Q ? "" : "?api=" + encodeURIComponent(API_Q));
+const QRC = {};
+function qrSvg(text){ if(QRC[text]) return QRC[text]; if(typeof qrcode !== "function") return "";
+  try{ const q = qrcode(0, "M"); q.addData(text); q.make(); return QRC[text] = q.createSvgTag({ cellSize:4, margin:2, scalable:true, alt:"참가 QR" }); }catch(e){ return ""; } }
+
+/* ----- 동작 ----- */
+async function joinPlay(){
+  const name = $("jName").value.trim(), moum = $("jMoum").value;
+  if(!name) return toast("이름을 써 주세요"); if(!moum) return toast("모둠을 골라 주세요");
+  me = { uid:storedUid || newUid(), name, moum };
+  try{ await api({ action:"state" }); save(); render(); if(ws().phase === "end") getRank(); }catch(err){ me = null; toast(err.message); }
+}
+async function joinHost(){
+  const key = $("jKey").value; if(!key) return toast("진행자 비밀번호를 써 주세요");
+  me = { uid:"host", name:"진행자", moum:"1", key, host:true };
+  try{ await api({ action:"teacher" }); save(); render(); getRank(); }catch(err){ me = null; toast(err.message); }
+}
+async function add(){
+  const el = $("wIn"); if(!el) return; const text = el.value.trim(); if(text.length < 2) return;
+  if(ws().phase !== "run") return toast("지금은 질문을 올리는 시간이 아니에요");
+  el.value = ""; el.focus(); WM.mine.push(text); drawMine();
+  try{ const d = await api({ action:"warm", text }); WM.n = d.n; if(d.dup){ WM.mine.splice(WM.mine.lastIndexOf(text), 1); toast("같은 질문은 한 번만 세요"); } }
+  catch(err){ WM.mine.splice(WM.mine.lastIndexOf(text), 1); toast(err.message); }
+  drawMine();
+}
+async function getRank(){
+  if(rankBusy) return; rankBusy = true;
+  try{ WR = await api({ action:"warmRank" }); const m = WR.rank.find(r => r.uid === me.uid); if(m) WM.n = m.n; }catch(err){ toast(err.message); }
+  rankBusy = false; render(); if(QW.on){ QW.order = shuffle(qwList()); drawQwall(); }
+}
+async function start(round, opt){
+  acx();
+  try{ await api({ action:"warmStart", round, ...(opt || {}) }); storyOn = round === 2 ? storyOn : false; if(opt && opt.newGame) WR = null; render(); }catch(err){ toast(err.message); }
+}
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if(!b || b.disabled) return;
+  const act = b.dataset.act, id = b.dataset.id;
+  if(act === "add") return add();
+  if(act === "zoom"){ $("zoom").hidden = false; return; }
+  if(act === "qrBig"){ const u = joinUrl(); $("qrBigImg").innerHTML = qrSvg(u); $("qrBigUrl").textContent = u; $("qrBig").hidden = false; return; }
+  if(act === "out"){ if(!(await ask(me.host ? "진행자 화면을 닫을까요?" : "나갈까요? 다시 들어오면 같은 이름으로 이어서 셀 수 있어요."))) return;
+    storedUid = me.host ? null : me.uid; stopMusic(); me = null; localStorage.setItem(LS, JSON.stringify(storedUid ? { uid:storedUid } : null)); render(); return; }
+  if(act === "start") return start(+id);
+  if(act === "reset"){ stopMusic(); return start(W.round || 1, { reset:true }); }
+  if(act === "newGame"){ if(!(await ask("새 게임을 시작할까요? 라운드 1부터 다시 세고, 총합도 0부터 시작해요."))) return; return start(1, { newGame:true, reset:true }); }
+  if(act === "story"){ storyOn = !storyOn; render(); return; }
+  if(act === "music"){ musicOn = !musicOn; if(!musicOn) stopMusic(); else if(ws().phase === "run") startMusic(W); render(); return; }
+  if(act === "rank") return getRank();
+  if(act === "qwOpen") return qwOpen(0);
+  if(act === "qwRound"){ QW.r = +id; QW.order = shuffle(qwList()); drawQwall(); return; }
+  if(act === "qwShuffle"){ QW.order = shuffle(QW.order); drawQwall(); return; }
+  if(act === "qwClose"){ QW.on = false; drawQwall(); return; }
+  if(act === "talk") return drawTalk(true);
+  if(act === "talkClose") return drawTalk(false);
+  if(act === "qwOpenFromTalk"){ drawTalk(false); return qwOpen(0); }
+});
+$("zoom").onclick = () => { $("zoom").hidden = true; };
+$("qrBig").onclick = () => { $("qrBig").hidden = true; };
+$("jGo").onclick = joinPlay; $("hGo").onclick = joinHost;
+document.addEventListener("keydown", e => {
+  if(e.isComposing) return;
+  if(e.target.id === "wIn" && e.key === "Enter"){ e.preventDefault(); add(); }
+  if(e.target.id === "jName" && e.key === "Enter"){ e.preventDefault(); $("jMoum").focus(); }
+  if(e.target.id === "jKey" && e.key === "Enter"){ e.preventDefault(); joinHost(); }
+  if(e.key === "Escape"){ $("zoom").hidden = true; $("qrBig").hidden = true; if(QW.on){ QW.on = false; drawQwall(); } drawTalk(false); }
+});
+
+/* ----- 긴박감 음악 — 음원 없이 브라우저에서 만든 소리 (진행자 화면만) ----- */
+let AC = null, musicOn = true, musicTimer = null;
+function acx(){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if(AC.state === "suspended") AC.resume(); }catch(e){ AC = null; } return AC; }
+function tone(freq, dur, type, vol, when){ const a = acx(); if(!a) return; const t = when || a.currentTime, o = a.createOscillator(), g = a.createGain();
+  o.type = type || "sine"; o.frequency.setValueAtTime(freq, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02); }
+function kick(t){ const a = acx(); if(!a) return; const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.15);
+  g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.25); }
+function startMusic(w){
+  stopMusic(); if(!musicOn || !acx()) return;
+  const end = w.start + w.sec * 1000; let beat = 0, next = AC.currentTime + 0.05;
+  musicTimer = setInterval(() => {
+    const left = (end - srvNow()) / 1000; if(left <= 0){ stopMusic(); tone(220, 0.9, "sawtooth", 0.18); tone(330, 0.9, "square", 0.08); return; }
+    const spb = left <= 10 ? 0.25 : left <= 30 ? 0.36 : 0.45;
+    while(next < AC.currentTime + 0.2){
+      if(beat % 2 === 0) kick(next);
+      tone(beat % 2 ? 2400 : 1800, 0.03, "square", 0.04, next);
+      if(beat % 4 === 2) tone(left <= 10 ? 880 : 440, 0.12, "triangle", 0.07, next);
+      next += spb / 2; beat++;
+    }
+  }, 50);
+}
+function stopMusic(){ if(musicTimer){ clearInterval(musicTimer); musicTimer = null; } }
+
+/* ----- 0.25초마다 타이머 갱신, 진행 중이 아닐 때는 1.5초마다 서버 확인 ----- */
+let lastPh = "", tick = 0, beep = "";
+async function poll(){
+  if(!me || pollBusy || document.hidden) return; pollBusy = true;
+  try{ await api({ action:me.host ? "teacher" : "state" }); }catch(err){ if(me && me.host && /비밀번호/.test(err.message)){ toast(err.message); me = null; save(); render(); } }
+  pollBusy = false;
+}
+setInterval(() => {
+  if(!me){ stopMusic(); return; }
+  const s = ws(), ph = s.phase + ":" + (W.game || 0) + "-" + (W.round || 0) + ":" + (W.start || 0);
+  if(ph !== lastPh){ const prev = lastPh; lastPh = ph; render();
+    if(s.phase === "run" && me.host) startMusic(W);
+    if(s.phase === "end"){ stopMusic(); setTimeout(getRank, prev ? 1500 : 0); }
+    if(s.phase === "wait") stopMusic();
+    return; }
+  if(me.host){ const pn = $("pNum"); if(pn){ pn.textContent = timerText(s); pn.classList.toggle("hurry", s.phase === "run" && s.left <= 10); }
+    if(s.phase === "ready" && musicOn){ const k = W.start + ":" + s.left; if(beep !== k){ beep = k; tone(660, 0.15, "square", 0.1); } } }
+  else if(s.phase === "ready"){ const st = document.querySelector("#play .wstate"); if(st) st.textContent = `곧 시작! ${s.left}`; }
+  if(++tick % 6 === 0 && s.phase !== "run") poll();
+}, 250);
+
+/* ----- 시작 ----- */
+(async () => {
+  render();
+  if(me){ try{ await api({ action:me.host ? "teacher" : "state" }); render(); if(ws().phase === "end" || me.host) getRank(); }catch(err){ toast(err.message); if(me.host){ me = null; save(); render(); } } }
+})();
+</script>
+</body>
+</html>
