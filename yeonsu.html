@@ -274,6 +274,7 @@ const srvNow = () => Date.now() + skew;
 
 async function api(payload){
   if(!API) throw new Error("연수용 서버 주소가 아직 없어요.");
+  if(!me) throw new Error("다시 들어와 주세요.");
   const res = await fetch(API, { method:"POST", body:JSON.stringify({ room:me.room, uid:me.uid, name:me.name, moum:"1", key:me.key || "", ...payload }) });
   if(!res.ok) throw new Error("서버 응답 오류 (" + res.status + ")");
   const d = await res.json();
@@ -493,13 +494,13 @@ async function joinPlay(){
   if(!room) return toast("연수 기수를 숫자로 써 주세요");
   if(!name) return toast("이름을 써 주세요");
   me = { uid:storedUid || newUid(), room, name };
-  try{ await api({ action:"state" }); save(); render(); if(ws().phase === "end") getRank(); }catch(err){ me = null; toast(err.message); }
+  try{ await api({ action:"state" }); save(); render(); if(ws().phase === "end") getRank(); }catch(err){ me = null; render(); toast(err.message); }
 }
 async function joinHost(){
   const room = roomOf(); if(!room) return toast("위의 연수 기수를 먼저 숫자로 써 주세요");
   const key = $("jKey").value; if(!key) return toast("진행자 비밀번호를 써 주세요");
   me = { uid:"host", room, name:"진행자", key, host:true };
-  try{ await api({ action:"teacher" }); save(); render(); getRank(); }catch(err){ me = null; toast(err.message); }
+  try{ await api({ action:"teacher" }); save(); render(); getRank(); }catch(err){ me = null; render(); toast(err.message); }
 }
 async function add(){
   const el = $("wIn"); if(!el) return; const text = el.value.trim(); if(text.length < 2) return;
