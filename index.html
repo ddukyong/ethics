@@ -221,7 +221,7 @@ button:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
 .follow{margin-top:12px;padding:8px 14px;border-radius:10px;background:var(--soft);font-size:14px}
 
 /* 차시·활동 탭 */
-.lessons{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:16px}
+.lessons{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:16px}
 .lessons button{border:1.5px solid var(--hair);background:var(--paper);padding:8px 6px;line-height:1.25;font-size:15px;text-align:center}
 .lessons button small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
 .slots{display:inline-flex;align-items:center;gap:4px;flex-wrap:nowrap}
@@ -355,6 +355,21 @@ body.has-dock{padding-bottom:110px}
 .credit{text-align:center;font-size:13px;color:var(--muted);padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--hair);margin-top:24px}
 .credit a{color:inherit;text-underline-offset:3px}
 .kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pf7{padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--hair);margin-top:8px;font-size:14px}
+.pf7 p{margin:2px 0;line-height:1.6}
+.pf7 b{font-size:13px;margin-right:4px}
+.pf7 small{color:var(--muted)}
+.pf7 .lnk{border:0;background:none;color:var(--muted);font-size:12px;padding:0;margin-left:6px}
+.pf7.use-now{border:2px solid var(--acc)}
+.pf7.use-later{border-style:dashed}
+.pf7.use-no{opacity:.55}
+.lv7{display:inline-block;margin-bottom:4px;padding:0 8px;border-radius:4px;background:var(--acc);color:#fff;font-size:12px;font-weight:700}
+.use7{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.fld7{margin-top:10px}
+.fld7 textarea{margin-top:6px;min-height:52px}
+.chg7{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:var(--acc-t)}
+.guide7{margin-top:14px;padding:12px 16px;border-radius:10px;border:2px solid var(--acc);font-size:14px;line-height:1.8}
 .cmt{padding:8px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--hair);margin-top:6px;font-size:14px}
 .cmt b{font-size:13px;margin-right:6px}
 .cmt small{color:var(--muted)}
@@ -579,6 +594,7 @@ body[data-l="2"],[data-l="2"]{ --acc:#1971C2; --acc-t:#D0EBFF; }
 body[data-l="3"],[data-l="3"]{ --acc:#099268; --acc-t:#C3FAE8; }
 body[data-l="4"],[data-l="4"]{ --acc:#7048E8; --acc-t:#E5DBFF; }
 body[data-l="5"],[data-l="5"],body[data-l="6"],[data-l="6"]{ --acc:#D6336C; --acc-t:#FFDEEB; }
+body[data-l="7"],[data-l="7"]{ --acc:#0C8599; --acc-t:#C5F6FA; }
 @media (prefers-color-scheme: dark){ :root,body[data-l]{ --acc-t:color-mix(in srgb, var(--acc) 22%, #1A1A18); } }
 body{background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb, var(--acc) 16%, transparent) 1.2px, transparent 1.3px);background-size:22px 22px}
 /* 머리 */
@@ -832,6 +848,7 @@ input,textarea,select{max-width:100%}
       <label class="sw" hidden><input type="checkbox" id="tLive"> 학생 화면 함께 이동</label>
       <label class="sw"><input type="checkbox" id="tLock"> 집중 모드(이탈 시간 기록)</label>
       <label class="sw"><input type="checkbox" id="tOpen"> 5·6차시 자기주도 탐구 열기</label>
+      <label class="sw"><input type="checkbox" id="tOpen7"> 7차시 2회 결과 공유회 열기</label>
       <button id="tPush" hidden>지금 이 활동으로 학생 모두 보내기</button>
       <button id="tSlide">📽 수업 화면 (단계 안내)</button>
       <button id="tWarm">🖥 도입 활동 전체 화면</button>
@@ -1103,6 +1120,25 @@ input,textarea,select{max-width:100%}
             <p class="doc-title">내 탐구 계획서 (5차시)</p>
             <div id="prepDoc" class="doc"></div>
           </div>
+
+          <div class="doc" data-doc="d11">
+            <p class="doc-title">내 정책 제안서 (6차시)</p>
+            <div id="propDoc" class="doc"></div>
+          </div>
+
+          <div class="doc" data-doc="t71">
+            <p class="doc-title">발표·피드백 안내</p>
+            <section class="src"><h4><span class="lbl">짜임</span>8분 발표, 이렇게 나누기</h4>
+              <p style="margin:0">· <b>탐구 질문</b> 처음의 궁금증과 질문이 바뀐 과정 — 1분<br>· <b>현상 및 문제 진단</b> 사례·수치·출처, 왜 공간 불평등인가 — 2분 30초<br>· <b>해결 방안</b> 제도적 방안과 시민 실천 방안 — 3분<br>· <b>진로 연결·새 질문</b> — 1분 30초<br>· 그다음 모둠원의 아이디어 듣기 — 4분</p></section>
+            <section class="src"><h4><span class="lbl">발표</span>발표 잘하는 방법</h4>
+              <p style="margin:0">· <b>두괄식으로 핵심부터</b>: “제 탐구 질문은 ○○이고, 답은 ○○입니다.”<br>· <b>근거는 숫자로 또렷하게</b>: 핵심 수치 1~2개를 기준 연도·비교 대상·출처와 함께<br>· <b>질문이 바뀐 과정을 이야기로</b>: “처음엔 ○○가 궁금했는데, △△로 바꾸었습니다.”<br>· <b>쉬운 말로</b>: 개념어와 전공 용어는 처음 쓸 때 한 번 풀어서<br>· <b>화면은 보여 주고, 말로 해석하기</b>: 화면의 문장을 읽지 않기<br>· <b>마지막 문장을 미리 정해 두기</b>: 남은 질문으로 끝내면 아이디어가 많이 나와요</p></section>
+            <section class="src"><h4><span class="lbl">5분 전</span>나만의 실전 체크리스트</h4>
+              <p style="margin:0">· 첫 10초 문장을 소리 내어 연습하기<br>· 나가기 직전 4초 들이마시고 6초 길게 내뱉기<br>· 내 생각보다 반 박자 느리게 말하기<br>· 줄글 대신 핵심 단어 위주로 말하기<br>· “~같습니다” 대신 “~입니다”로 끝맺기<br>· 교실 왼쪽 뒤, 가운데 뒤, 오른쪽 뒤를 번갈아 보기</p></section>
+            <section class="src"><h4><span class="lbl">듣기</span>아이디어 주는 법</h4>
+              <p style="margin:0">· 점수를 매기는 자리가 아니라 <b>친구의 발표를 함께 다듬는 자리</b>예요.<br>· “좋았다” 대신 <b>무엇이 왜</b> 좋았는지 한 줄로<br>· 부족한 점을 지적하기보다 <b>“이렇게 해 보면 어때요?”</b>로 방법을 건네기<br>· 30분 안에 고칠 수 있는 아이디어(순서, 설명, 연결, 표현)가 가장 쓸모 있어요.</p></section>
+            <section class="src"><h4><span class="lbl">고치기</span>30분 안에 할 수 있는 것</h4>
+              <p style="margin:0"><b>할 수 있는 것</b> — 첫 문장·마지막 문장 다시 쓰기, 순서 바꾸기, 이미 찾은 자료로 근거 설명 보충하기, 어려운 용어 풀어 쓰기, 진로 연결 구체화하기, 받은 질문에 답하는 문장 넣기<br><b>지금은 하지 않을 것</b> — 새로 자료 조사하기, 해결 방안을 통째로 바꾸기, 발표 자료 전체 새로 만들기 → ‘후속 탐구로’에 모아 두기</p></section>
+          </div>
         </div>
       </aside>
 
@@ -1151,7 +1187,7 @@ input,textarea,select{max-width:100%}
 <script src="qrcode.js"></script>
 <script>
 /* 새 버전 알림: version.json이 바뀌면 화면 아래에 [새로 고침] 안내 */
-const APP_VER = "202612010935";
+const APP_VER = "202612210720";
 async function checkVer(){ try{ const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" }); if(!r.ok) return; const v = (await r.json()).v;
   if(v && v !== APP_VER && typeof me !== "undefined" && me && (me.teacher || (me.back && me.back.teacher))) document.getElementById("verBar").hidden = false; }catch(e){} }
 setTimeout(checkVer, 5000); setInterval(checkVer, 60000);
@@ -1188,6 +1224,8 @@ function norm(st){
   const rd = st.res.d = st.res.d || {}; ["data", "src", "interp", "fix", "ai"].forEach(f => { rd[f] = rd[f] || ""; }); rd.fb = rd.fb || [];
   st.cmts = st.cmts || [];
   st.mem = st.mem || [];
+  st.pf = st.pf || [];
+  st.p7 = st.p7 && typeof st.p7 === "object" && !Array.isArray(st.p7) ? st.p7 : {};
   return st;
 }
 function applyOp(st, op){
@@ -1250,6 +1288,11 @@ function applyOp(st, op){
     case "addCmt": if(st.cmts.length < 300 && !st.cmts.find(x => x.id === op.id))
       st.cmts.push({ id:op.id, name:op.name, from:cut(op.from, 4), kind:cut(op.kind, 8), text:cut(op.text, 300) }); break;
     case "delCmt": st.cmts = st.cmts.filter(x => !(x.id === op.id && x.name === op.name)); break;
+    case "addPf": if(st.pf.length < 400 && op.name && op.to && op.to !== op.name && !st.pf.find(x => x.id === op.id) && [op.good, op.idea, op.ask].some(t => String(t || "").trim()))
+      st.pf.push({ id:cut(op.id, 20), name:op.name, to:cut(op.to, 30), r:op.r === 2 ? 2 : 1, lv:cut(op.lv, 10), good:cut(op.good, 300), idea:cut(op.idea, 300), ask:cut(op.ask, 300), use:"" }); break;
+    case "delPf": st.pf = st.pf.filter(x => !(x.id === op.id && x.name === op.name)); break;
+    case "usePf": { const x = st.pf.find(f => f.id === op.id); if(x && x.to === op.name) x.use = ["now", "later", "no"].indexOf(op.val) >= 0 && x.use !== op.val ? op.val : ""; break; }
+    case "p7": if(op.name && ["title", "chg"].indexOf(op.f) >= 0){ const m = st.p7[op.name] = st.p7[op.name] || {}; m[op.f] = cut(op.val, 300); } break;
   }
   return st;
 }
@@ -1264,8 +1307,9 @@ const LESSON = {
   4:{ stage:"내 말로 학습 종합하기", title:"탐구 결과 발표하고 내 말로 종합하기", docs:["d4","d2"] },
   5:{ stage:"새 사례 탐구하기 · 자기주도 탐구", title:"새 사례 탐구하기 — 내 진로 분야의 공간 불평등", docs:["d6","d9"] },
   6:{ stage:"정책 제안서 작성하기 · 자기주도 탐구", title:"정책 제안서 작성하기 — 조사하고 제안하기", docs:["d7","d9","d5","d6"] },
+  7:{ stage:"2회 결과 공유회 · 발표하고 함께 다듬기", title:"발표하고, 함께 다듬고, 다시 발표하기", docs:["t71","d11"] },
 };
-const DOCNAME = { w0:"연습 사진", d1:"자료 (1)", d2:"자료 (2)", d3:"보조 자료", d4:"모둠 결론", d5:"자료 (3)", d6:"진로 가이드", d7:"내 탐구 계획서", d8:"조사 꿀팁", d9:"개념 가이드", t51:"탐구 꿀팁", t52:"탐구 꿀팁", t53:"탐구 꿀팁", t62:"탐구 꿀팁", help:"도움 자료", d10:"우리 모둠 질문" };
+const DOCNAME = { w0:"연습 사진", d1:"자료 (1)", d2:"자료 (2)", d3:"보조 자료", d4:"모둠 결론", d5:"자료 (3)", d6:"진로 가이드", d7:"내 탐구 계획서", d8:"조사 꿀팁", d9:"개념 가이드", t51:"탐구 꿀팁", t52:"탐구 꿀팁", t53:"탐구 꿀팁", t62:"탐구 꿀팁", help:"도움 자료", d10:"우리 모둠 질문", d11:"내 정책 제안서", t71:"발표·피드백 안내" };
 const STEP_DOCS = { "4-1":["d4"], "5-1":["t51","t52","d6","d9"], "5-2":["t53","d9"], "5-3":["help","t53","d9"], "2-3":["d10","d2","d1"], "6-1":["d8","d9","d7"], "6-2":["t62","d7","d5"] };
 const STEPS = {
   "0-1":{ label:"질문 쏟아내기 연습", who:"개인", q:"사진을 보고 질문을 쏟아내 보자." },
@@ -1286,11 +1330,17 @@ const STEPS = {
   "5-3":{ label:"탐구 계획서", who:"개인", q:"주제부터 정하고, 네 구역을 채워 탐구 계획서를 제출하자." },
   "6-1":{ label:"자료 조사·심화 탐구", who:"개인", q:"하위 질문마다 자료·출처·해석을 기록하자." },
   "6-2":{ label:"정책 제안서", who:"개인", q:"조사를 바탕으로 정책 제안서를 써 보자." },
+  "7-1":{ label:"1차 발표·아이디어 주기", who:"모둠", q:"모둠원의 발표를 듣고, 함께 다듬을 아이디어를 보내 주자." },
+  "7-2":{ label:"발표 고치기 (30분)", who:"개인", q:"받은 아이디어 중 30분 안에 할 수 있는 것을 골라 발표를 고치자." },
+  "7-3":{ label:"2차 발표·바뀐 점 확인", who:"모둠", q:"바꾼 점을 먼저 밝히고 다시 발표하자. 듣는 사람은 무엇이 나아졌는지 알려 주자." },
+  "7-4":{ label:"성찰", who:"개인", q:"탐구하고 발표를 고쳐 온 과정을 돌아보자." },
 };
 const lessonOf = s => +s.split("-")[0];
 const DEADLINE = new Date("2026-12-20T23:59:59+09:00");
 const pastDL = () => new Date() > DEADLINE;
-const closed56 = s => lessonOf(s) >= 5 && me && !me.teacher && !(CLS && CLS.open56);
+const closed56 = s => (lessonOf(s) === 5 || lessonOf(s) === 6) && me && !me.teacher && !(CLS && CLS.open56);
+const closed7 = s => lessonOf(s) === 7 && me && !me.teacher && !(CLS && CLS.open7);
+const closedAny = s => closed56(s) || closed7(s);
 const SRC1 = [["1다","(가)"],["1가","(나)"],["1나","(다)"],["1라","(라)"]];
 const srcName = k => String(k || "").split(",").filter(Boolean).map(x => (SRC1.find(s => s[0] === x) || [0, x])[1]).join("·");
 const NUM = "①②③";
@@ -1358,7 +1408,7 @@ async function poll(){
 /* ===== 선생님 화면 연동 ===== */
 function applyCls(c, initial){
   const prev = CLS; CLS = c;
-  if(prev && !!prev.open56 !== !!c.open56) later();
+  if(prev && (!!prev.open56 !== !!c.open56 || !!prev.open7 !== !!c.open7)) later();
   if(!initial && !me.teacher && c.lock && !(prev && prev.lock)) toast("집중 모드가 켜졌어요. 다른 화면으로 가면 벗어난 시간이 기록돼요.", true);
   if(me.teacher || me.preview){ drawTeacher(); return; }
   /* 학생 화면은 선생님 화면을 따라가지 않음 — 늘 처음(연습)에서 시작해 스스로 넘겨요 */
@@ -1369,11 +1419,12 @@ function applyCls(c, initial){
 }
 function drawTeacher(){
   const c = CLS || {};
-  $("tLive").checked = !!c.live; $("tLock").checked = !!c.lock; $("tOpen").checked = !!c.open56;
+  $("tLive").checked = !!c.live; $("tLock").checked = !!c.lock; $("tOpen").checked = !!c.open56; $("tOpen7").checked = !!c.open7;
   const at = c.step && STEPS[c.step] ? `‘${lessonOf(c.step)}차시 ${STEPS[c.step].label}’` : "정해지지 않음";
   $("tStatus").textContent = "학생 화면은 선생님을 따라가지 않아요 — 학생은 처음(연습)에서 시작해 안내에 맞춰 스스로 차시·활동을 눌러 넘겨요." +
     (c.lock ? " · 집중 모드 켜짐 — 학생 화면은 전체 화면으로 쓰여요(아이폰·아이패드·맥 사파리는 글자 입력 때문에 전체 화면 대신 화면 분할을 감지). 다른 화면으로 가면 앱이 가려지고, 벗어난 시간이 기록돼요." : "") +
-    (c.open56 ? " · 5·6차시 자기주도 탐구가 학생에게 열려 있어요." : " · 5·6차시는 학생에게 잠겨 있어요.");
+    (c.open56 ? " · 5·6차시 자기주도 탐구가 학생에게 열려 있어요." : " · 5·6차시는 학생에게 잠겨 있어요.") +
+    (c.open7 ? " · 7차시 2회 결과 공유회가 열려 있어요." : " · 7차시(2회 결과 공유회)는 잠겨 있어요.");
   $("focusFlag").hidden = !c.lock;
   drawNav(); if(slideOn) drawSlides();
 }
@@ -1384,6 +1435,7 @@ async function setCls(patch){
 $("tLive").onchange = e => setCls(e.target.checked ? { live:true, step } : { live:false });
 $("tLock").onchange = e => setCls({ lock:e.target.checked });
 $("tOpen").onchange = e => setCls({ open56:e.target.checked });
+$("tOpen7").onchange = e => setCls({ open7:e.target.checked });
 $("tPush").onclick = () => { setCls({ step, push:true }); toast(`학생 모두를 ‘${lessonOf(step)}차시 ${STEPS[step].label}’로 보냈어요`, true); };
 function fillTMoum(){ const v = $("tMoum").value; $("tMoum").innerHTML = '<option value="">모둠 활동 보기</option>' + Array.from({length:nMoum(myCode())}, (_, i) => `<option value="${i+1}">${i+1}모둠 활동 보기</option>`).join(""); $("tMoum").value = v; }
 fillTMoum();
@@ -1649,7 +1701,7 @@ function setStep(s, byUser){
 }
 function drawNav(){
   const l = lessonOf(step);
-  $("lessonNav").innerHTML = [0,1,2,3,4,5,6].map(n => `<button role="tab" data-l="${n}" aria-selected="${n === l}">${closed56(n + "-1") ? "🔒 " : ""}${n ? n + "차시" : "연습"}<small>${LESSON[n].stage.split(" · ")[0]}</small></button>`).join("");
+  $("lessonNav").innerHTML = [0,1,2,3,4,5,6,7].map(n => `<button role="tab" data-l="${n}" aria-selected="${n === l}">${closedAny(n + "-1") ? "🔒 " : ""}${n ? n + "차시" : "연습"}<small>${LESSON[n].stage.split(" · ")[0]}</small></button>`).join("");
   $("stepNav").innerHTML = Object.entries(STEPS).filter(([k]) => lessonOf(k) === l).map(([k, v]) =>
     `<button role="tab" data-go="${k}" aria-selected="${k === step}">활동 ${k.split("-")[1]}<small>${v.label}</small></button>`).join("");
 }
@@ -1762,10 +1814,10 @@ function render(){
   const keep = a && a.dataset && a.dataset.k ? { k:a.dataset.k, val:a.value, s:a.selectionStart, e:a.selectionEnd } : null;
   const qinVal = $("qin") ? $("qin").value : "";
   const openD = [...document.querySelectorAll("#work details[open]:not(.tip) > summary")].map(x => x.textContent);
-  const fn = VIEWS[step], shut = closed56(step);
+  const fn = VIEWS[step], shut = closedAny(step);
   parkDoc();
   $("docPane").hidden = shut || (step === "0-1" && !me.teacher);
-  $("work").innerHTML = `<section>${head(step)}${shut ? '<p class="locked">🔒 자기주도 탐구(5·6차시)는 특강이 끝난 뒤 선생님이 열면 시작할 수 있어요. 오늘 모둠과 함께 익힌 과정을 이제 혼자서 해 보게 돼요.</p>' : fn ? fn() : ""}</section>`;
+  $("work").innerHTML = `<section>${head(step)}${shut ? (closed7(step) ? '<p class="locked">🔒 2회 결과 공유회는 선생님이 열면 시작할 수 있어요.</p>' : '<p class="locked">🔒 자기주도 탐구(5·6차시)는 특강이 끝난 뒤 선생님이 열면 시작할 수 있어요. 오늘 모둠과 함께 익힌 과정을 이제 혼자서 해 보게 돼요.</p>') : fn ? fn() : ""}</section>`;
   simplifyBoxes();
   if(step === "4-2" && !BOARD && !boardBusy) loadBoard();
   if($("qin") && qinVal) $("qin").value = qinVal;
@@ -2715,6 +2767,104 @@ VIEWS["6-2"] = () => {
     const title = doc.querySelector(":scope > .doc-title"); if(title) title.after(tip);
   });
 })();
+/* ----- 7차시 2회 결과 공유회: 모둠 안에서 발표하고, 아이디어를 주고받고, 고쳐서 다시 발표 ----- */
+const PF_CHIPS = {
+  good:["근거 수치가 분명해서 ","사례가 생생해서 ","진로와 잘 이어져서 ","질문이 바뀐 과정이 흥미로워서 ","해결 방안이 현실적이어서 ","쉽게 풀어서 말해 줘서 "],
+  idea:["○○ 자료를 더하면 ","순서를 바꿔서 ","결론을 첫 문장에 말하면 ","어려운 용어를 풀어 말하면 ","다른 지역과 비교하면 ","진로와 이렇게 연결하면 ","수치를 하나만 골라 강조하면 "],
+  ask:["왜 ","누가 ","비용은 누가 ","다른 지역은 ","실제로 가능할까? ","이 방안의 부작용은 "],
+  good2:["처음보다 결론이 분명해졌어요. ","근거 설명이 더 쉬워졌어요. ","순서가 자연스러워졌어요. ","진로 연결이 구체적이 됐어요. ","받은 질문에 답해 줘서 좋았어요. "],
+  idea2:["다음에는 ○○ 자료를 찾아보면 ","마지막 문장을 ","후속 탐구로 "]
+};
+const PF_LV = [["up","확실히 나아졌어요"],["bit","조금 나아졌어요"],["same","잘 모르겠어요"]];
+const USE7 = [["now","지금 반영"],["later","후속 탐구로"],["no","보류"]];
+const DR = {}; // 쓰는 중인 피드백 (보내기 전까지 이 기기에만)
+let pfSel = "";
+const p7of = u => (S.p7 && S.p7[u]) || {};
+const others7 = () => [...new Set(S.mem || [])].filter(u => u && u !== me.uid);
+const pfTo = (u, r) => S.pf.filter(x => x.to === u && x.r === r);
+const pfWho = x => x.name === "선생님" ? "선생님" : esc(dn(x.name));
+function pfCard(x, o = {}){
+  const lv = x.lv ? (PF_LV.find(l => l[0] === x.lv) || [0, ""])[1] : "";
+  const rows = (x.r === 2 ? [["나아진 점", x.good], ["한 번 더 다듬는다면", x.idea]] : [["👍 좋았던 점", x.good], ["💡 이렇게 해 보면 어때요?", x.idea], ["❓ 궁금해요", x.ask]]).filter(([, t]) => String(t || "").trim());
+  return `<div class="pf7${x.use ? " use-" + x.use : ""}">${lv ? `<span class="lv7">${lv}</span>` : ""}${rows.map(([l, t]) => `<p><b>${l}</b> ${esc(t)}</p>`).join("")}
+    <small>— ${pfWho(x)}${o.mine && x.name === me.uid ? ` <button class="lnk" data-act="pfDel" data-id="${x.id}">지우기</button>` : ""}</small>
+    ${o.use ? `<div class="use7">${USE7.map(([k, n]) => `<button class="chip" data-act="pfUse" data-id="${x.id}" data-g="${k}" aria-pressed="${x.use === k}">${n}</button>`).join("")}</div>` : ""}</div>`;
+}
+function pfPick(r){
+  const list = me.teacher ? [...new Set(S.mem || [])] : others7();
+  if(!list.includes(pfSel)) pfSel = "";
+  return `<label>지금 발표하는 사람</label><div class="srcpick">${list.map(u => `<button data-act="pfSel" data-id="${esc(u)}" aria-pressed="${u === pfSel}">${esc(dn(u))}${pfTo(u, r).some(x => x.name === me.uid) ? " ✓" : ""}</button>`).join("") || '<span class="hint">모둠에 들어온 친구가 아직 없어요.</span>'}</div>`;
+}
+const myTitle7 = () => `<div class="panel"><span class="num">내 발표 주제</span>
+  ${pf7in("title", "모둠원 화면에 보여요 — 탐구 질문이나 제안서 제목", 200)}
+  ${!p7of(me.uid).title && (pv("s5myq") || pv("s6title")) ? `<button class="ghost" data-act="p7fill" style="margin-top:6px">내 ${pv("s6title") ? "제안서 제목" : "탐구 질문"} 불러오기</button>` : ""}</div>`;
+const pf7in = (f, ph, max) => `<input type="text" data-k="p7-${f}" data-p7="${f}" maxlength="${max}" value="${esc(p7of(me.uid)[f] || "")}" placeholder="${ph}">`;
+function pfForm(r){
+  if(!pfSel) return '<p class="empty">발표하는 친구의 이름을 누르면 아이디어 칸이 열려요.</p>';
+  const t = p7of(pfSel), k = f => `${pfSel}|${r}|${f}`;
+  const box = (f, lab, chips, ph) => `<div class="fld7"><label>${lab}</label><div class="kinds">${chips.map(c => `<button class="chip" data-act="pfChip" data-g="${esc(k(f))}" data-w="${esc(c)}">${esc(c.trim())}</button>`).join("")}</div>
+    <textarea data-k="dr-${esc(k(f))}" data-dr="${esc(k(f))}" maxlength="300" rows="2" placeholder="${ph}">${esc(DR[k(f)] || "")}</textarea></div>`;
+  const mine = pfTo(pfSel, r).filter(x => x.name === me.uid);
+  return `<div class="qbox"><small class="hint">${esc(dn(pfSel))}의 발표</small><br><b>${esc(t.title) || "발표 주제를 아직 쓰지 않았어요"}</b>
+      ${r === 2 && t.chg ? `<p class="chg7"><b>이번에 바꾼 점</b> ${esc(t.chg)}</p>` : ""}</div>
+    <div class="panel"><span class="num">${r === 1 ? "함께 다듬을 아이디어 보내기" : "무엇이 나아졌는지 알려 주기"}</span>
+      <p class="hint" style="margin:4px 0 0">단추를 누르면 칸에 들어가요 — 이어서 한 줄만 쓰면 돼요. ${r === 1 ? "한 칸만 써도 보낼 수 있어요." : ""}</p>
+      ${r === 2 ? `<label>바꾼 점이 잘 드러났나요?</label><div class="kinds">${PF_LV.map(([v, n]) => `<button class="chip" data-act="pfLv" data-g="${esc(k("lv"))}" data-id="${v}" aria-pressed="${DR[k("lv")] === v}">${n}</button>`).join("")}</div>` : ""}
+      ${r === 1 ? box("good", "👍 좋았던 점", PF_CHIPS.good, "무엇이 왜 좋았나요?") + box("idea", "💡 이렇게 해 보면 어때요?", PF_CHIPS.idea, "30분 안에 고칠 수 있는 방법이면 더 좋아요") + box("ask", "❓ 궁금해요", PF_CHIPS.ask, "더 듣고 싶은 것")
+        : box("good", "나아진 점", PF_CHIPS.good2, "1차 발표보다 무엇이 나아졌나요?") + box("idea", "한 번 더 다듬는다면", PF_CHIPS.idea2, "후속 탐구나 다음 발표를 위한 아이디어")}
+      <button class="primary" data-act="pfSend" data-id="${esc(pfSel)}" data-g="${r}" style="margin-top:10px">${esc(dn(pfSel))}에게 보내기</button>
+      ${mine.length ? `<label>내가 보낸 것</label>${mine.map(x => pfCard(x, { mine:true })).join("")}` : ""}</div>`;
+}
+const gotPf = (r, o = {}) => { const l = pfTo(me.uid, r);
+  return `<div class="panel"><span class="num">나에게 온 ${r === 1 ? "아이디어" : "2차 피드백"} (${l.length})</span>${l.length ? l.map(x => pfCard(x, o)).join("") : '<p class="empty">아직 없어요. 발표가 끝나면 모둠원의 아이디어가 여기에 바로 도착해요.</p>'}</div>`; };
+const pfAll = r => `<div class="panel"><span class="num">${me.moum}모둠 ${r}차 피드백 모아 보기</span>${[...new Set(S.mem || [])].map(u => { const l = pfTo(u, r), t = p7of(u);
+  return `<details class="box" style="margin-top:8px"><summary><b>${esc(dn(u))}</b> ${esc(t.title || "")} <small class="hint">받은 것 ${l.length}</small></summary>${r === 2 && t.chg ? `<p class="chg7"><b>바꾼 점</b> ${esc(t.chg)}</p>` : ""}${l.map(x => pfCard(x)).join("") || '<p class="empty">아직 없음</p>'}</details>`; }).join("") || '<p class="empty">이 모둠에 들어온 학생이 아직 없어요.</p>'}</div>`;
+VIEWS["7-1"] = () => {
+  if(me.teacher) return `<div class="box"><span class="tag">선생님 화면</span> 위에서 모둠을 고르면 그 모둠 학생들이 주고받은 아이디어를 볼 수 있어요. 시트 ‘2회피드백’에도 쌓여요.</div>${pfPick(1)}${pfForm(1)}${pfAll(1)}`;
+  return `<div class="box"><span class="tag">이렇게 해요</span>
+      <ol><li><b>내 발표 주제</b>를 한 줄 쓰기 (모둠원 화면에 보여요)</li><li>한 사람씩 패드를 보여 주며 <b>8분 발표</b></li><li>듣는 사람은 <b>발표자 이름</b>을 누르고, 들으면서 단추와 한 줄로 아이디어 쓰기</li><li>발표가 끝나면 <b>[보내기]</b> — 발표자에게 바로 도착해요. 4분 동안 말로도 나누기</li></ol>
+      <small>점수를 매기는 자리가 아니에요. 친구의 발표를 <b>함께 다듬는</b> 아이디어를 건네요.</small></div>
+    ${myTitle7()}${pfPick(1)}${pfForm(1)}${gotPf(1)}`;
+};
+VIEWS["7-2"] = () => {
+  if(me.teacher) return teacherNote + pfAll(1);
+  const D = !!pv("s7sub"), got = pfTo(me.uid, 1), nNow = got.filter(x => x.use === "now").length;
+  return `<div class="box"><span class="tag">이렇게 해요</span>
+      <ol><li>받은 아이디어마다 <b>지금 반영 / 후속 탐구로 / 보류</b> 고르기 — 지금 반영은 <b>1~2개만</b></li><li><b>첫 문장과 마지막 문장</b>을 다시 쓰기</li><li>지금 반영할 것을 <b>어떻게</b> 고칠지 쓰고 발표 자료 고치기</li><li>2차 발표 때 처음에 말할 <b>‘이번에 바꾼 점’</b> 쓰기</li></ol></div>
+    <div class="guide7"><b>30분 안에 할 수 있는 것</b> 첫 문장·마지막 문장 다시 쓰기 · 순서 바꾸기 · 이미 찾은 자료로 근거 설명 보충하기 · 어려운 용어 풀어 쓰기 · 진로 연결 구체화하기 · 받은 질문에 답하는 문장 넣기
+      <br><b>지금은 하지 않을 것</b> 새로 자료 조사하기 · 해결 방안을 통째로 바꾸기 · 발표 자료 전체 새로 만들기 → <b>‘후속 탐구로’</b>에 모아 두면 성찰 때 후속 탐구 질문으로 이어져요</div>
+    ${gotPf(1, { use:!D })}
+    ${nNow > 2 ? '<p class="locked" style="margin-top:8px">‘지금 반영’이 3개 이상이에요. 30분 안에 하려면 가장 효과가 큰 1~2개만 남겨 보세요.</p>' : ""}
+    <div class="panel"><span class="num">발표 고치기</span>
+      ${pf("s7first", "① 다시 쓴 첫 문장", { dis:D, rows:2, max:300, hint:"“제 탐구 질문은 ○○이고, 답은 ○○입니다.”처럼 결론부터" })}
+      ${pf("s7last", "② 다시 쓴 마지막 문장", { dis:D, rows:2, max:300, hint:"남기고 싶은 메시지나 남은 질문으로" })}
+      ${pf("s7plan", "③ 지금 반영할 아이디어와 고칠 방법", { dis:D, rows:4, max:1000, hint:"예) 순서: 해결 방안을 먼저 말하고 근거를 뒤로 → 결론이 빨리 들리게" })}</div>
+    <div class="panel"><span class="num">이번에 바꾼 점 (모둠원 화면에 보여요)</span>
+      ${pf7in("chg", "예) 결론을 첫 문장으로 옮기고, 버스 배차 간격을 서울과 비교하는 수치를 넣었어요", 300)}
+      <p class="hint" style="margin:6px 0 0">2차 발표를 시작할 때 이 문장을 먼저 말해요.</p></div>`;
+};
+VIEWS["7-3"] = () => {
+  if(me.teacher) return `${pfPick(2)}${pfForm(2)}${pfAll(2)}`;
+  return `<div class="box"><span class="tag">이렇게 해요</span>
+      <ol><li>발표자는 <b>‘이번에 바꾼 점’</b>을 먼저 말하고 고친 발표 하기</li><li>듣는 사람은 발표자 이름을 누르고, 바뀐 점이 잘 드러났는지 고른 뒤 한 줄씩 쓰기</li><li>[보내기]</li></ol></div>
+    ${p7of(me.uid).chg ? "" : '<p class="locked">활동 2에서 ‘이번에 바꾼 점’을 아직 쓰지 않았어요.</p>'}
+    ${pfPick(2)}${pfForm(2)}${gotPf(2)}`;
+};
+VIEWS["7-4"] = () => {
+  if(me.teacher) return teacherNote;
+  const D = !!pv("s7sub"), later = pfTo(me.uid, 1).filter(x => x.use === "later");
+  return `<div class="box"><span class="tag">이렇게 해요</span> 다섯 칸을 쓰고 [성찰 제출하기]</div>
+    ${later.length ? `<div class="panel"><span class="num">‘후속 탐구로’ 모아 둔 아이디어</span>${later.map(x => pfCard(x)).join("")}</div>` : ""}
+    <div class="panel"><span class="num">탐구와 발표 성찰</span>
+      ${pf("s7hard", "① 탐구와 발표를 준비하며 가장 어려웠던 점과, 그것을 어떻게 해결했는지(또는 해결하지 못했는지)", { dis:D, rows:4 })}
+      ${pf("s7diff", "② 아이디어를 받고 고치며 가장 크게 달라진 점", { dis:D, rows:3 })}
+      ${pf("s7more", "③ 다시 발표한다면 더 고치고 싶은 부분 (내용·구성·전달)", { dis:D, rows:3 })}
+      ${pf("s7next", "④ 탐구를 이어 간다면 — 후속 탐구 질문", { dis:D, rows:2, hint:"‘후속 탐구로’ 모아 둔 아이디어에서 출발해도 좋아요" })}
+      ${pf("s7q", "⑤ Q-메이커스를 통해 달라진 나의 질문 방식", { dis:D, rows:3 })}</div>
+    ${D ? `<div class="done"><b>성찰을 제출함</b> <small>${esc(pv("s7sub"))}</small><div class="acts"><button class="ghost" data-act="psub" data-g="s7sub" data-id="">제출 취소하고 고치기</button></div></div>`
+      : `<button class="primary" data-act="psub" data-g="s7sub" data-id="1">성찰 제출하기</button>`}`;
+};
+
 function renderDocs(){
   document.querySelectorAll('[data-doc="d1"] .src').forEach(sec => {
     const k = sec.dataset.sec, cs = S.cards.filter(c => String(c.src).split(",").includes(k));
@@ -2749,6 +2899,8 @@ function renderDocs(){
     ["정의","공간 불평등 — 내 말로 정의",[["s6def",""]]],
     ["Q","나의 탐구 질문",[["s5myq",""]]],["하위","하위 질문과 찾을 자료",H3.flatMap(([i, t]) => [["s5h" + i, t], ["s5h" + i + "s", "찾을 자료"]])],
     ["방향","해결 방향",[["s5inst","제도"],["s5civic","시민 실천"]]]];
+  $("propDoc").innerHTML = [["Q","나의 탐구 질문","s5myq"],["제목","제안서 제목","s6title"],["1","현상 및 문제 진단","s6a1"],["2","제도적 방안","s6a2"],["3","시민 실천 방안","s6a3"],["4","진로와의 연결","s6a4"]]
+    .map(([l, t, f]) => `<section class="src"><h4><span class="lbl">${l}</span>${t}</h4><p style="margin:0;white-space:pre-wrap">${esc(pv(f)) || "-"}</p></section>`).join("");
   $("prepDoc").innerHTML = PLAN.map(([l, g, fs]) => `<section class="src"><h4><span class="lbl">${l}</span>${g}</h4>${fs.map(([f, lab]) => {
     const v = f.includes("|") ? f.split("|").map(pv).filter(Boolean).join(" · ") : pv(f); if(!v && f.includes("|")) return "";
     return `<p class="ro">${lab ? `<b>${lab}</b><br>` : ""}${esc(v) || "-"}</p>`; }).join("")}</section>`).join("");
@@ -2767,7 +2919,7 @@ document.addEventListener("click", async e => {
     drawPend(); return; }
   const b = e.target.closest("[data-act]"); if(!b || !S) return;
   const { act, id, g } = b.dataset;
-  if(me.preview && !["showSrcQ","boardSel","boardRefresh","copy","copyText","pvAs","pvBack","tGo","tRep","rflTab","rflKey","rflReload","rflView","planPick","plansReload","fbChip","pfbNext","planFilter","copyNots","cmtKind","zoneHelp","warmRank"].includes(act)){ toast(PVMSG); return; }
+  if(me.preview && !["showSrcQ","boardSel","boardRefresh","copy","copyText","pvAs","pvBack","pfSel","tGo","tRep","rflTab","rflKey","rflReload","rflView","planPick","plansReload","fbChip","pfbNext","planFilter","copyNots","cmtKind","zoneHelp","warmRank"].includes(act)){ toast(PVMSG); return; }
   if(act === "pvAs"){ startPreview(id); return; }
   if(act === "warmAdd"){ warmAdd(); return; }
   if(act === "warmRank"){ warmRank(); return; }
@@ -2914,6 +3066,19 @@ document.addEventListener("click", async e => {
     inp.value = ""; send({ t:"addFb", k:g, id:uid(), name:me.uid, tag:tag.value, text });
   }
   if(act === "delFb"){ send({ t:"delFb", k:g, id, name:me.uid }); }
+  if(act === "pfSel"){ pfSel = id; render(); return; }
+  if(act === "pfChip"){ const el = document.querySelector(`[data-dr="${CSS.escape(g)}"]`); if(!el) return;
+    const v = el.value, pre = v && !/\s$/.test(v) ? " " : ""; el.value = v + pre + b.dataset.w; DR[g] = el.value; el.focus(); el.setSelectionRange(el.value.length, el.value.length); return; }
+  if(act === "pfLv"){ DR[g] = DR[g] === id ? "" : id; render(); return; }
+  if(act === "pfSend"){
+    const r = +g, k = f => DR[`${id}|${r}|${f}`] || "", vals = { good:k("good").trim(), idea:k("idea").trim(), ask:k("ask").trim() };
+    if(!vals.good && !vals.idea && !vals.ask) return toast("한 칸 이상 써 주세요");
+    send({ t:"addPf", id:uid(), name:me.uid, to:id, r, lv:k("lv"), ...vals });
+    ["good", "idea", "ask", "lv"].forEach(f => delete DR[`${id}|${r}|${f}`]);
+    toast(`${dn(id)}에게 보냈어요`, true); return; }
+  if(act === "pfDel"){ if(!(await ask("보낸 것을 지울까?"))) return; send({ t:"delPf", id, name:me.uid }); return; }
+  if(act === "pfUse"){ send({ t:"usePf", id, name:me.uid, val:g }); return; }
+  if(act === "p7fill"){ send({ t:"p7", name:me.uid, f:"title", val:(pv("s6title") || pv("s5myq")).slice(0, 200) }); return; }
   if(act === "rubSet"){ psend(g, pv(g) === String(id) ? "" : String(id)); return; }
   if(act === "psub"){ flushP(); psend(g, id); if(id) toast(g === "s5qsub" ? "나의 탐구 질문을 확정했어요" : "제출했어요", true); }
   if(act === "boardSel"){ boardSel = id; render(); }
@@ -2971,6 +3136,7 @@ document.addEventListener("change", e => {
   if(d.fbdone) send({ t:"fbDone", k:d.fbk, id:d.fbdone, val:el.checked });
   if(d.cf) send({ t:"concl", f:d.cf, val:v.slice(0,1000) });
   if(d.prf) send({ t:"pres", f:d.prf, val:v.slice(0,300) });
+  if(d.p7) send({ t:"p7", name:me.uid, f:d.p7, val:v.slice(0,300) });
   if(d.pf){ clearTimeout(pTimers[d.pf]); delete pTimers[d.pf]; if(el.value !== pv(d.pf)) psend(d.pf, el.value); }
   if(d.pfc) psend(d.pfc, el.checked ? "1" : "");
 });
@@ -2985,6 +3151,7 @@ document.addEventListener("input", e => {
   if(d.pf){ clearTimeout(pTimers[d.pf]); pTimers[d.pf] = setTimeout(() => { delete pTimers[d.pf];
     if(!P || me.preview) return; P.f[d.pf] = el.value; qset(d.pf, el.value); }, 1500); }
   if(d.memo){ NOTES.memos[d.memo] = el.value; saveNotes(); }
+  if(d.dr) DR[d.dr] = el.value;
 });
 document.addEventListener("keydown", e => { if(e.target.id === "qin" && e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); addQuestion(); }
   if(e.target.id === "wIn" && e.key === "Enter" && !e.isComposing){ e.preventDefault(); warmAdd(); }

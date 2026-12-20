@@ -2,6 +2,7 @@
  * Q-메이커스 서버 (Google Apps Script) — 1~6차시 통합 워크북
  * - 학번·이름으로 들어가면 모둠 활동과 개인 활동이 계속 이어짐
  * - 선생님 화면 연동, 집중 모드(화면 이탈 시간 기록), 모둠 사이 발표 댓글, 5·6차시 자기주도 탐구 열기
+ * - 7차시(2회 결과 공유회): 모둠 안에서 발표자 한 사람에게 피드백 보내기, 바꾼 점 밝히기, 성찰
  * - 이 파일 전체를 Apps Script의 Code.gs에 붙여 넣고, [배포 관리]에서 새 버전으로 배포하기
  */
 
@@ -13,13 +14,14 @@ const MOUMS = 8;                              // 모둠 수 (index.html의 MOUMS
 const SHEET_ID = "";                          // 스프레드시트에 붙은 스크립트면 비워 둠
 /* ============================ */
 
-const STEP_IDS = ["0-1", "1-1", "1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "3-3", "4-1", "4-2", "4-3", "5-1", "5-2", "5-3", "6-1", "6-2"];
+const STEP_IDS = ["0-1", "1-1", "1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "3-3", "4-1", "4-2", "4-3", "5-1", "5-2", "5-3", "6-1", "6-2", "7-1", "7-2", "7-3", "7-4"];
 const DEADLINE = new Date("2026-12-20T23:59:59+09:00"); // 자기주도 탐구(5·6차시) 마감
 const STEP_NAME = { "0-1":"질문 쏟아내기 연습", "1-1":"질문 쏟아내기", "1-2":"비슷한 것끼리 묶기", "1-3":"후보 탐구 질문 추리기", "2-1":"후보 질문 정교화하기", "2-2":"최종 탐구 질문 정하기",
   "2-3":"하위 질문·조사 계획", "3-1":"하위 질문 자료 조사", "3-2":"조사 내용 공유·보완", "3-3":"답변 작성", "4-1":"발표 준비", "4-2":"발표와 댓글",
-  "4-3":"배움 정리", "5-1":"새 사례 찾고 질문 쏟아내기", "5-2":"나의 탐구 질문 정하기", "5-3":"하위 질문·탐구 계획", "6-1":"자료 조사 기록", "6-2":"정책 제안서" };
+  "4-3":"배움 정리", "5-1":"새 사례 찾고 질문 쏟아내기", "5-2":"나의 탐구 질문 정하기", "5-3":"하위 질문·탐구 계획", "6-1":"자료 조사 기록", "6-2":"정책 제안서",
+  "7-1":"1차 발표·아이디어 주기", "7-2":"발표 고치기", "7-3":"2차 발표·바뀐 점 확인", "7-4":"성찰" };
 const CACHE_SEC = 21600; // 6시간
-const OWNED = ["addCard", "delCard", "addLad", "editLad", "delLad", "addFb", "delFb", "like"];
+const OWNED = ["addCard", "delCard", "addLad", "editLad", "delLad", "addFb", "delFb", "like", "addPf", "delPf", "usePf", "p7"];
 
 function doGet(){
   return ContentService.createTextOutput("Q-메이커스 서버가 작동 중입니다.");
@@ -87,7 +89,7 @@ function handle_(p){
     case "pset": {
       if(teacher) throw new Error("선생님 화면에서는 쓸 수 없어요.");
       const f = String(p.f || "");
-      if(!/^s[456][a-z0-9]{1,12}$/.test(f)) throw new Error("저장할 수 없는 칸이에요.");
+      if(!/^s[4567][a-z0-9]{1,12}$/.test(f)) throw new Error("저장할 수 없는 칸이에요.");
       const lock = LockService.getScriptLock();
       lock.waitLock(20000);
       let pp, submitted = false;
@@ -275,6 +277,7 @@ function handle_(p){
         if(p.live !== undefined) c.live = !!p.live;
         if(p.lock !== undefined) c.lock = !!p.lock;
         if(p.open56 !== undefined) c.open56 = !!p.open56;
+        if(p.open7 !== undefined) c.open7 = !!p.open7;
         if(p.step !== undefined && STEP_IDS.indexOf(p.step) >= 0) c.step = p.step;
         c.push = !!p.push;
         c.seq = (c.seq || 0) + 1;
@@ -400,7 +403,7 @@ function getCls_(code){
   if(hit){ try{ return JSON.parse(hit); }catch(e){} }
   let c = null;
   try{ c = JSON.parse(PropertiesService.getScriptProperties().getProperty(k) || "null"); }catch(e){}
-  c = c || { live:false, lock:true, open56:false, step:"", seq:0, push:false };
+  c = c || { live:false, lock:true, open56:false, open7:false, step:"", seq:0, push:false };
   if(c.lock === undefined) c.lock = true; // 집중 모드는 기본으로 켜 둠
   cache.put(k, JSON.stringify(c), CACHE_SEC);
   return c;
@@ -419,6 +422,12 @@ function log_(cls, moum, sid, name, op, st){
     const c = st.cards.find(x => x.id === op.id); if(!c) return;
     sheet_("질문카드", ["시각", "반", "모둠", "학번", "이름", "질문", "자료", "자료에서 고른 부분"])
       .appendRow([now, cls.name, moum, sid, who, c.text, c.src || "", c.q || ""]);
+  }
+  if(op.t === "addPf"){
+    const x = st.pf.find(f => f.id === op.id); if(!x) return;
+    const LV = { up:"확실히 나아짐", bit:"조금 나아짐", same:"잘 모르겠음" };
+    sheet_("2회피드백", ["시각", "반", "모둠", "차수", "발표자", "쓴 사람", "좋았던 점·나아진 점", "이렇게 해 보면 어때요?·한 번 더 다듬는다면", "궁금해요", "바뀐 정도"])
+      .appendRow([now, cls.name, moum, x.r + "차 발표", dnm_(x.to), who, x.good, x.idea, x.ask, LV[x.lv] || ""]);
   }
   if(op.t === "done" && op.done){
     const textOf = id => (st.cards.find(c => c.id === id) || {}).text || "";
@@ -454,9 +463,19 @@ function log_(cls, moum, sid, name, op, st){
     sheet_("3차시탐구문서", h).appendRow(row);
   }
 }
+function dnm_(u){ const m = String(u || "").match(/^\d+\s+(.+)$/); return m ? m[1] : String(u || ""); }
 function logSubmit_(cls, moum, sid, name, f, pp){
   const v = k => pp.f[k] || "";
   const base = [new Date(), cls.name, moum, sid, name];
+  if(f === "s7sub"){
+    const st = load_(cls.code, moum), me = sid + " " + name, got = st.pf.filter(x => x.to === me);
+    const USE = { now:"지금 반영", later:"후속 탐구로", no:"보류" };
+    const fb = r => got.filter(x => x.r === r).map(x => [x.good, x.idea, x.ask].filter(String).join(" | ") + (x.use ? " (" + USE[x.use] + ")" : "")).join(" / ");
+    sheet_("2회성찰", ["제출 시각", "반", "모둠", "학번", "이름", "발표 주제", "다시 쓴 첫 문장", "다시 쓴 마지막 문장", "지금 반영한 것과 방법", "바꾼 점(모둠원에게 밝힌 것)",
+      "어려웠던 점과 해결", "고치며 가장 크게 달라진 점", "다시 발표한다면 더 고칠 점", "후속 탐구 질문", "달라진 나의 질문 방식", "받은 1차 피드백", "받은 2차 피드백"])
+      .appendRow(base.concat([(st.p7[me] || {}).title || "", v("s7first"), v("s7last"), v("s7plan"), (st.p7[me] || {}).chg || "",
+        v("s7hard"), v("s7diff"), v("s7more"), v("s7next"), v("s7q"), fb(1), fb(2)]));
+  }
   if(f === "s4sub"){
     const memo = [1, 2, 3, 4, 5].map(i => v("s4c" + i + "t") ? "(" + v("s4c" + i + "m") + "모둠) " + v("s4c" + i + "t") : "").filter(String).join(" / ");
     sheet_("4차시배움정리", ["시각", "반", "모둠", "학번", "이름", "질문 만들기에서 배운 점·새롭게 떠오른 질문", "어려웠던 점(발전시키고 싶은 점)", "댓글 메모"])
@@ -524,6 +543,8 @@ function norm(st){
   const rd = st.res.d = st.res.d || {}; ["data", "src", "interp", "fix", "ai"].forEach(f => { rd[f] = rd[f] || ""; }); rd.fb = rd.fb || [];
   st.cmts = st.cmts || [];
   st.mem = st.mem || [];
+  st.pf = st.pf || [];
+  st.p7 = st.p7 && typeof st.p7 === "object" && !Array.isArray(st.p7) ? st.p7 : {};
   return st;
 }
 function applyOp(st, op){
@@ -586,6 +607,11 @@ function applyOp(st, op){
     case "addCmt": if(st.cmts.length < 300 && !st.cmts.find(x => x.id === op.id))
       st.cmts.push({ id:op.id, name:op.name, from:cut(op.from, 4), kind:cut(op.kind, 8), text:cut(op.text, 300) }); break;
     case "delCmt": st.cmts = st.cmts.filter(x => !(x.id === op.id && x.name === op.name)); break;
+    case "addPf": if(st.pf.length < 400 && op.name && op.to && op.to !== op.name && !st.pf.find(x => x.id === op.id) && [op.good, op.idea, op.ask].some(t => String(t || "").trim()))
+      st.pf.push({ id:cut(op.id, 20), name:op.name, to:cut(op.to, 30), r:op.r === 2 ? 2 : 1, lv:cut(op.lv, 10), good:cut(op.good, 300), idea:cut(op.idea, 300), ask:cut(op.ask, 300), use:"" }); break;
+    case "delPf": st.pf = st.pf.filter(x => !(x.id === op.id && x.name === op.name)); break;
+    case "usePf": { const x = st.pf.find(f => f.id === op.id); if(x && x.to === op.name) x.use = ["now", "later", "no"].indexOf(op.val) >= 0 && x.use !== op.val ? op.val : ""; break; }
+    case "p7": if(op.name && ["title", "chg"].indexOf(op.f) >= 0){ const m = st.p7[op.name] = st.p7[op.name] || {}; m[op.f] = cut(op.val, 300); } break;
   }
   return st;
 }
