@@ -857,7 +857,7 @@ input,textarea,select{max-width:100%}
       <button id="tDash">현황판</button>
       <button id="tReport">연수용 결과물</button>
       <button id="tRefl">📝 배움 정리 모아 보기</button>
-      <button id="tPlans">📋 탐구 계획서 피드백</button>
+      <button id="tPlans">📋 학생 개인 활동</button>
       <button id="tLeaves">화면 이탈 기록</button>
       <select id="tMoum" aria-label="모둠 활동 보기"></select>
       <span id="tStatus"></span>
@@ -1189,7 +1189,7 @@ input,textarea,select{max-width:100%}
 <script src="qrcode.js"></script>
 <script>
 /* 새 버전 알림: version.json이 바뀌면 화면 아래에 [새로 고침] 안내 */
-const APP_VER = "202612210910";
+const APP_VER = "202612210920";
 async function checkVer(){ try{ const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" }); if(!r.ok) return; const v = (await r.json()).v;
   if(v && v !== APP_VER && typeof me !== "undefined" && me && (me.teacher || (me.back && me.back.teacher))) document.getElementById("verBar").hidden = false; }catch(e){} }
 setTimeout(checkVer, 5000); setInterval(checkVer, 60000);
@@ -1429,7 +1429,7 @@ function drawTeacher(){
     (c.lock ? " · 집중 모드 켜짐 — 학생 화면은 전체 화면으로 쓰여요(아이폰·아이패드·맥 사파리는 글자 입력 때문에 전체 화면 대신 화면 분할을 감지). 다른 화면으로 가면 앱이 가려지고, 벗어난 시간이 기록돼요." : "") +
     (c.open56 ? " · 5·6차시 자기주도 탐구가 학생에게 열려 있어요." : " · 5·6차시는 학생에게 잠겨 있어요.") +
     (c.open7 ? " · 7차시 2회 결과 공유회가 열려 있어요." : " · 7차시(2회 결과 공유회)는 잠겨 있어요.") +
-    (c.late !== false ? " · 마감(12. 20.) 뒤 추가 제출을 받고 있어요 — 추가 제출은 ‘탐구 계획서 피드백’과 시트에 ‘추가 제출’로 표시돼요." : " · 마감 뒤 추가 제출은 막혀 있어요.");
+    (c.late !== false ? " · 마감(12. 20.) 뒤 추가 제출을 받고 있어요 — 추가 제출은 ‘학생 개인 활동’과 시트에 ‘추가 제출’로 표시돼요." : " · 마감 뒤 추가 제출은 막혀 있어요.");
   $("focusFlag").hidden = !c.lock;
   drawNav(); if(slideOn) drawSlides();
 }
@@ -1484,7 +1484,12 @@ $("tReport").onclick = () => setTMode("report");
 $("tRefl").onclick = () => setTMode("refl");
 $("tPlans").onclick = () => setTMode("plans");
 /* ===== 교사: 탐구 계획서 보고 피드백 주기 ===== */
-let PLANS = null, planSel = "", planFilter = "all";
+let PLANS = null, planSel = "", planFilter = "all", planTab = "plan";
+const PTABS = [["plan","탐구 계획서 (5차시)"],["prop","정책 제안서 (6차시)"],["q7","2회 공유회 (7차시)"]];
+const propState = f => !f.s6sub ? (["s6title","s6a1","s6a2","s6a3","s6a4"].some(k => String(f[k] || "").trim()) ? [0, "작성 중"] : [4, "시작 안 함"]) : f.s6late ? [3, "추가 제출"] : [2, "제출함"];
+const q7State = r => r.f.s7sub ? [2, "성찰 제출"] : (r.p7 && (r.p7.chg || r.p7.title)) || (r.pf || []).length || Object.keys(r.f).some(k => /^s7/.test(k)) ? [0, "진행 중"] : [4, "시작 안 함"];
+const tabState = r => planTab === "prop" ? propState(r.f) : planTab === "q7" ? q7State(r) : planState(r.f);
+const tabSub = r => planTab === "prop" ? !!r.f.s6sub : planTab === "q7" ? !!r.f.s7sub : !!r.f.s5sub;
 const tParse = t => { const m = String(t || "").match(/(\d+)\D+(\d+)\D+(\d+):(\d+)/); return m ? ((+m[1] * 100 + +m[2]) * 10000 + +m[3] * 100 + +m[4]) : 0; };
 const hasPlan = f => Object.keys(f).some(k => /^s5/.test(k) && k !== "s5sub" && k !== "s5subTs" && String(f[k]).trim());
 const planState = f => !f.s5sub ? (hasPlan(f) ? [0, "작성 중"] : [4, "시작 안 함"]) : !f.t5fb ? [1, "피드백 필요"] : ((f.s5subTs && f.t5fbTs) ? +f.s5subTs > +f.t5fbTs : tParse(f.s5sub) > tParse(f.t5fbAt)) ? [3, "다시 제출함"] : [2, "피드백 보냄"];
@@ -1498,10 +1503,10 @@ async function loadPlans(){
 const FB_CHIPS = ["탐구 주제의 지역·대상을 더 좁혀 보세요.", "공간 불평등인 이유(생활의 필요·기회 차이·구조적 원인)를 더 구체적으로 써 보세요.", "하위 질문이 탐구 질문에 답하는 데 어떻게 쓰이는지 다시 확인해 보세요.", "찾을 자료를 기관 통계·보고서처럼 구체적으로 정해 보세요.", "해결 방향을 구조적 원인과 짝지어 보세요.", "과학적 원리를 탐구하는 하위 질문을 하나 넣어 보면 탐구가 깊어져요.", "아주 잘 짰어요! 이대로 조사를 시작해도 좋아요."];
 function drawPlans(){
   if(!PLANS) return;
-  const isSub = r => !!r.f.s5sub;
+  const isSub = tabSub;
   const shown = PLANS.filter(r => planFilter === "all" || (planFilter === "sub" ? isSub(r) : !isSub(r)));
   const by = {}; shown.forEach(r => (by[r.moum || "-"] ||= []).push(r));
-  const cnt = k => PLANS.filter(r => planState(r.f)[0] === k).length;
+  const cnt = k => PLANS.filter(r => tabState(r)[0] === k).length;
   const subs = PLANS.filter(isSub), nots = PLANS.filter(r => !isSub(r));
   const nameList = rs => rs.map(r => `${r.moum}모둠 ${dn(r.uid)}`).join(", ");
   const cur = PLANS.find(r => r.uid === planSel);
@@ -1519,16 +1524,35 @@ function drawPlans(){
         <div class="pl-chips">${FB_CHIPS.map((t, i) => `<button type="button" data-act="fbChip" data-id="${i}">+ ${esc(t.length > 22 ? t.slice(0, 22) + "…" : t)}</button>`).join("")}</div>
         <textarea id="pfbText" maxlength="2000" placeholder="학생 화면의 탐구 계획서 맨 위에 그대로 보여요. 고칠 곳을 구체적으로 적어 주세요.">${esc(f.t5fb || "")}</textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" data-act="pfbSend">피드백 보내기</button><button class="ghost" data-act="pfbNext">다음 학생 →</button></div></div></div>`; };
-  $("plans").innerHTML = `<div class="repbar"><b class="bh" style="font-size:18px">탐구 계획서 피드백</b>
-      <span class="hint">제출 ${subs.length}명 · 미제출 ${nots.length}명 (작성 중 ${cnt(0)}, 시작 안 함 ${cnt(4)}) · 피드백 필요 ${cnt(1)} · 피드백 보냄 ${cnt(2)} · 다시 제출함 ${cnt(3)}${PLANS.some(r => r.f.s5late || r.f.s6late) ? ` · <b class="lateb">🕒 추가 제출 ${PLANS.filter(r => r.f.s5late || r.f.s6late).length}명</b>` : ""}</span>
-      <button class="ghost" data-act="plansReload">새로 고침</button></div>
+  const USEN = { now:"지금 반영", later:"후속 탐구로", no:"보류" }, LVN = { up:"확실히 나아짐", bit:"조금 나아짐", same:"잘 모르겠음" };
+  const fbItem = x => `<div class="pf7${x.use ? " use-" + x.use : ""}">${x.lv ? `<span class="lv7">${LVN[x.lv] || ""}</span>` : ""}${[["좋았던 점·나아진 점", x.good], ["이렇게 해 보면 어때요?·한 번 더", x.idea], ["궁금해요", x.ask]].filter(([, t]) => String(t || "").trim()).map(([l, t]) => `<p><b>${l}</b> ${esc(t)}</p>`).join("")}<small>— ${esc(x.from)}${x.use ? ` · 발표자 선택: <b>${USEN[x.use]}</b>` : ""}</small></div>`;
+  const prop = r => { const f = r.f, st = propState(f);
+    return `<div class="pl-doc"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>${esc(r.moum)}모둠 ${esc(dn(r.uid))}</h3><span class="pl-tag s${st[0]}">${st[1]}${f.s6sub ? ` · 제출 ${esc(f.s6sub)}` : ""}</span>${f.s6late ? `<span class="pl-tag late">🕒 추가 제출 ${esc(f.s6late)}</span>` : ""}</div>
+      <div class="pl-sec"><h4>제안서</h4>${row("나의 탐구 질문", "s5myq", f)}${row("공간 불평등 — 내 정의", "s6def", f)}${row("제목", "s6title", f)}${row("1 현상 및 문제 진단", "s6a1", f)}${row("2 제도적 방안", "s6a2", f)}${row("3 시민 실천 방안", "s6a3", f)}${row("4 진로와의 연결", "s6a4", f)}</div>
+      <div class="pl-sec"><h4>자료 조사 기록</h4>${[1,2,3].map(i => row(`하위 ${"①②③"[i-1]} 조사 내용`, "s6r" + i + "d", f) + row("출처", "s6r" + i + "s", f) + row("해석", "s6r" + i + "i", f) + row("AI 활용", "s6r" + i + "a", f)).join("")}</div>
+      <div class="pl-sec"><h4>자기 점검</h4>${row("점검 점수(진단·개념·제도·시민·진로·정직)", "__k", { __k:[1,2,3,4,5,6].map(i => f["s6k" + i] || "-").join(" / ") })}${row("점검하고 고친 점", "s6kfix", f)}</div></div>`; };
+  const q7 = r => { const f = r.f, st = q7State(r), p7 = r.p7 || {}, pf = r.pf || [], f1 = pf.filter(x => x.r === 1), f2 = pf.filter(x => x.r === 2);
+    return `<div class="pl-doc"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>${esc(r.moum)}모둠 ${esc(dn(r.uid))}</h3><span class="pl-tag s${st[0]}">${st[1]}${f.s7sub ? ` · ${esc(f.s7sub)}` : ""}</span></div>
+      <div class="pl-sec"><h4>발표</h4>${row("발표 주제", "t", { t:p7.title })}${row("이번에 바꾼 점", "c", { c:p7.chg })}</div>
+      <div class="pl-sec"><h4>1차 발표에 받은 아이디어 (${f1.length})</h4>${f1.map(fbItem).join("") || '<p class="hint">아직 없음</p>'}</div>
+      <div class="pl-sec"><h4>발표 고치기</h4>${row("다시 쓴 첫 문장", "s7first", f)}${row("다시 쓴 마지막 문장", "s7last", f)}${row("지금 반영할 아이디어와 고칠 방법", "s7plan", f)}</div>
+      <div class="pl-sec"><h4>2차 발표에 받은 피드백 (${f2.length})</h4>${f2.map(fbItem).join("") || '<p class="hint">아직 없음</p>'}</div>
+      <div class="pl-sec"><h4>성찰</h4>${row("어려웠던 점과 해결", "s7hard", f)}${row("고치며 가장 크게 달라진 점", "s7diff", f)}${row("다시 발표한다면 더 고칠 점", "s7more", f)}${row("후속 탐구 질문", "s7next", f)}${row("달라진 나의 질문 방식", "s7q", f)}</div></div>`; };
+  const tabs = `<div class="srcpick" style="margin:10px 0 0">${PTABS.map(([k, n]) => `<button data-act="planTab" data-id="${k}" aria-pressed="${k === planTab}">${n}</button>`).join("")}</div>`;
+  const stat = planTab === "plan" ? `제출 ${subs.length}명 · 미제출 ${nots.length}명 (작성 중 ${cnt(0)}, 시작 안 함 ${cnt(4)}) · 피드백 필요 ${cnt(1)} · 피드백 보냄 ${cnt(2)} · 다시 제출함 ${cnt(3)}`
+    : planTab === "prop" ? `제출 ${subs.length}명 (추가 제출 ${cnt(3)}) · 미제출 ${nots.length}명 (작성 중 ${cnt(0)}, 시작 안 함 ${cnt(4)})`
+    : `성찰 제출 ${subs.length}명 · 진행 중 ${cnt(0)} · 시작 안 함 ${cnt(4)}`;
+  const body = r => planTab === "prop" ? prop(r) : planTab === "q7" ? q7(r) : (hasPlan(r.f) || r.f.s5sub ? doc(r) : `<p class="empty">${esc(r.moum)}모둠 ${esc(dn(r.uid))} 학생은 아직 탐구 계획서를 쓰기 시작하지 않았어요.</p>`);
+  $("plans").innerHTML = `<div class="repbar"><b class="bh" style="font-size:18px">학생 개인 활동</b>
+      <span class="hint">${stat}${PLANS.some(r => r.f.s5late || r.f.s6late) ? ` · <b class="lateb">🕒 추가 제출 ${PLANS.filter(r => r.f.s5late || r.f.s6late).length}명</b>` : ""}</span>
+      <button class="ghost" data-act="plansReload">새로 고침</button></div>${tabs}
     <div class="pl-sum">
       <div class="pl-box ok"><b>✅ 제출함 ${subs.length}명</b><p>${subs.length ? esc(nameList(subs)) : "아직 없어요"}</p></div>
       <div class="pl-box no"><b>⏳ 미제출 ${nots.length}명</b><p>${nots.length ? esc(nameList(nots)) : "모두 제출했어요 🎉"}</p>${nots.length ? `<button class="ghost mini" data-act="copyNots">미제출 명단 복사</button>` : ""}</div>
     </div>
     <div class="srcpick" style="margin:12px 0 0">${[["all", `전체 ${PLANS.length}`], ["sub", `제출함 ${subs.length}`], ["not", `미제출 ${nots.length}`]].map(([k, n]) => `<button data-act="planFilter" data-id="${k}" aria-pressed="${k === planFilter}">${n}</button>`).join("")}</div>
-    ${PLANS.length ? `<div class="pl-wrap"><div class="pl-list">${Object.entries(by).map(([m, rs]) => `<div class="pl-group"><b>${esc(m)}모둠</b>${rs.map(r => { const st = planState(r.f); return `<button class="pl-stu" data-act="planPick" data-id="${esc(r.uid)}" aria-pressed="${r.uid === planSel}"><span>${esc(dn(r.uid))}${r.f.s5late || r.f.s6late ? ' <small class="lateb">🕒추가</small>' : ""}</span><span class="pl-tag s${st[0]}">${st[1]}</span></button>`; }).join("")}</div>`).join("")}</div>
-      <div>${cur ? (hasPlan(cur.f) || cur.f.s5sub ? doc(cur) : `<p class="empty">${esc(cur.moum)}모둠 ${esc(dn(cur.uid))} 학생은 아직 탐구 계획서를 쓰기 시작하지 않았어요.</p>`) : '<p class="empty">왼쪽에서 학생 이름을 누르면 탐구 계획서가 보여요.</p>'}</div></div>`
+    ${PLANS.length ? `<div class="pl-wrap"><div class="pl-list">${Object.entries(by).map(([m, rs]) => `<div class="pl-group"><b>${esc(m)}모둠</b>${rs.map(r => { const st = tabState(r); return `<button class="pl-stu" data-act="planPick" data-id="${esc(r.uid)}" aria-pressed="${r.uid === planSel}"><span>${esc(dn(r.uid))}${(planTab === "plan" && r.f.s5late) || (planTab === "prop" && r.f.s6late) ? ' <small class="lateb">🕒추가</small>' : ""}</span><span class="pl-tag s${st[0]}">${st[1]}</span></button>`; }).join("")}</div>`).join("")}</div>
+      <div>${cur ? body(cur) : '<p class="empty">왼쪽에서 학생 이름을 누르면 그 학생의 활동이 보여요.</p>'}</div></div>`
       : '<p class="empty" style="margin-top:18px">아직 앱에 들어온 학생이 없어요.</p>'}`;
 }
 
@@ -2927,7 +2951,7 @@ document.addEventListener("click", async e => {
     drawPend(); return; }
   const b = e.target.closest("[data-act]"); if(!b || !S) return;
   const { act, id, g } = b.dataset;
-  if(me.preview && !["showSrcQ","boardSel","boardRefresh","copy","copyText","pvAs","pvBack","pfSel","tGo","tRep","rflTab","rflKey","rflReload","rflView","planPick","plansReload","fbChip","pfbNext","planFilter","copyNots","cmtKind","zoneHelp","warmRank"].includes(act)){ toast(PVMSG); return; }
+  if(me.preview && !["showSrcQ","boardSel","boardRefresh","copy","copyText","pvAs","pvBack","pfSel","planTab","tGo","tRep","rflTab","rflKey","rflReload","rflView","planPick","plansReload","fbChip","pfbNext","planFilter","copyNots","cmtKind","zoneHelp","warmRank"].includes(act)){ toast(PVMSG); return; }
   if(act === "pvAs"){ startPreview(id); return; }
   if(act === "warmAdd"){ warmAdd(); return; }
   if(act === "warmRank"){ warmRank(); return; }
@@ -2961,7 +2985,7 @@ document.addEventListener("click", async e => {
   if(act === "planPick"){ planSel = id; drawPlans(); window.scrollTo({ top: $("plans").offsetTop - 10, behavior: "smooth" }); return; }
   if(act === "plansReload"){ loadPlans(); return; }
   if(act === "planFilter"){ planFilter = id; drawPlans(); return; }
-  if(act === "copyNots"){ const t = PLANS.filter(r => !r.f.s5sub).map(r => `${r.moum}모둠 ${dn(r.uid)}`).join("\n"); try{ await navigator.clipboard.writeText(t); toast("미제출 명단을 복사했어요", true); }catch(e){ toast("복사하지 못했어요"); } return; }
+  if(act === "copyNots"){ const t = PLANS.filter(r => !tabSub(r)).map(r => `${r.moum}모둠 ${dn(r.uid)}`).join("\n"); try{ await navigator.clipboard.writeText(t); toast("미제출 명단을 복사했어요", true); }catch(e){ toast("복사하지 못했어요"); } return; }
   if(act === "fbChip"){ const t = $("pfbText"); if(t){ t.value = (t.value.trim() ? t.value.replace(/\s+$/, "") + "\n" : "") + "· " + FB_CHIPS[+id]; t.focus(); } return; }
   if(act === "pfbNext"){ const i = PLANS.findIndex(r => r.uid === planSel); const nx = PLANS.slice(i + 1).concat(PLANS.slice(0, i + 1)).find(r => planState(r.f)[0] === 1 || planState(r.f)[0] === 3); if(nx){ planSel = nx.uid; drawPlans(); } else toast("피드백을 기다리는 학생이 더 없어요"); return; }
   if(act === "pfbSend"){ const r = PLANS.find(x => x.uid === planSel); if(!r) return; const text = $("pfbText").value.trim();
@@ -3074,6 +3098,7 @@ document.addEventListener("click", async e => {
     inp.value = ""; send({ t:"addFb", k:g, id:uid(), name:me.uid, tag:tag.value, text });
   }
   if(act === "delFb"){ send({ t:"delFb", k:g, id, name:me.uid }); }
+  if(act === "planTab"){ planTab = id; drawPlans(); return; }
   if(act === "pfSel"){ pfSel = id; render(); return; }
   if(act === "pfChip"){ const el = document.querySelector(`[data-dr="${CSS.escape(g)}"]`); if(!el) return;
     const v = el.value, pre = v && !/\s$/.test(v) ? " " : ""; el.value = v + pre + b.dataset.w; DR[g] = el.value; el.focus(); el.setSelectionRange(el.value.length, el.value.length); return; }
