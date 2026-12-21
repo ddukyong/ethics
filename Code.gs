@@ -509,8 +509,11 @@ function logSubmit_(cls, moum, sid, name, f, pp){
   const base = [new Date(), cls.name, moum, sid, name];
   if(f === "s7fsub"){
     let fl = {}; try{ fl = JSON.parse(v("s7file") || "{}") || {}; }catch(e){}
-    sheet_("최종제출", ["제출 시각", "반", "모둠", "학번", "이름", "발표 자료 파일", "파일 열기", "발표 자료 링크", "소감문"])
-      .appendRow(base.concat([fl.n || "", fl.u || "", v("s7link"), v("s7essay")]));
+    const k = [1, 2, 3, 4, 5, 6].map(i => v("s7k" + i));
+    sheet_("최종제안서", ["제출 시각", "반", "모둠", "학번", "이름", "제안서 제목", "1 현상 및 문제 진단", "2 제도적 방안", "3 시민 실천 방안", "4 진로와의 연결",
+      "자기 점검(진단·개념·제도·시민·진로·정직)", "자기 점검 합계", "발표 자료 파일", "파일 열기", "발표 자료 링크", "소감문"])
+      .appendRow(base.concat([v("s7title"), v("s7a1"), v("s7a2"), v("s7a3"), v("s7a4"),
+        k.map(x => x || "-").join(" / "), k.reduce((a, x) => a + (+x || 0), 0), fl.n || "", fl.u || "", v("s7link"), v("s7essay")]));
   }
   if(f === "s7sub"){
     const st = load_(cls.code, moum), me = sid + " " + name, got = st.pf.filter(x => x.to === me);
