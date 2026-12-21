@@ -314,6 +314,8 @@ body.has-dock{padding-bottom:110px}
 #slides{position:fixed;inset:0;z-index:46;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;gap:1.6vh;padding:2.4vh 3vw;overflow:hidden}
 #slides[hidden]{display:none}
 #slides .stop{display:flex;align-items:center;gap:.6vw;flex-wrap:wrap}
+#slides .deckSw{display:flex;border:1.5px solid var(--ink);border-radius:2vh;overflow:hidden} #slides .deckSw button{font-size:clamp(11px,1.7vh,18px);padding:.5vh .9vw;border:0;margin:0;width:auto;background:var(--paper);color:var(--ink);font-weight:700} #slides .deckSw button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#slides .sshot{margin:0;display:flex;flex-direction:column;gap:.6vh;min-height:0} #slides .sshot img{max-width:100%;max-height:46vh;object-fit:contain;border:1.5px solid var(--hair);border-radius:1.2vh;background:#fff;align-self:flex-start} #slides .sshot figcaption{font-size:clamp(11px,1.6vh,18px);color:var(--muted)}
 #slides .stop .les{display:flex;gap:.4vw;flex-wrap:wrap;flex:1}
 #slides .stop .les button{font-size:clamp(11px,1.7vh,18px);padding:.5vh .9vw;border-radius:2vh;border:1.5px solid var(--hair);background:var(--paper)}
 #slides .stop .les button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -1195,7 +1197,7 @@ input,textarea,select{max-width:100%}
 <script src="qrcode.js"></script>
 <script>
 /* 새 버전 알림: version.json이 바뀌면 화면 아래에 [새로 고침] 안내 */
-const APP_VER = "202612211538";
+const APP_VER = "202612211542";
 async function checkVer(){ try{ const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" }); if(!r.ok) return; const v = (await r.json()).v;
   if(v && v !== APP_VER && typeof me !== "undefined" && me && (me.teacher || (me.back && me.back.teacher))) document.getElementById("verBar").hidden = false; }catch(e){} }
 setTimeout(checkVer, 5000); setInterval(checkVer, 60000);
@@ -1986,13 +1988,61 @@ const QLV = [
   ["HOTS","창안","설계하다, 재구성하다, 제안하다","이 문제를 해결할 새로운 제도·원칙을 설계한다면? / ~조건이 바뀐다면 어떤 대안이 가능한가?","청소년이 충분히 잘 수 있도록 학교 일과를 다시 설계한다면?","새로운 해결책·대안 만들기"],
 ];
 const qlvTable = (big) => `<table class="qlv${big ? " big" : ""}"><tr><th>구분</th><th>단계</th><th>질문 틀</th><th>다른 주제 예시 <small style="color:inherit;font-weight:400">(청소년 수면)</small></th></tr>${QLV.map((r, i) => `${i === 2 ? '<tr class="wline"><td colspan="4">〰 수면선 〰 &nbsp;위: 단편적 지식 확인 · 아래: 깊이 있는 탐구와 성찰</td></tr>' : ""}<tr class="${r[0] === "HOTS" ? "hots" : "lots"}"><td>${r[0] === "HOTS" ? "고등 사고<br><small>HOTS</small>" : "하위 사고<br><small>LOTS</small>"}</td><td><b>${r[1]}</b>${big ? "" : `<br><small>${r[2]}</small>`}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`).join("")}</table>`;
-const SEQ = ["x:cover","x:video","x:bloom","x:flow","x:login","x:tools","0-1","1-1","1-2","1-3","2-1","x:open1","x:open2","x:iceberg","2-2","2-3","x:brk","3-1","x:tips","3-2","3-3","4-1","x:ptips","4-2","4-3","x:next","5-1","5-2","5-3","6-1","6-2","x:aieval","x:rubric","x:rubric2","x:aiflow"];
+const SEQ1 = ["x:cover","x:video","x:bloom","x:flow","x:login","x:tools","0-1","1-1","1-2","1-3","2-1","x:open1","x:open2","x:iceberg","2-2","2-3","x:brk","3-1","x:tips","3-2","3-3","4-1","x:ptips","4-2","4-3","x:next","5-1","5-2","5-3","6-1","6-2","x:aieval","x:rubric","x:rubric2","x:aiflow"];
 const STIME = { "0-1":"라운드 1 5분 · 라운드 2 2분", "1-1":"7분", "1-2":"13분", "1-3":"15분", "2-1":"12분", "2-2":"8분", "2-3":"15분", "3-1":"18분", "3-2":"10분", "3-3":"12분", "4-1":"5분", "4-2":"20분", "4-3":"10분" };
 const FLOW = [["16:00","여는 활동","웹앱 들어가기 · 질문 쏟아내기 연습","",0],["16:10","1차시 질문 생성하기","질문 쏟아내기 → 묶기 → 후보 탐구 질문","01 질문 만드는 법",1],["16:45","2차시 질문으로 학습 설계하기","질문 다듬기 → 최종 탐구 질문 → 하위 질문","02 주제 좁히는 법",2],["17:20","휴식","10분","","brk"],["17:30","3차시 질문에 답 찾기","자료 조사 → 보완 의견 → 모둠 답변","03 자료로 답 찾는 법",3],["18:10","4차시 내 말로 학습 종합하기","발표 → 피드백 → 배움 정리","04 정리하고 발표하는 법",4],["18:45","다음 단계","나의 탐구 계획서 안내","05·06 내 분야로","next"]];
-let slideAt = 0;
+let slideAt = 0, deckNo = 1, SEQ = SEQ1;
+/* ===== 2회 결과 공유회 수업 화면 ===== */
+const SEQ2_ALL = ["x:c2cover","x:c2flow","x:c2talk","x:p1","x:r1","x:r2","x:r3","x:r4","x:r5","x:r6","x:p2","x:d1","x:d2","x:d3","x:p3","x:s1","x:s2","x:s3","x:s4","x:s5","x:s6","x:s7","x:s8","7-1","x:brk2","x:fix","7-2","7-3","7-4","7-5","x:c2end"];
+const SEQ2 = SEQ2_ALL.filter(k => k.startsWith("x:") || STEPS[k]);
+const FLOW2 = [["15:00","여는 활동","실전 팁 · 8분 발표 짜임","open"],["15:15","1차 발표","모둠 안에서 8분 발표 → 아이디어 주기 4분","7-1"],["16:05","휴식","10분","brk"],["16:15","발표 고치기","받은 아이디어 중 1~2개 반영 (30분)","7-2"],["16:45","2차 발표","바꾼 점 먼저 밝히고 다시 발표","7-3"],["17:35","성찰","탐구와 발표 과정 돌아보기","7-4"],["수업 후","최종 제출","고친 발표 자료 · 소감문","7-5"]].filter(r => !r[3].startsWith("7-") || STEPS[r[3]]);
+const STIME2 = { "7-1":"한 사람 8분 + 아이디어 4분", "7-2":"30분", "7-3":"한 사람 6분 + 아이디어 3분", "7-4":"15분", "7-5":"오늘 밤까지" };
+/* 학생 화면 안내 대신 수업 화면에 띄울 2회 활동 안내 (선생님 화면에서는 학생 안내가 그려지지 않아서 따로 둠) */
+const SGUIDE2 = {
+  "7-1":`<ol><li><b>내 발표 주제</b>를 한 줄 쓰기 (모둠원 화면에 보여요)</li><li>한 사람씩 패드를 보여 주며 <b>8분 발표</b></li><li>듣는 사람은 <b>발표자 이름</b>을 누르고, 들으면서 단추와 한 줄로 아이디어 쓰기</li><li>발표가 끝나면 <b>[보내기]</b>, 그리고 4분 동안 말로도 나누기</li></ol><p><small>점수를 매기는 자리가 아니에요. 친구의 발표를 <b>함께 다듬는</b> 아이디어를 건네요.</small></p>`,
+  "7-2":`<ol><li>받은 아이디어마다 <b>지금 반영 / 후속 탐구로 / 보류</b> 고르기 (지금 반영은 <b>1~2개만</b>)</li><li><b>첫 문장과 마지막 문장</b> 다시 쓰기</li><li>지금 반영할 것을 <b>어떻게</b> 고칠지 쓰고 발표 자료 고치기</li><li>2차 발표 때 처음에 말할 <b>‘이번에 바꾼 점’</b> 쓰기</li></ol>`,
+  "7-3":`<ol><li>발표자는 <b>‘이번에 바꾼 점’</b>을 먼저 말하고 고친 발표 하기</li><li>듣는 사람은 발표자 이름을 누르고, 바뀐 점이 잘 드러났는지 고른 뒤 한 줄씩 쓰기</li><li><b>[보내기]</b></li></ol>`,
+  "7-4":`<ol><li>‘후속 탐구로’ 모아 둔 아이디어 다시 보기</li><li>성찰 다섯 칸 쓰기: 어려웠던 점과 해결, 가장 크게 달라진 점, 다시 발표한다면, 후속 탐구 질문, 달라진 나의 질문 방식</li><li><b>[성찰 제출하기]</b></li></ol>`,
+  "7-5":`<ol><li>오늘 고친 <b>최종 발표 자료</b> 파일 올리기 (20MB까지, 크면 링크로)</li><li><b>소감문</b> 쓰기</li><li><b>[최종 제출하기]</b></li></ol><p><small>수업이 끝난 뒤 집에서 해도 돼요. 7차시 › 활동 5</small></p>`,
+};
+const tbl = (head, rows) => `<table class="sflow"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td>${i ? c : `<b>${c}</b>`}</td>`).join("")}</tr>`).join("")}</table>`;
+const note = (t, body, y) => `<div class="snote${y ? " y" : ""}"><p><b>${t}</b> ${body}</p></div>`;
+const shot = (src, cap) => `<figure class="sshot"><img src="${src}" alt="${esc(cap)}" loading="lazy"><figcaption>${cap}</figcaption></figure>`;
+function extraSlide2(k){
+  const X = {
+    c2cover:{ big:true, kick:"Q-메이커스 2회 · 결과 공유회", title:"발표하고, 함께 다듬고, 다시 발표하기", sub:"2026. 12. 21.(월) 15:00~18:00", body:`<p class="smeta">진로 관심 분야가 같은 모둠 안에서 1차 발표 → 아이디어 주고받기 → 30분 고치기 → 2차 발표 → 성찰</p>` },
+    c2flow:{ kick:"여는 활동", title:"오늘의 흐름", body:`<table class="sflow"><tr><th>시간</th><th>활동</th><th>하는 일</th></tr>${FLOW2.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td></tr>`).join("")}</table><p class="smeta">앱 › 7차시 ‘2회 결과 공유회’ · 모둠은 1회와 같아요 · 같은 모둠원 앞에서 두 번 발표하므로, 아이디어를 어떻게 반영했는지가 드러나요</p>` },
+    c2talk:{ kick:"여는 활동 · 8분 발표의 짜임", title:"8분 발표, 이렇게 나누기", body:`${tbl(["순서","말할 내용","시간"],[["탐구 질문","처음의 궁금증과 질문이 바뀐 과정","약 1분"],["현상 및 문제 진단","사례·수치·출처, 왜 공간 불평등인가","약 2분 30초"],["해결 방안","제도적 방안과 시민 실천 방안","약 3분"],["진로 연결 · 새 질문","내 진로와의 연결, 남은 질문","약 1분 30초"],["아이디어 주기","모둠원이 함께 다듬을 아이디어를 건넴","약 4분"]])}${note("마지막 문장은 미리 정해 두기", "남기고 싶은 메시지나 새 질문 하나로 끝내요.")}` },
+    p1:{ big:true, kick:"실전 팁 Part 1", title:"조사할 때", sub:"자료를 모으는 것이 아니라 캐내고 검증하는 것" },
+    r1:{ kick:"조사 기술 1", title:"조사 전에 ‘임시 답’부터 한 문장으로 쓴다", body:`${note("임시 답 문장 틀", "“○○ 지역의 △△ 문제는 <b>□□ 때문</b>이며, <b>◇◇하면</b> 줄일 수 있다.”", true)}<div class="srow">${card("임시 답이 없으면", "<p>관련 자료를 닥치는 대로 모으고, 발표는 자료 나열이 된다.</p>", "dash")}${card("임시 답이 있으면", "<p>자료마다 ‘이 문장을 지지하나, 반박하나’로 걸러진다. 문장이 바뀌었다면 그 과정이 곧 발표 이야기다.</p>")}</div>` },
+    r2:{ kick:"조사 기술 2", title:"검색창을 전문가처럼 쓴다", sub:"구글 기준", body:`${tbl(["이렇게 입력하면","이런 자료만 나온다"],[["응급의료 취약지 site:go.kr","정부·공공기관 사이트 자료만"],["분만 인프라 filetype:pdf","기사 대신 보고서·연구 원문"],["\"지역 간 의료 격차\"","따옴표 속 구절이 정확히 들어간 문서만"],["도구 → 기간 설정","최근 1~3년 자료만 (오래된 통계 걸러 내기)"]])}${note("조합하기", "공공의료 site:go.kr filetype:pdf → 정부가 낸 PDF 보고서만 모인다.", true)}` },
+    r3:{ kick:"조사 기술 3", title:"좋은 자료 하나에서 열 개를 캐낸다", body:`<div class="sgrid3">${card("뒤로 캐기", "<p>그 자료의 <b>참고문헌</b> 목록을 연다. 저자가 이미 골라 둔 핵심 자료다.</p>")}${card("앞으로 캐기", "<p>구글 학술검색에서 <b>‘○회 인용’</b>을 누른다. 그 자료를 인용한 더 최신 연구가 나온다.</p>")}${card("옆으로 캐기", "<p>같은 <b>기관·저자</b>가 낸 다른 보고서를 찾는다. 후속 조사가 있는 경우가 많다.</p>")}</div>${note("꿀팁", "RISS 학위논문의 ‘선행연구’ 장은 남이 정리해 둔 문헌 목록이다. 그 장만 읽어도 주제의 지도가 그려진다.")}` },
+    r4:{ kick:"조사 기술 4", title:"고등학생 탐구에 특히 좋은 자료는 따로 있다", body:tbl(["자료","왜 좋은가"],[["국회입법조사처 ‘이슈와 논점’","쟁점 하나를 몇 쪽으로 정리. 현황, 쟁점, 개선 방향이 다 있다."],["국회 회의록 검색","찬성·반대 당사자가 실제로 한 말. 반론 자료로 최고다."],["정부 보도자료의 첨부 파일","기사에 안 실린 표와 원자료가 들어 있다."],["시군구 ‘지역보건의료계획’","우리 지역 보건 현황과 지자체 계획이 수치로 나온다."]]) },
+    r5:{ kick:"조사 기술 5", title:"남의 자료만 쓰지 말고, 데이터 하나는 직접 만든다", body:`<div class="sgrid3">${card("직접 재기", "<p>지도 앱으로 우리 동네와 군 지역에서 가장 가까운 응급실까지 이동 시간을 잰다.</p>")}${card("직접 묻기", "<p>보건소나 지자체 담당 부서에 이메일로 짧은 질문 세 개를 보낸다.</p>")}${card("직접 모으기", "<p>또래 20~30명에게 설문해 인식을 확인한다.</p>")}</div>${note("주의", "측정 조건(출발지, 시간대, 응답자 수)을 반드시 함께 밝힌다. 그래야 작은 데이터도 근거가 된다.")}` },
+    r6:{ kick:"조사 기술 6", title:"AI에게는 ‘깐깐한 심사위원’ 역할을 맡긴다", body:`<div class="sgrid3">${card("허점 찾기", "<p>“너는 이 분야 교수이고 내 탐구를 심사한다. <b>논리적 허점 3개</b>를 가장 치명적인 것부터 지적해 줘.”</p>")}${card("반론 듣기", "<p>“내 해결 방안에 <b>반대할 이해관계자</b>는 누구이고, 각자 뭐라고 반박할까?”</p>")}${card("오해 막기", "<p>“이 그래프만 보고 청중이 <b>잘못 해석할 수 있는 지점</b>은 어디야?”</p>")}</div>${note("원칙", "AI가 준 수치와 문헌은 원문을 직접 열어 확인한 것만 쓴다.")}` },
+    p2:{ big:true, kick:"실전 팁 Part 2", title:"깊이를 더할 때", sub:"현상을 보여 주는 데서 멈추지 않는다" },
+    d1:{ kick:"깊이 기술 1", title:"숫자의 ‘분모’를 바꾸면 다른 불평등이 보인다", body:tbl(["같은 현상, 다른 지표","보이는 것"],[["병원 수 (총량)","인구가 많은 곳이 늘 앞선다. 불평등이 잘 안 보인다."],["인구 10만 명당 병원 수","인구 대비 부족한 지역이 드러난다."],["도착 시간 (분)","공간 불평등의 핵심. 넓은 군 지역의 불리함이 드러난다."],["○분 안에 못 닿는 인구 비율","평균에 가려진 ‘가장 불리한 사람들’이 보인다."]]) },
+    d2:{ kick:"깊이 기술 2", title:"‘왜?’를 세 번 물어 구조적 원인까지 간다", body:`${tbl(["단계","예시"],[["현상","우리 지역에 아이를 낳을 병원이 없다"],["왜? ①","지역의 분만 병원이 문을 닫았다"],["왜? ②","출생아가 적어 운영할수록 손해가 난다"],["왜? ③ 구조","의료 인력과 자원이 수도권·대형 병원에 몰리는 구조"]])}${note("포인트", "각 단계마다 근거 자료를 하나씩 붙인다. 세 번째 ‘왜?’에 답하면 해결 방안이 개인이 아니라 제도를 향하게 된다.")}` },
+    d3:{ kick:"깊이 기술 3", title:"해결 방안은 ‘이미 있는 제도의 빈틈’에서 출발한다", body:`<div class="sgrid3">${card("① 있는 제도 찾기", "<p>검색어: “○○ 지원 사업”, “○○법”. 내 아이디어가 이미 시행 중인 경우가 많다.</p>")}${card("② 성과와 비판 찾기", "<p>그 제도가 효과가 있었나? 국정감사·회의록·언론의 비판은?</p>")}${card("③ 빈틈 메우기", "<p>빈틈을 겨냥한 보완안 + <b>대가</b>(비용, 누가 부담하나)까지 밝힌다.</p>")}</div>${note("효과", "“정부가 지원해야 한다”는 누구나 하는 말이다. “기존 ○○ 사업은 △△ 때문에 효과가 낮았으므로 □□로 보완한다”는 탐구한 사람만 할 수 있는 말이다.", true)}` },
+    p3:{ big:true, kick:"실전 팁 Part 3", title:"발표할 때", sub:"듣는 사람의 머리에 무엇이 남을지 설계한다" },
+    s1:{ kick:"발표 기술 1", title:"첫 30초는 ‘장면, 숫자, 질문’ 중 하나로 연다", body:`<div class="sgrid3">${card("장면형", "<p>“새벽 2시, ○○군의 임신부가 진통을 시작합니다. 가장 가까운 분만실까지 ○분.”</p>")}${card("숫자형", "<p>“전국 시군구 ○곳 가운데 ○곳에는 아이를 낳을 수 있는 병원이 없습니다.”</p>")}${card("질문형", "<p>“여러분 집에서 가장 가까운 응급실까지 몇 분 걸리는지 아시나요?”</p>")}</div>${note("버릴 것", "“안녕하세요, 제 발표 주제는 ○○입니다.” 이름과 주제는 훅 다음에 말해도 늦지 않다.")}` },
+    s2:{ kick:"발표 기술 2", title:"발표 전체를 한 문장으로 말할 수 있어야 한다", body:`${note("핵심 문장 틀", "“<b>○○는 사실 △△의 문제</b>이고, 그래서 <b>해법도 □□에서 찾아야 한다</b>.”", true)}<div class="srow">${card("약한 핵심 문장", "<p>“의료 격차는 심각한 문제이므로 해결해야 한다.”</p><p>누구나 할 수 있는 말이라 기억에 남지 않는다.</p>", "dash")}${card("점검법", "<p>친구에게 15초 안에 말해 본다. 친구가 “그래서?”라고 하면 아직 관점이 없는 것이다.</p>")}</div>` },
+    s3:{ kick:"발표 기술 3", title:"슬라이드 한 장 = 주장 제목 + 증거 하나", body:`<div class="srow">${card("주제형 제목", "<p>의료 접근성 현황</p>", "dash")}${card("주장형 제목", "<p><b>군 지역 주민은 응급실까지 ○배 더 오래 걸린다</b></p>")}</div>${note("왜?", "화면에 문장이 많으면 청중은 읽느라 말을 듣지 않는다. 본문 글은 빼고 그래프, 지도, 사진 하나로 제목을 증명한다. 제목만 이어 읽어도 발표 흐름이 보여야 한다.")}` },
+    s4:{ kick:"발표 기술 4", title:"그래프는 세 단계로 ‘읽어 준다’", body:`<div class="sgrid3">${card("① 무엇을 나타내나", "<p>“가로축은 지역, 세로축은 응급실 도착 시간입니다.”</p>")}${card("② 어디를 보나", "<p>“이 빨간 막대를 보시면, ○○군은 ○분입니다.”</p>")}${card("③ 그래서 뭔가", "<p>“골든타임 안에 도착하지 못한다는 뜻입니다.”</p>")}</div>${note("덧붙이기", "숫자는 체감 단위로 바꾼다. “○분”만 말하지 말고 “학교에서 ○○까지 가는 시간”처럼 청중이 아는 것과 견준다.")}` },
+    s5:{ kick:"발표 기술 5", title:"8분 발표의 분량은 계산할 수 있다", body:`<div class="sgrid3">${card("약 300음절 / 분", "<p>편하게 말하는 속도. 8분이면 원고 약 2,000~2,400자다.</p>")}${card("슬라이드 7~9장", "<p>한 장에 1분 안팎. 장수가 많으면 대부분 시간이 넘친다.</p>")}${card("줄일 때는 배경부터", "<p>근거는 남기고 배경 설명과 개념 정의를 먼저 줄인다.</p>")}</div>${note("실전", "첫 리허설은 거의 항상 시간을 넘긴다. 타이머를 켜고 한 번 말해 본 뒤, 넘친 시간만큼 원고를 덜어 낸다.")}` },
+    s6:{ kick:"발표 기술 6", title:"질의응답은 되묻기, 결론 먼저, 숨겨 둔 슬라이드", body:`<div class="sgrid3">${card("되묻기", "<p>“○○에 대한 질문이시죠?” 질문을 요약해 확인하는 동안 생각할 시간이 생긴다.</p>")}${card("결론 먼저", "<p>“네, 가능하다고 봅니다. 왜냐하면…” 답 한 문장 + 근거 하나면 충분하다.</p>")}${card("부록 슬라이드", "<p>예상 질문용 자료를 마지막 장 뒤에 숨겨 둔다. 질문이 나오면 바로 꺼낸다.</p>")}</div>${note("모를 때", "“그 부분은 조사하지 못했습니다. 확인한다면 ○○ 자료를 보겠습니다.”")}` },
+    s7:{ kick:"발표 기술 7", title:"리허설은 녹화해서 두 번, 따로 본다", body:`<div class="srow">${card("소리 끄고 보기", "<p>몸짓과 시선만 본다. 화면만 보고 있지 않은가? 손이 어색하게 움직이지 않는가?</p>")}${card("화면 끄고 듣기", "<p>말만 듣는다. “약간”, “어…”, “그래서” 같은 말버릇이 몇 번 나오는가?</p>")}</div>${note("규칙", "고칠 습관은 딱 하나만 고른다. 말버릇이 나올 자리에는 차라리 1초 멈춘다. 멈춤은 청중에게 강조로 들린다.")}` },
+    s8:{ kick:"마지막 기술", title:"‘감사합니다’ 대신 핵심 문장으로 끝낸다", body:`${note("마지막 장", "핵심 문장과 남은 질문 하나를 띄운다. 인사는 그다음에 말로 한다.", true)}<p class="smeta">청중은 마지막에 들은 것을 가장 오래 기억해요. 발표 기술 2에서 만든 핵심 문장을 다시 말하고, 탐구하며 새로 생긴 질문 하나를 남기기</p>` },
+    brk2:{ big:true, yellow:true, title:"10분 쉬기", sub:"16:15, ‘발표 고치기’로 돌아와요", body:`<p class="smeta">쉬는 동안 받은 아이디어를 한 번 훑어 두기</p>` },
+    fix:{ kick:"고칠 때", title:"피드백은 다 반영하지 말고 순서대로", body:`${tbl(["순서","고칠 것","예"],[["1","사실 오류","수치, 출처, 연도가 틀린 곳"],["2","논리 비약","근거와 주장이 이어지지 않는 곳"],["3","구성","순서와 시간 배분"],["4","디자인","글자 크기, 색, 배치"]])}${note("30분 안에는 1·2부터.", "2차 발표 첫마디는 “피드백을 받고 ○○를 바꿨습니다.”", true)}` },
+    c2end:{ big:true, kick:"Q-메이커스 2회 · 결과 공유회", title:"수고했어요", sub:"오늘 밤까지 7차시 › 활동 5에서 최종 발표 자료와 소감문 제출", body:`<p class="smeta">남은 질문은 다음 탐구의 출발점이에요</p>` },
+  };
+  return X[k.slice(2)] || { title:"" };
+}
 const slideKey = () => SEQ[slideAt] || SEQ[0];
-const flowPos = k => k === "x:brk" ? "brk" : k === "x:next" ? "next" : /^x:(aieval|rubric|rubric2|aiflow)$/.test(k) ? 6 : /^x:(cover|video|bloom|flow|login|tools)$/.test(k) ? 0 : (k.startsWith("x:") ? lessonOf(stepBefore(SEQ.indexOf(k))) : lessonOf(k));
-function stepBefore(i){ for(let j = i; j >= 0; j--) if(!SEQ[j].startsWith("x:")) return SEQ[j]; return "0-1"; }
+const flowPos1 = k => k === "x:brk" ? "brk" : k === "x:next" ? "next" : /^x:(aieval|rubric|rubric2|aiflow)$/.test(k) ? 6 : /^x:(cover|video|bloom|flow|login|tools)$/.test(k) ? 0 : (k.startsWith("x:") ? lessonOf(stepBefore(SEQ.indexOf(k))) : lessonOf(k));
+function stepBefore(i){ for(let j = i; j >= 0; j--) if(!SEQ[j].startsWith("x:")) return SEQ[j]; return deckNo === 2 ? "7-1" : "0-1"; }
+const flowPos = k => deckNo === 1 ? flowPos1(k) : k === "x:brk2" ? "brk" : k === "x:fix" ? "7-2" : k === "x:c2end" ? (STEPS["7-5"] ? "7-5" : "7-4") : k.startsWith("x:") ? "open" : k;
 const card = (t, body, cls) => `<div class="scard${cls ? " " + cls : ""}"><h3>${t}</h3>${body}</div>`;
 function extraSlide(k){
   const code = esc((me.back || me).code), url = esc(location.host + location.pathname.replace(/index\.html$/, "").replace(/\/$/, ""));
@@ -2044,6 +2094,7 @@ function extraSlide(k){
 }
 function flowBar(k){
   const pos = flowPos(k);
+  if(deckNo === 2) return `<div class="sflowbar">${FLOW2.map(r => `<span class="${r[3] === pos ? "on" : ""}">${r[0]} ${r[1]}</span>`).join("")}</div>`;
   return `<div class="sflowbar">${FLOW.map(r => `<span class="${r[4] === pos ? "on" : ""}">${r[0]} ${r[1].split(" ")[0]}</span>`).join("")}</div>`;
 }
 function drawSlides(){
@@ -2054,10 +2105,12 @@ function drawSlides(){
   if(k === "x:video" && ov.dataset.k === k && ov.querySelector("iframe")) return;
   ov.dataset.k = k;
   const pos = flowPos(k);
-  const chips = [["x:cover","여는 활동",0],["1-1","1차시",1],["2-1","2차시",2],["x:brk","휴식","brk"],["3-1","3차시",3],["4-1","4차시",4],["x:next","다음 단계","next"],["5-1","5·6차시",5]];
-  const top = `<div class="stop"><div class="les">${chips.map(([t, n, p]) => `<button data-act="slideGo" data-id="${t}" aria-pressed="${p === pos || (p === 5 && (pos === 5 || pos === 6))}">${n}</button>`).join("")}</div>
+  const chips = deckNo === 2 ? [["x:c2cover","여는 활동","open"],["x:p1","실전 팁","tip"],["7-1","1차 발표","7-1"],["x:brk2","휴식","brk"],["x:fix","발표 고치기","7-2"],["7-3","2차 발표","7-3"],["7-4","성찰","7-4"],["7-5","최종 제출","7-5"]].filter(c => SEQ.includes(c[0]))
+    : [["x:cover","여는 활동",0],["1-1","1차시",1],["2-1","2차시",2],["x:brk","휴식","brk"],["3-1","3차시",3],["4-1","4차시",4],["x:next","다음 단계","next"],["5-1","5·6차시",5]];
+  const tipOn = deckNo === 2 && /^x:([prds]\d)$/.test(k);
+  const top = `<div class="stop"><div class="deckSw">${[1, 2].map(n => `<button data-act="slideDeck" data-id="${n}" aria-pressed="${deckNo === n}">${n}회</button>`).join("")}</div><div class="les">${chips.map(([t, n, p]) => `<button data-act="slideGo" data-id="${t}" aria-pressed="${p === "tip" ? tipOn : !tipOn && (p === pos || (p === 5 && (pos === 5 || pos === 6)))}">${n}</button>`).join("")}</div>
       <span class="snum">${slideAt + 1} / ${SEQ.length}</span><button class="ghost" data-act="slideOff">닫기 ✕</button></div>`;
-  const side = `<div class="sside">${isStep ? `<span class="swho">${STEPS[k].who} 활동${STIME[k] ? " · " + STIME[k] : ""}</span>` : ""}
+  const side = `<div class="sside">${isStep ? `<span class="swho">${STEPS[k].who} 활동${(deckNo === 2 ? STIME2 : STIME)[k] ? " · " + (deckNo === 2 ? STIME2 : STIME)[k] : ""}</span>` : ""}
       <button class="pqr" data-act="qrBig" title="누르면 크게">${qrSvg(joinUrl())}<b>학생 접속</b><span>코드 ${esc((me.back || me).code)}</span></button>
       ${isStep ? `<p class="snow">학생 화면: ${L0(k)}</p>` : ""}</div>`;
   const bar = `<div class="sbar"><button class="ghost" data-act="slideStep" data-id="-1" ${canPrev ? "" : "disabled"}>◀ 이전</button>
@@ -2070,11 +2123,11 @@ function drawSlides(){
       <div class="skick"><b>${L ? L + "차시" : "연습"} · 활동 ${k.split("-")[1]}</b>${esc(LESSON[L].stage)}</div>
       <h1 class="stitle">${esc(STEPS[k].label)}</h1>
       <p class="sq">${STEPS[k].q}</p>
-      <div class="sdo">${slideGuide(k) || '<p class="hint">이 활동은 학생 화면의 안내를 따라 진행해요.</p>'}</div>
+      <div class="sdo">${SGUIDE2[k] || slideGuide(k) || '<p class="hint">이 활동은 학생 화면의 안내를 따라 진행해요.</p>'}</div>
     </div>${side}</div>${bar}`;
   } else {
-    const X = extraSlide(k);
-    ov.innerHTML = X.big ? `${top}<div class="sstate${X.yellow ? " y" : ""}"><div>${X.kick ? `<p class="skick2">${X.kick}</p>` : ""}<h1>${X.title}</h1>${X.sub ? `<p class="ssub">${X.sub}</p>` : ""}${X.body || ""}</div>${k === "x:cover" ? `<div class="sside">${side.replace('<div class="sside">', "").replace(/<\/div>$/, "")}</div>` : ""}</div>${bar}`
+    const X = deckNo === 2 ? extraSlide2(k) : extraSlide(k);
+    ov.innerHTML = X.big ? `${top}<div class="sstate${X.yellow ? " y" : ""}"><div>${X.kick ? `<p class="skick2">${X.kick}</p>` : ""}<h1>${X.title}</h1>${X.sub ? `<p class="ssub">${X.sub}</p>` : ""}${X.body || ""}</div>${k === "x:cover" || k === "x:c2cover" ? `<div class="sside">${side.replace('<div class="sside">', "").replace(/<\/div>$/, "")}</div>` : ""}</div>${bar}`
       : X.video ? `${top}<div class="smain" style="flex:1">${flowBar(k)}<h1 class="stitle sm">${X.title}</h1>${X.body}</div>${bar}`
       : `${top}<div class="sbody"><div class="smain">${flowBar(k)}<div class="skick">${X.kick || ""}</div><h1 class="stitle sm">${X.title}</h1>${X.sub ? `<p class="sq">${X.sub}</p>` : ""}<div class="sxbody">${X.body}</div></div>${side}</div>${bar}`;
   }
@@ -2085,9 +2138,11 @@ function slideTo(i){
   if(st !== step) setStep(st);
   drawSlides();
 }
+function setDeck(n){ deckNo = n === 2 ? 2 : 1; SEQ = deckNo === 2 ? SEQ2 : SEQ1; }
 async function openSlides(st){
   slideFrom = tmode;
   if(!me.moum) await openMoum("1");
+  setDeck(st && (SEQ2.includes(st) && !SEQ1.includes(st)) ? 2 : st === "x:cover" && deckNo === 2 ? 2 : st ? 1 : deckNo);
   const i = st ? SEQ.indexOf(st) : -1;
   slideOn = true; slideTo(i >= 0 ? i : 0); presentOn = false; drawPresent(); drawSlides(); drawDock();
   try{ const d = document.documentElement; if(!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => {})).call(d); }catch(e){}
@@ -3018,6 +3073,7 @@ document.addEventListener("click", async e => {
   if(act === "qwRound"){ qwOpen(+id); return; }
   if(act === "qwShuffle"){ QW.order = shuffle(qwList()); drawQwall(); return; }
   if(act === "qwClose"){ QW.on = false; drawQwall(); return; }
+  if(act === "slideDeck"){ setDeck(+id); slideTo(0); return; }
   if(act === "slideGo"){ const i = SEQ.indexOf(id); if(i >= 0) slideTo(i); return; }
   if(act === "slideStep"){ slideTo(slideAt + (+id)); return; }
   if(act === "slideOff"){ closeSlides(false); return; }
