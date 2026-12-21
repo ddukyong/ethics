@@ -355,6 +355,7 @@ body.has-dock{padding-bottom:110px}
 .credit{text-align:center;font-size:13px;color:var(--muted);padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--hair);margin-top:24px}
 .credit a{color:inherit;text-underline-offset:3px}
 .kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pl-tag.late,.lateb{background:#FFF3BF;color:#8a5a00;border-radius:6px;padding:0 6px;font-weight:700}
 .pf7{padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--hair);margin-top:8px;font-size:14px}
 .pf7 p{margin:2px 0;line-height:1.6}
 .pf7 b{font-size:13px;margin-right:4px}
@@ -849,6 +850,7 @@ input,textarea,select{max-width:100%}
       <label class="sw"><input type="checkbox" id="tLock"> 집중 모드(이탈 시간 기록)</label>
       <label class="sw"><input type="checkbox" id="tOpen"> 5·6차시 자기주도 탐구 열기</label>
       <label class="sw"><input type="checkbox" id="tOpen7"> 7차시 2회 결과 공유회 열기</label>
+      <label class="sw"><input type="checkbox" id="tLate"> 마감 뒤 추가 제출 받기 (5·6차시)</label>
       <button id="tPush" hidden>지금 이 활동으로 학생 모두 보내기</button>
       <button id="tSlide">📽 수업 화면 (단계 안내)</button>
       <button id="tWarm">🖥 도입 활동 전체 화면</button>
@@ -1187,7 +1189,7 @@ input,textarea,select{max-width:100%}
 <script src="qrcode.js"></script>
 <script>
 /* 새 버전 알림: version.json이 바뀌면 화면 아래에 [새로 고침] 안내 */
-const APP_VER = "202612210720";
+const APP_VER = "202612210910";
 async function checkVer(){ try{ const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" }); if(!r.ok) return; const v = (await r.json()).v;
   if(v && v !== APP_VER && typeof me !== "undefined" && me && (me.teacher || (me.back && me.back.teacher))) document.getElementById("verBar").hidden = false; }catch(e){} }
 setTimeout(checkVer, 5000); setInterval(checkVer, 60000);
@@ -1337,7 +1339,9 @@ const STEPS = {
 };
 const lessonOf = s => +s.split("-")[0];
 const DEADLINE = new Date("2026-12-20T23:59:59+09:00");
-const pastDL = () => new Date() > DEADLINE;
+const lateOpen = () => !!(CLS && CLS.late !== false); // 마감 뒤 추가 제출 받기 (선생님이 끄기 전까지)
+const overDL = () => new Date() > DEADLINE;
+const pastDL = () => overDL() && !lateOpen();
 const closed56 = s => (lessonOf(s) === 5 || lessonOf(s) === 6) && me && !me.teacher && !(CLS && CLS.open56);
 const closed7 = s => lessonOf(s) === 7 && me && !me.teacher && !(CLS && CLS.open7);
 const closedAny = s => closed56(s) || closed7(s);
@@ -1408,7 +1412,7 @@ async function poll(){
 /* ===== 선생님 화면 연동 ===== */
 function applyCls(c, initial){
   const prev = CLS; CLS = c;
-  if(prev && (!!prev.open56 !== !!c.open56 || !!prev.open7 !== !!c.open7)) later();
+  if(prev && (!!prev.open56 !== !!c.open56 || !!prev.open7 !== !!c.open7 || (prev.late !== false) !== (c.late !== false))) later();
   if(!initial && !me.teacher && c.lock && !(prev && prev.lock)) toast("집중 모드가 켜졌어요. 다른 화면으로 가면 벗어난 시간이 기록돼요.", true);
   if(me.teacher || me.preview){ drawTeacher(); return; }
   /* 학생 화면은 선생님 화면을 따라가지 않음 — 늘 처음(연습)에서 시작해 스스로 넘겨요 */
@@ -1419,12 +1423,13 @@ function applyCls(c, initial){
 }
 function drawTeacher(){
   const c = CLS || {};
-  $("tLive").checked = !!c.live; $("tLock").checked = !!c.lock; $("tOpen").checked = !!c.open56; $("tOpen7").checked = !!c.open7;
+  $("tLive").checked = !!c.live; $("tLock").checked = !!c.lock; $("tOpen").checked = !!c.open56; $("tOpen7").checked = !!c.open7; $("tLate").checked = c.late !== false;
   const at = c.step && STEPS[c.step] ? `‘${lessonOf(c.step)}차시 ${STEPS[c.step].label}’` : "정해지지 않음";
   $("tStatus").textContent = "학생 화면은 선생님을 따라가지 않아요 — 학생은 처음(연습)에서 시작해 안내에 맞춰 스스로 차시·활동을 눌러 넘겨요." +
     (c.lock ? " · 집중 모드 켜짐 — 학생 화면은 전체 화면으로 쓰여요(아이폰·아이패드·맥 사파리는 글자 입력 때문에 전체 화면 대신 화면 분할을 감지). 다른 화면으로 가면 앱이 가려지고, 벗어난 시간이 기록돼요." : "") +
     (c.open56 ? " · 5·6차시 자기주도 탐구가 학생에게 열려 있어요." : " · 5·6차시는 학생에게 잠겨 있어요.") +
-    (c.open7 ? " · 7차시 2회 결과 공유회가 열려 있어요." : " · 7차시(2회 결과 공유회)는 잠겨 있어요.");
+    (c.open7 ? " · 7차시 2회 결과 공유회가 열려 있어요." : " · 7차시(2회 결과 공유회)는 잠겨 있어요.") +
+    (c.late !== false ? " · 마감(12. 20.) 뒤 추가 제출을 받고 있어요 — 추가 제출은 ‘탐구 계획서 피드백’과 시트에 ‘추가 제출’로 표시돼요." : " · 마감 뒤 추가 제출은 막혀 있어요.");
   $("focusFlag").hidden = !c.lock;
   drawNav(); if(slideOn) drawSlides();
 }
@@ -1436,6 +1441,7 @@ $("tLive").onchange = e => setCls(e.target.checked ? { live:true, step } : { liv
 $("tLock").onchange = e => setCls({ lock:e.target.checked });
 $("tOpen").onchange = e => setCls({ open56:e.target.checked });
 $("tOpen7").onchange = e => setCls({ open7:e.target.checked });
+$("tLate").onchange = e => setCls({ late:e.target.checked });
 $("tPush").onclick = () => { setCls({ step, push:true }); toast(`학생 모두를 ‘${lessonOf(step)}차시 ${STEPS[step].label}’로 보냈어요`, true); };
 function fillTMoum(){ const v = $("tMoum").value; $("tMoum").innerHTML = '<option value="">모둠 활동 보기</option>' + Array.from({length:nMoum(myCode())}, (_, i) => `<option value="${i+1}">${i+1}모둠 활동 보기</option>`).join(""); $("tMoum").value = v; }
 fillTMoum();
@@ -1501,7 +1507,8 @@ function drawPlans(){
   const cur = PLANS.find(r => r.uid === planSel);
   const row = (lab, k, f) => { const v = String(f[k] || "").trim(); return `<div class="pl-row"><span>${lab}</span><span>${v ? esc(v).replace(/\n/g, "<br>") : '<span class="hint">-</span>'}</span></div>`; };
   const doc = r => { const f = r.f, st = planState(f);
-    return `<div class="pl-doc"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>${esc(r.moum)}모둠 ${esc(dn(r.uid))}</h3><span class="pl-tag s${st[0]}">${st[1]}${f.s5sub ? ` · 제출 ${esc(f.s5sub)}` : ""}</span></div>
+    return `<div class="pl-doc"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap"><h3>${esc(r.moum)}모둠 ${esc(dn(r.uid))}</h3><span class="pl-tag s${st[0]}">${st[1]}${f.s5sub ? ` · 제출 ${esc(f.s5sub)}` : ""}</span>${f.s5late ? `<span class="pl-tag late">🕒 계획서 추가 제출 ${esc(f.s5late)}</span>` : ""}</div>
+    <p class="hint" style="margin:4px 0 0">정책 제안서: ${f.s6sub ? `제출 ${esc(f.s6sub)}` : "미제출"}${f.s6late ? ` · <b class="lateb">🕒 추가 제출 ${esc(f.s6late)}</b>` : ""}</p>
       <div class="pl-sec"><h4>탐구 주제</h4>${row("진로(관심) 분야", "s5career", f)}${row("탐구 주제", "s5title", f)}${row("눈에 띈 사실", "s5facts", f)}${row("출처", "s5source", f)}${row("더 깊이 알고 싶은 것", "s5deep", f)}</div>
       <div class="pl-sec"><h4>나의 탐구 질문</h4>${row("출발 질문", "s5start", f)}${row("① 개념 연결", "s5c1", f)}${row("② 범위·대상", "s5c2", f)}${row("③ 탐구형", "s5c3", f)}${row("도착 · 탐구 질문", "s5myq", f)}</div>
       <div class="pl-sec"><h4>공간 불평등인지 확인</h4>${row("① 생활의 필요", "s5n1", f)}${row("② 기회·부담의 차이", "s5n2", f)}${row("③ 구조적 원인", "s5n3", f)}</div>
@@ -1513,14 +1520,14 @@ function drawPlans(){
         <textarea id="pfbText" maxlength="2000" placeholder="학생 화면의 탐구 계획서 맨 위에 그대로 보여요. 고칠 곳을 구체적으로 적어 주세요.">${esc(f.t5fb || "")}</textarea>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" data-act="pfbSend">피드백 보내기</button><button class="ghost" data-act="pfbNext">다음 학생 →</button></div></div></div>`; };
   $("plans").innerHTML = `<div class="repbar"><b class="bh" style="font-size:18px">탐구 계획서 피드백</b>
-      <span class="hint">제출 ${subs.length}명 · 미제출 ${nots.length}명 (작성 중 ${cnt(0)}, 시작 안 함 ${cnt(4)}) · 피드백 필요 ${cnt(1)} · 피드백 보냄 ${cnt(2)} · 다시 제출함 ${cnt(3)}</span>
+      <span class="hint">제출 ${subs.length}명 · 미제출 ${nots.length}명 (작성 중 ${cnt(0)}, 시작 안 함 ${cnt(4)}) · 피드백 필요 ${cnt(1)} · 피드백 보냄 ${cnt(2)} · 다시 제출함 ${cnt(3)}${PLANS.some(r => r.f.s5late || r.f.s6late) ? ` · <b class="lateb">🕒 추가 제출 ${PLANS.filter(r => r.f.s5late || r.f.s6late).length}명</b>` : ""}</span>
       <button class="ghost" data-act="plansReload">새로 고침</button></div>
     <div class="pl-sum">
       <div class="pl-box ok"><b>✅ 제출함 ${subs.length}명</b><p>${subs.length ? esc(nameList(subs)) : "아직 없어요"}</p></div>
       <div class="pl-box no"><b>⏳ 미제출 ${nots.length}명</b><p>${nots.length ? esc(nameList(nots)) : "모두 제출했어요 🎉"}</p>${nots.length ? `<button class="ghost mini" data-act="copyNots">미제출 명단 복사</button>` : ""}</div>
     </div>
     <div class="srcpick" style="margin:12px 0 0">${[["all", `전체 ${PLANS.length}`], ["sub", `제출함 ${subs.length}`], ["not", `미제출 ${nots.length}`]].map(([k, n]) => `<button data-act="planFilter" data-id="${k}" aria-pressed="${k === planFilter}">${n}</button>`).join("")}</div>
-    ${PLANS.length ? `<div class="pl-wrap"><div class="pl-list">${Object.entries(by).map(([m, rs]) => `<div class="pl-group"><b>${esc(m)}모둠</b>${rs.map(r => { const st = planState(r.f); return `<button class="pl-stu" data-act="planPick" data-id="${esc(r.uid)}" aria-pressed="${r.uid === planSel}"><span>${esc(dn(r.uid))}</span><span class="pl-tag s${st[0]}">${st[1]}</span></button>`; }).join("")}</div>`).join("")}</div>
+    ${PLANS.length ? `<div class="pl-wrap"><div class="pl-list">${Object.entries(by).map(([m, rs]) => `<div class="pl-group"><b>${esc(m)}모둠</b>${rs.map(r => { const st = planState(r.f); return `<button class="pl-stu" data-act="planPick" data-id="${esc(r.uid)}" aria-pressed="${r.uid === planSel}"><span>${esc(dn(r.uid))}${r.f.s5late || r.f.s6late ? ' <small class="lateb">🕒추가</small>' : ""}</span><span class="pl-tag s${st[0]}">${st[1]}</span></button>`; }).join("")}</div>`).join("")}</div>
       <div>${cur ? (hasPlan(cur.f) || cur.f.s5sub ? doc(cur) : `<p class="empty">${esc(cur.moum)}모둠 ${esc(dn(cur.uid))} 학생은 아직 탐구 계획서를 쓰기 시작하지 않았어요.</p>`) : '<p class="empty">왼쪽에서 학생 이름을 누르면 탐구 계획서가 보여요.</p>'}</div></div>`
       : '<p class="empty" style="margin-top:18px">아직 앱에 들어온 학생이 없어요.</p>'}`;
 }
@@ -2524,7 +2531,8 @@ VIEWS["4-3"] = () => {
 
 /* ----- 5차시 자기주도 탐구 계획 ----- */
 const locked56 = () => pastDL();
-const dlNote = () => pastDL() ? '<p class="locked">마감(12. 20.)이 지나 더 고칠 수 없어요.</p>' : "";
+const dlNote = () => pastDL() ? '<p class="locked">마감(12. 20.)이 지나 더 고칠 수 없어요.</p>'
+  : overDL() ? '<p class="locked">🕒 마감(12. 20.)이 지났지만 지금은 <b>추가 제출</b>을 받고 있어요. 지금 제출하면 선생님께 ‘추가 제출’과 제출 시각이 표시돼요.</p>' : "";
 VIEWS["5-1"] = () => {
   if(me.teacher) return teacherNote;
   const D = locked56();

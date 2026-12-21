@@ -15,7 +15,7 @@ const SHEET_ID = "";                          // 스프레드시트에 붙은 �
 /* ============================ */
 
 const STEP_IDS = ["0-1", "1-1", "1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "3-3", "4-1", "4-2", "4-3", "5-1", "5-2", "5-3", "6-1", "6-2", "7-1", "7-2", "7-3", "7-4"];
-const DEADLINE = new Date("2026-12-20T23:59:59+09:00"); // 자기주도 탐구(5·6차시) 마감
+const DEADLINE = new Date("2026-12-20T23:59:59+09:00"); // 자기주도 탐구(5·6차시) 마감 — 뒤에는 선생님이 끄기 전까지 추가 제출로 받음
 const STEP_NAME = { "0-1":"질문 쏟아내기 연습", "1-1":"질문 쏟아내기", "1-2":"비슷한 것끼리 묶기", "1-3":"후보 탐구 질문 추리기", "2-1":"후보 질문 정교화하기", "2-2":"최종 탐구 질문 정하기",
   "2-3":"하위 질문·조사 계획", "3-1":"하위 질문 자료 조사", "3-2":"조사 내용 공유·보완", "3-3":"답변 작성", "4-1":"발표 준비", "4-2":"발표와 댓글",
   "4-3":"배움 정리", "5-1":"새 사례 찾고 질문 쏟아내기", "5-2":"나의 탐구 질문 정하기", "5-3":"하위 질문·탐구 계획", "6-1":"자료 조사 기록", "6-2":"정책 제안서",
@@ -95,11 +95,14 @@ function handle_(p){
       let pp, submitted = false;
       try{
         pp = loadP_(code, uid);
-        if(/^s[56]/.test(f) && new Date() > DEADLINE) throw new Error("마감(12. 20.)이 지나 더 고칠 수 없어요.");
+        const late = /^s[56]/.test(f) && new Date() > DEADLINE;
+        if(late && !lateOpen_(getCls_(code))) throw new Error("마감(12. 20.)이 지나 더 고칠 수 없어요.");
         if(/sub$/.test(f)){
           const on = !!p.val;
           pp.f[f] = on ? Utilities.formatDate(new Date(), "Asia/Seoul", "M월 d일 HH:mm") : "";
           if(f === "s5sub" && on) pp.f.s5subTs = String(Date.now());
+          if(f === "s6sub" && on) pp.f.s6subTs = String(Date.now());
+          if((f === "s5sub" || f === "s6sub") && on && late) pp.f[f.slice(0, 2) + "late"] = pp.f[f]; // 마감 뒤 추가 제출: 마지막 제출 시각
           submitted = on;
         } else {
           pp.f[f] = String(p.val == null ? "" : p.val).slice(0, 3000);
@@ -278,6 +281,7 @@ function handle_(p){
         if(p.lock !== undefined) c.lock = !!p.lock;
         if(p.open56 !== undefined) c.open56 = !!p.open56;
         if(p.open7 !== undefined) c.open7 = !!p.open7;
+        if(p.late !== undefined) c.late = !!p.late;
         if(p.step !== undefined && STEP_IDS.indexOf(p.step) >= 0) c.step = p.step;
         c.push = !!p.push;
         c.seq = (c.seq || 0) + 1;
@@ -323,6 +327,10 @@ function warmCounts_(code, game, round){
   return counts;
 }
 
+/* 마감 뒤 추가 제출 받기 — 선생님이 끄기 전까지 열림 */
+function lateOpen_(c){ return !!c && c.late !== false; }
+/* 시트 맨 끝 열에 ‘추가 제출’ 머리글이 없으면 붙임 */
+function lateCol_(sh, n){ if(sh.getRange(1, n).getValue() !== "추가 제출") sh.getRange(1, n).setValue("추가 제출"); }
 function checkTeacher_(key){
   const real = PropertiesService.getScriptProperties().getProperty("TEACHER_KEY") || TEACHER_KEY;
   if(!key || String(key) !== real) throw new Error("교사 비밀번호가 맞지 않아요.");
@@ -482,22 +490,26 @@ function logSubmit_(cls, moum, sid, name, f, pp){
       .appendRow(base.concat([v("s4learn"), v("s4hard"), memo]));
   }
   if(f === "s5sub"){
-    sheet_("탐구계획서", ["제출 시각", "반", "모둠", "학번", "이름", "진로 분야", "이유", "사례 제목", "출처", "핵심 사실", "쏟아낸 질문", "출발 질문", "① 개념", "② 범위·대상", "③ 탐구형",
+    const sh5 = sheet_("탐구계획서", ["제출 시각", "반", "모둠", "학번", "이름", "진로 분야", "이유", "사례 제목", "출처", "핵심 사실", "쏟아낸 질문", "출발 질문", "① 개념", "② 범위·대상", "③ 탐구형",
       "나의 탐구 질문", "공간 불평등인 이유", "하위① 실태", "하위① 찾을 자료", "하위② 원인", "하위② 찾을 자료", "하위③ 영향", "하위③ 찾을 자료", "탐구 일정", "해결 질문(제도)", "제도적 방안", "해결 질문(시민)", "시민 실천 방안",
       "생활의 필요", "기회·부담의 차이", "구조적 원인", "탐구 대상", "탐구 지역", "기준 연도", "선생님께", "더 깊이 알고 싶은 것(과학·심화)"])
       .appendRow(base.concat([v("s5career"), v("s5why"), v("s5title"), v("s5source"), v("s5facts"), v("s5qs"), v("s5start"), v("s5c1"), v("s5c2"), v("s5c3"),
         v("s5myq"), v("s5reason"), v("s5h1"), v("s5h1s"), v("s5h2"), v("s5h2s"), v("s5h3"), v("s5h3s"),
         [1, 2, 3, 4].map(i => v("s5d" + i) || v("s5t" + i) ? v("s5d" + i) + " " + v("s5t" + i) : "").filter(String).join(" / "), v("s5q2"), v("s5inst"), v("s5q3"), v("s5civic"),
         v("s5n1"), v("s5n2"), v("s5n3"), v("s5who"), v("s5where"), v("s5year"), v("s5ask"), v("s5deep")]));
+    const late5 = new Date() > DEADLINE ? "추가 제출 " + v("s5sub") : "";
+    if(late5){ const r = sh5.getLastRow(); lateCol_(sh5, 37); sh5.getRange(r, 37).setValue(late5); }
   }
   if(f === "s6sub"){
-    sheet_("정책제안서", ["제출 시각", "반", "모둠", "학번", "이름", "제안서 제목", "1 현상 및 문제 진단", "2 제도적 방안", "3 시민 실천 방안", "4 진로와의 연결", "글자 수",
+    const sh6 = sheet_("정책제안서", ["제출 시각", "반", "모둠", "학번", "이름", "제안서 제목", "1 현상 및 문제 진단", "2 제도적 방안", "3 시민 실천 방안", "4 진로와의 연결", "글자 수",
       "하위① 조사 내용", "하위① 출처", "하위① 해석", "하위② 조사 내용", "하위② 출처", "하위② 해석", "하위③ 조사 내용", "하위③ 출처", "하위③ 해석",
       "하위① AI 활용", "하위② AI 활용", "하위③ AI 활용", "해석 스스로 씀", "자기 점검(진단·개념·제도·시민·진로·정직)", "자기 점검 합계", "점검하고 고친 점", "공간 불평등 — 내 정의"])
       .appendRow(base.concat([v("s6title"), v("s6a1"), v("s6a2"), v("s6a3"), v("s6a4"), (v("s6a1") + v("s6a2") + v("s6a3") + v("s6a4")).length,
         v("s6r1d"), v("s6r1s"), v("s6r1i"), v("s6r2d"), v("s6r2s"), v("s6r2i"), v("s6r3d"), v("s6r3s"), v("s6r3i"),
         v("s6r1a"), v("s6r2a"), v("s6r3a"), [1, 2, 3].map(i => v("s6r" + i + "o") ? "①②③".charAt(i - 1) : "").join(""),
         [1, 2, 3, 4, 5, 6].map(i => v("s6k" + i) || "-").join(" / "), [1, 2, 3, 4, 5, 6].reduce((a, i) => a + (+v("s6k" + i) || 0), 0), v("s6kfix"), v("s6def")]));
+    const late6 = new Date() > DEADLINE ? "추가 제출 " + v("s6sub") : "";
+    if(late6){ const r = sh6.getLastRow(); lateCol_(sh6, 29); sh6.getRange(r, 29).setValue(late6); }
   }
 }
 
