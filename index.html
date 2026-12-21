@@ -315,7 +315,8 @@ body.has-dock{padding-bottom:110px}
 #slides[hidden]{display:none}
 #slides .stop{display:flex;align-items:center;gap:.6vw;flex-wrap:wrap}
 #slides .deckSw{display:flex;border:1.5px solid var(--ink);border-radius:2vh;overflow:hidden} #slides .deckSw button{font-size:clamp(11px,1.7vh,18px);padding:.5vh .9vw;border:0;margin:0;width:auto;background:var(--paper);color:var(--ink);font-weight:700} #slides .deckSw button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-#slides .sshot{margin:0;display:flex;flex-direction:column;gap:.6vh;min-height:0} #slides .sshot img{max-width:100%;max-height:46vh;object-fit:contain;border:1.5px solid var(--hair);border-radius:1.2vh;background:#fff;align-self:flex-start} #slides .sshot figcaption{font-size:clamp(11px,1.6vh,18px);color:var(--muted)}
+#slides .sshotrow{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.6vw;align-items:start} #slides .scol{display:flex;flex-direction:column;gap:1.4vh} #slides .sshots .sshot{flex:1} #slides .sshots .sshot img{max-height:54vh}
+#slides .sshot{margin:0;display:flex;flex-direction:column;gap:.6vh;min-height:0} #slides .sshot img{max-width:100%;max-height:60vh;object-fit:contain;border:1.5px solid var(--hair);border-radius:1.2vh;background:#fff;align-self:flex-start} #slides .sshot figcaption{font-size:clamp(11px,1.6vh,18px);color:var(--muted)}
 #slides .stop .les{display:flex;gap:.4vw;flex-wrap:wrap;flex:1}
 #slides .stop .les button{font-size:clamp(11px,1.7vh,18px);padding:.5vh .9vw;border-radius:2vh;border:1.5px solid var(--hair);background:var(--paper)}
 #slides .stop .les button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -1197,7 +1198,7 @@ input,textarea,select{max-width:100%}
 <script src="qrcode.js"></script>
 <script>
 /* 새 버전 알림: version.json이 바뀌면 화면 아래에 [새로 고침] 안내 */
-const APP_VER = "202612211542";
+const APP_VER = "202612211543";
 async function checkVer(){ try{ const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" }); if(!r.ok) return; const v = (await r.json()).v;
   if(v && v !== APP_VER && typeof me !== "undefined" && me && (me.teacher || (me.back && me.back.teacher))) document.getElementById("verBar").hidden = false; }catch(e){} }
 setTimeout(checkVer, 5000); setInterval(checkVer, 60000);
@@ -1993,7 +1994,7 @@ const STIME = { "0-1":"라운드 1 5분 · 라운드 2 2분", "1-1":"7분", "1-2
 const FLOW = [["16:00","여는 활동","웹앱 들어가기 · 질문 쏟아내기 연습","",0],["16:10","1차시 질문 생성하기","질문 쏟아내기 → 묶기 → 후보 탐구 질문","01 질문 만드는 법",1],["16:45","2차시 질문으로 학습 설계하기","질문 다듬기 → 최종 탐구 질문 → 하위 질문","02 주제 좁히는 법",2],["17:20","휴식","10분","","brk"],["17:30","3차시 질문에 답 찾기","자료 조사 → 보완 의견 → 모둠 답변","03 자료로 답 찾는 법",3],["18:10","4차시 내 말로 학습 종합하기","발표 → 피드백 → 배움 정리","04 정리하고 발표하는 법",4],["18:45","다음 단계","나의 탐구 계획서 안내","05·06 내 분야로","next"]];
 let slideAt = 0, deckNo = 1, SEQ = SEQ1;
 /* ===== 2회 결과 공유회 수업 화면 ===== */
-const SEQ2_ALL = ["x:c2cover","x:c2flow","x:c2talk","x:p1","x:r1","x:r2","x:r3","x:r4","x:r5","x:r6","x:p2","x:d1","x:d2","x:d3","x:p3","x:s1","x:s2","x:s3","x:s4","x:s5","x:s6","x:s7","x:s8","7-1","x:brk2","x:fix","7-2","7-3","7-4","7-5","x:c2end"];
+const SEQ2_ALL = ["x:c2cover","x:c2flow","x:c2talk","x:p1","x:r1","x:r2","x:r2a","x:r3","x:r3a","x:r4","x:r4a","x:r5","x:r5a","x:r6","x:p2","x:d1","x:d2","x:d3","x:p3","x:s1","x:s2","x:s3","x:s4","x:s5","x:s6","x:s7","x:s8","7-1","x:brk2","x:fix","7-2","7-3","7-4","7-5","x:c2end"];
 const SEQ2 = SEQ2_ALL.filter(k => k.startsWith("x:") || STEPS[k]);
 const FLOW2 = [["15:00","여는 활동","실전 팁 · 8분 발표 짜임","open"],["15:15","1차 발표","모둠 안에서 8분 발표 → 아이디어 주기 4분","7-1"],["16:05","휴식","10분","brk"],["16:15","발표 고치기","받은 아이디어 중 1~2개 반영 (30분)","7-2"],["16:45","2차 발표","바꾼 점 먼저 밝히고 다시 발표","7-3"],["17:35","성찰","탐구와 발표 과정 돌아보기","7-4"],["수업 후","최종 제출","고친 발표 자료 · 소감문","7-5"]].filter(r => !r[3].startsWith("7-") || STEPS[r[3]]);
 const STIME2 = { "7-1":"한 사람 8분 + 아이디어 4분", "7-2":"30분", "7-3":"한 사람 6분 + 아이디어 3분", "7-4":"15분", "7-5":"오늘 밤까지" };
@@ -2019,6 +2020,10 @@ function extraSlide2(k){
     r3:{ kick:"조사 기술 3", title:"좋은 자료 하나에서 열 개를 캐낸다", body:`<div class="sgrid3">${card("뒤로 캐기", "<p>그 자료의 <b>참고문헌</b> 목록을 연다. 저자가 이미 골라 둔 핵심 자료다.</p>")}${card("앞으로 캐기", "<p>구글 학술검색에서 <b>‘○회 인용’</b>을 누른다. 그 자료를 인용한 더 최신 연구가 나온다.</p>")}${card("옆으로 캐기", "<p>같은 <b>기관·저자</b>가 낸 다른 보고서를 찾는다. 후속 조사가 있는 경우가 많다.</p>")}</div>${note("꿀팁", "RISS 학위논문의 ‘선행연구’ 장은 남이 정리해 둔 문헌 목록이다. 그 장만 읽어도 주제의 지도가 그려진다.")}` },
     r4:{ kick:"조사 기술 4", title:"고등학생 탐구에 특히 좋은 자료는 따로 있다", body:tbl(["자료","왜 좋은가"],[["국회입법조사처 ‘이슈와 논점’","쟁점 하나를 몇 쪽으로 정리. 현황, 쟁점, 개선 방향이 다 있다."],["국회 회의록 검색","찬성·반대 당사자가 실제로 한 말. 반론 자료로 최고다."],["정부 보도자료의 첨부 파일","기사에 안 실린 표와 원자료가 들어 있다."],["시군구 ‘지역보건의료계획’","우리 지역 보건 현황과 지자체 계획이 수치로 나온다."]]) },
     r5:{ kick:"조사 기술 5", title:"남의 자료만 쓰지 말고, 데이터 하나는 직접 만든다", body:`<div class="sgrid3">${card("직접 재기", "<p>지도 앱으로 우리 동네와 군 지역에서 가장 가까운 응급실까지 이동 시간을 잰다.</p>")}${card("직접 묻기", "<p>보건소나 지자체 담당 부서에 이메일로 짧은 질문 세 개를 보낸다.</p>")}${card("직접 모으기", "<p>또래 20~30명에게 설문해 인식을 확인한다.</p>")}</div>${note("주의", "측정 조건(출발지, 시간대, 응답자 수)을 반드시 함께 밝힌다. 그래야 작은 데이터도 근거가 된다.")}` },
+    r2a:{ kick:"실제 화면 · 조사 기술 2", title:"연산자 하나로 결과가 이렇게 달라진다", body:`<div class="srow sshots">${shot("cap_site.jpg", "<b>site:go.kr</b> → 법령정보센터, 보건복지부 자료만")}${shot("cap_pdf.jpg", "<b>filetype:pdf</b> → 논문, 정책 평가 보고서 원문")}</div><p class="smeta">2026. 12. 21. 실제 검색 화면 · 블로그와 기사가 사라지고 원자료가 남아요</p>` },
+    r3a:{ kick:"실제 화면 · 조사 기술 3", title:"구글 학술검색의 ‘○회 인용’이 앞으로 캐기의 입구다", body:`<div class="sshotrow">${shot("cap_scholar.jpg", "구글 학술검색에서 ‘분만취약지’를 검색한 결과")}${card("이렇게 쓴다", "<p><b>‘13회 인용’</b>을 누르면 이 논문을 인용한 13편이 뜬다. 대부분 더 최신 연구다.</p><p>인용 수가 많은 논문일수록 그 분야의 <b>기본 자료</b>일 가능성이 크다.</p><p>왼쪽 <b>기간 설정</b>으로 최근 연구만 볼 수 있다.</p>")}</div>` },
+    r4a:{ kick:"실제 화면 · 조사 기술 4", title:"국회입법조사처 ‘이슈와 논점’은 이렇게 찾는다", body:`<div class="sshotrow">${shot("cap_nars.jpg", "국회입법조사처 누리집 › 연구 보고서 › 분류 ‘이슈와논점’")}${card("찾는 법", "<p>누리집 → 연구 보고서 → 분류에서 <b>‘이슈와논점’</b> 선택 → 제목 검색</p><p>예: <b>지역보건의료기관</b>(2430호), <b>‘응급실 뺑뺑이’</b>(2403호)</p><p><b>[바로보기]</b>로 몇 쪽짜리 원문을 바로 읽을 수 있다.</p>")}</div>` },
+    r5a:{ kick:"실제 화면 · 조사 기술 5", title:"지도 앱 하나로 ‘내가 잰 데이터’가 생긴다", body:`<div class="sshotrow">${shot("cap_map.jpg", "카카오맵 자동차 길찾기: 영양군청 → 안동병원")}<div class="scol">${card("측정 예시", "<p>경북 영양군청 → 안동병원(종합병원)</p><p>자동차 <b>1시간 7분, 60.1km</b></p>")}${card("이렇게 밝힌다", "<p>“카카오맵 자동차 길찾기, 2026년 12월 21일 오후 측정”</p><p>같은 방법으로 <b>우리 동네</b>에서 가장 가까운 응급실까지도 재서 나란히 놓는다.</p>")}</div></div>` },
     r6:{ kick:"조사 기술 6", title:"AI에게는 ‘깐깐한 심사위원’ 역할을 맡긴다", body:`<div class="sgrid3">${card("허점 찾기", "<p>“너는 이 분야 교수이고 내 탐구를 심사한다. <b>논리적 허점 3개</b>를 가장 치명적인 것부터 지적해 줘.”</p>")}${card("반론 듣기", "<p>“내 해결 방안에 <b>반대할 이해관계자</b>는 누구이고, 각자 뭐라고 반박할까?”</p>")}${card("오해 막기", "<p>“이 그래프만 보고 청중이 <b>잘못 해석할 수 있는 지점</b>은 어디야?”</p>")}</div>${note("원칙", "AI가 준 수치와 문헌은 원문을 직접 열어 확인한 것만 쓴다.")}` },
     p2:{ big:true, kick:"실전 팁 Part 2", title:"깊이를 더할 때", sub:"현상을 보여 주는 데서 멈추지 않는다" },
     d1:{ kick:"깊이 기술 1", title:"숫자의 ‘분모’를 바꾸면 다른 불평등이 보인다", body:tbl(["같은 현상, 다른 지표","보이는 것"],[["병원 수 (총량)","인구가 많은 곳이 늘 앞선다. 불평등이 잘 안 보인다."],["인구 10만 명당 병원 수","인구 대비 부족한 지역이 드러난다."],["도착 시간 (분)","공간 불평등의 핵심. 넓은 군 지역의 불리함이 드러난다."],["○분 안에 못 닿는 인구 비율","평균에 가려진 ‘가장 불리한 사람들’이 보인다."]]) },
@@ -2107,7 +2112,7 @@ function drawSlides(){
   const pos = flowPos(k);
   const chips = deckNo === 2 ? [["x:c2cover","여는 활동","open"],["x:p1","실전 팁","tip"],["7-1","1차 발표","7-1"],["x:brk2","휴식","brk"],["x:fix","발표 고치기","7-2"],["7-3","2차 발표","7-3"],["7-4","성찰","7-4"],["7-5","최종 제출","7-5"]].filter(c => SEQ.includes(c[0]))
     : [["x:cover","여는 활동",0],["1-1","1차시",1],["2-1","2차시",2],["x:brk","휴식","brk"],["3-1","3차시",3],["4-1","4차시",4],["x:next","다음 단계","next"],["5-1","5·6차시",5]];
-  const tipOn = deckNo === 2 && /^x:([prds]\d)$/.test(k);
+  const tipOn = deckNo === 2 && /^x:([prds]\da?)$/.test(k);
   const top = `<div class="stop"><div class="deckSw">${[1, 2].map(n => `<button data-act="slideDeck" data-id="${n}" aria-pressed="${deckNo === n}">${n}회</button>`).join("")}</div><div class="les">${chips.map(([t, n, p]) => `<button data-act="slideGo" data-id="${t}" aria-pressed="${p === "tip" ? tipOn : !tipOn && (p === pos || (p === 5 && (pos === 5 || pos === 6)))}">${n}</button>`).join("")}</div>
       <span class="snum">${slideAt + 1} / ${SEQ.length}</span><button class="ghost" data-act="slideOff">닫기 ✕</button></div>`;
   const side = `<div class="sside">${isStep ? `<span class="swho">${STEPS[k].who} 활동${(deckNo === 2 ? STIME2 : STIME)[k] ? " · " + (deckNo === 2 ? STIME2 : STIME)[k] : ""}</span>` : ""}
