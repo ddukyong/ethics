@@ -356,6 +356,11 @@ body.has-dock{padding-bottom:110px}
 .credit a{color:inherit;text-underline-offset:3px}
 .kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pl-tag.late,.lateb{background:#FFF3BF;color:#8a5a00;border-radius:6px;padding:0 6px;font-weight:700}
+.draftbar{margin-top:14px;padding:12px 16px;border-radius:12px;background:#FFF3BF;border:2px solid #F08C00;color:#16150F;font-size:14px}
+.draftbar p{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px}
+.draftbar p span{background:#fff;border-radius:6px;padding:2px 8px;font-size:13px}
+.draftbar .acts{display:flex;gap:8px;flex-wrap:wrap}
+#sync.fail{color:#C92A2A;font-weight:700}
 .pf7{padding:10px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--hair);margin-top:8px;font-size:14px}
 .pf7 p{margin:2px 0;line-height:1.6}
 .pf7 b{font-size:13px;margin-right:4px}
@@ -1189,7 +1194,7 @@ input,textarea,select{max-width:100%}
 <script src="qrcode.js"></script>
 <script>
 /* 새 버전 알림: version.json이 바뀌면 화면 아래에 [새로 고침] 안내 */
-const APP_VER = "202612210920";
+const APP_VER = "202612211517";
 async function checkVer(){ try{ const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" }); if(!r.ok) return; const v = (await r.json()).v;
   if(v && v !== APP_VER && typeof me !== "undefined" && me && (me.teacher || (me.back && me.back.teacher))) document.getElementById("verBar").hidden = false; }catch(e){} }
 setTimeout(checkVer, 5000); setInterval(checkVer, 60000);
@@ -1383,7 +1388,21 @@ const PVMSG = "학생 화면 미리 보기에서는 읽기만 할 수 있어요"
 function send(op){ if(!S) return; if(me.preview) return toast(PVMSG); applyOp(S, op); later(); queue.push({ action:"op", op }); pump(); }
 /* 같은 칸의 저장 대기만 새 값으로 바꿈 — 지금 보내는 중인 맨 앞 항목은 건드리지 않음 */
 function qset(f, val){ queue = queue.filter((q, i) => (busy && i === 0) || !(q.action === "pset" && q.f === f)); queue.push({ action:"pset", f, val }); pump(); }
-function psend(f, val){ if(!P) return; if(me.preview) return toast(PVMSG); P.f[f] = val; later(); qset(f, val); }
+function psend(f, val){ if(!P) return; if(me.preview) return toast(PVMSG); P.f[f] = val; draftPut(f, val); later(); qset(f, val); }
+/* ===== 이 기기 임시 저장: 서버 저장이 확인되기 전까지 개인 칸의 글을 기기(localStorage)에 남겨 둠 ===== */
+const DKEY = () => me && me.uid && !me.teacher && !me.preview ? "qm-draft-" + (me.code || "") + "-" + me.uid : "";
+let saveFail = false;
+function draftAll(){ const k = DKEY(); if(!k) return {}; try{ return JSON.parse(localStorage.getItem(k) || "{}") || {}; }catch(e){ return {}; } }
+function draftSave(o){ const k = DKEY(); if(!k) return; try{ Object.keys(o).length ? localStorage.setItem(k, JSON.stringify(o)) : localStorage.removeItem(k); }catch(e){} }
+function draftPut(f, v){ if(!DKEY() || /sub$/.test(f)) return; const o = draftAll(); o[f] = { v:String(v ?? ""), t:Date.now() }; draftSave(o); }
+function draftDone(f, v){ const o = draftAll(); if(o[f] && o[f].v === String(v ?? "")){ delete o[f]; draftSave(o); } }
+/* 서버 값과 다르고, 지금 보내는 중도 아닌 임시 저장 글 */
+function draftPending(){ if(!P || !DKEY()) return []; const o = draftAll();
+  return Object.keys(o).filter(f => o[f].v !== String(P.f[f] ?? "") && !pTimers[f] && !queue.some(q => q.action === "pset" && q.f === f)).map(f => [f, o[f]]); }
+const draftBar = () => { const l = draftPending(); if(!l.length) return "";
+  return `<div class="draftbar"><b>🛟 서버에 저장되지 않은 글 ${l.length}칸이 이 기기에 임시 저장되어 있어요</b>
+    <p>${l.map(([f, d]) => `<span>${esc(String(d.v).slice(0, 40))}${d.v.length > 40 ? "…" : ""}</span>`).join("")}</p>
+    <div class="acts"><button class="primary" data-act="draftRestore">되살려서 저장하기</button><button class="ghost" data-act="draftDrop">버리기</button></div></div>`; };
 function later(){ clearTimeout(later.t); later.t = setTimeout(render, 0); }
 async function pump(){
   if(busy || !queue.length) return;
@@ -1391,12 +1410,13 @@ async function pump(){
   const item = queue[0];
   try{
     const d = await api(item);
-    queue.shift();
+    queue.shift(); saveFail = false;
+    if(item.action === "pset") draftDone(item.f, item.val);
     if(d.state){ S = norm(d.state); queue.forEach(o => { if(o.action === "op") applyOp(S, o.op); }); }
     if(d.p){ P = d.p; queue.forEach(o => { if(o.action === "pset") P.f[o.f] = o.val; }); }
     if(d.cls) applyCls(d.cls, false);
-  }catch(err){ queue.shift(); toast(err.message); }
-  busy = false; $("sync").textContent = queue.length ? "저장 중…" : "저장됨";
+  }catch(err){ queue.shift(); saveFail = true; toast(err.message + (item.action === "pset" ? " — 쓴 글은 이 기기에 임시 저장해 두었어요" : "")); }
+  busy = false; $("sync").textContent = queue.length ? "저장 중…" : saveFail ? "⚠ 저장 안 됨" : "저장됨"; $("sync").classList.toggle("fail", saveFail && !queue.length);
   render(); pump();
 }
 async function poll(){
@@ -1848,7 +1868,7 @@ function render(){
   const fn = VIEWS[step], shut = closedAny(step);
   parkDoc();
   $("docPane").hidden = shut || (step === "0-1" && !me.teacher);
-  $("work").innerHTML = `<section>${head(step)}${shut ? (closed7(step) ? '<p class="locked">🔒 2회 결과 공유회는 선생님이 열면 시작할 수 있어요.</p>' : '<p class="locked">🔒 자기주도 탐구(5·6차시)는 특강이 끝난 뒤 선생님이 열면 시작할 수 있어요. 오늘 모둠과 함께 익힌 과정을 이제 혼자서 해 보게 돼요.</p>') : fn ? fn() : ""}</section>`;
+  $("work").innerHTML = `<section>${head(step)}${draftBar()}${shut ? (closed7(step) ? '<p class="locked">🔒 2회 결과 공유회는 선생님이 열면 시작할 수 있어요.</p>' : '<p class="locked">🔒 자기주도 탐구(5·6차시)는 특강이 끝난 뒤 선생님이 열면 시작할 수 있어요. 오늘 모둠과 함께 익힌 과정을 이제 혼자서 해 보게 돼요.</p>') : fn ? fn() : ""}</section>`;
   simplifyBoxes();
   if(step === "4-2" && !BOARD && !boardBusy) loadBoard();
   if($("qin") && qinVal) $("qin").value = qinVal;
@@ -3098,6 +3118,8 @@ document.addEventListener("click", async e => {
     inp.value = ""; send({ t:"addFb", k:g, id:uid(), name:me.uid, tag:tag.value, text });
   }
   if(act === "delFb"){ send({ t:"delFb", k:g, id, name:me.uid }); }
+  if(act === "draftRestore"){ flushP(); draftPending().forEach(([f, d]) => psend(f, d.v)); toast("임시 저장한 글을 다시 저장하는 중이에요", true); return; }
+  if(act === "draftDrop"){ if(!(await ask("이 기기에 임시 저장된 글을 버릴까요? 서버에 저장된 글은 그대로예요."))) return; const o = draftAll(); draftPending().forEach(([f]) => delete o[f]); draftSave(o); render(); return; }
   if(act === "planTab"){ planTab = id; drawPlans(); return; }
   if(act === "pfSel"){ pfSel = id; render(); return; }
   if(act === "pfChip"){ const el = document.querySelector(`[data-dr="${CSS.escape(g)}"]`); if(!el) return;
@@ -3181,6 +3203,7 @@ document.addEventListener("input", e => {
   if(el.id === "qin"){ hintShown = false; qinHint(); }
   if(d.qc !== undefined){ const box = el.parentElement.querySelector(`.qc[data-for="${el.id}"]`); if(box) box.innerHTML = qcHtml(el.value, d.qc); }
   if(d.cnt){ const c = el.parentElement.querySelector(`.cnt[data-for="${el.id}"]`); if(c) c.textContent = el.value.length + "자"; }
+  if(d.pf && !me.preview) draftPut(d.pf, el.value);
   if(d.pf){ clearTimeout(pTimers[d.pf]); pTimers[d.pf] = setTimeout(() => { delete pTimers[d.pf];
     if(!P || me.preview) return; P.f[d.pf] = el.value; qset(d.pf, el.value); }, 1500); }
   if(d.memo){ NOTES.memos[d.memo] = el.value; saveNotes(); }
