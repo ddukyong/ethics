@@ -1198,7 +1198,7 @@ input,textarea,select{max-width:100%}
 <script src="qrcode.js"></script>
 <script>
 /* 새 버전 알림: version.json이 바뀌면 화면 아래에 [새로 고침] 안내 */
-const APP_VER = "202612211548";
+const APP_VER = "202612211739";
 async function checkVer(){ try{ const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" }); if(!r.ok) return; const v = (await r.json()).v;
   if(v && v !== APP_VER && typeof me !== "undefined" && me && (me.teacher || (me.back && me.back.teacher))) document.getElementById("verBar").hidden = false; }catch(e){} }
 setTimeout(checkVer, 5000); setInterval(checkVer, 60000);
@@ -1345,7 +1345,7 @@ const STEPS = {
   "7-2":{ label:"발표 고치기 (30분)", who:"개인", q:"받은 아이디어 중 30분 안에 할 수 있는 것을 골라 발표를 고치자." },
   "7-3":{ label:"2차 발표·바뀐 점 확인", who:"모둠", q:"바꾼 점을 먼저 밝히고 다시 발표하자. 듣는 사람은 무엇이 나아졌는지 알려 주자." },
   "7-4":{ label:"성찰", who:"개인", q:"탐구하고 발표를 고쳐 온 과정을 돌아보자." },
-  "7-5":{ label:"최종 제출 (수업 후)", who:"개인", q:"고친 최종 발표 자료를 올리고, 소감문을 쓰자." },
+  "7-5":{ label:"최종 보고서 제출 (수업 후)", who:"개인", q:"발표에서 받은 피드백을 반영해 최종 보고서를 줄글로 쓰고, 발표 자료와 소감문을 함께 내자." },
 };
 const lessonOf = s => +s.split("-")[0];
 const DEADLINE = new Date("2026-12-20T23:59:59+09:00");
@@ -1562,7 +1562,8 @@ function drawPlans(){
       <div class="pl-sec"><h4>1차 발표에 받은 아이디어 (${f1.length})</h4>${f1.map(fbItem).join("") || '<p class="hint">아직 없음</p>'}</div>
       <div class="pl-sec"><h4>발표 고치기</h4>${row("다시 쓴 첫 문장", "s7first", f)}${row("다시 쓴 마지막 문장", "s7last", f)}${row("지금 반영할 아이디어와 고칠 방법", "s7plan", f)}</div>
       <div class="pl-sec"><h4>2차 발표에 받은 피드백 (${f2.length})</h4>${f2.map(fbItem).join("") || '<p class="hint">아직 없음</p>'}</div>
-      <div class="pl-sec"><h4>최종 제출 ${f.s7fsub ? `<span class="pl-tag s2">제출 ${esc(f.s7fsub)}</span>` : '<span class="pl-tag s4">미제출</span>'}</h4>${(() => { let fl = null; try{ fl = JSON.parse(f.s7file || "null"); }catch(e){} return fl ? `<div class="pl-row"><span>발표 자료 파일</span><span><a href="${esc(fl.u)}" target="_blank" rel="noopener">${esc(fl.n)}</a> <small class="hint">${esc(fl.at)}</small></span></div>` : row("발표 자료 파일", "x", {}); })()}${row("발표 자료 링크", "s7link", f)}${row("소감문", "s7essay", f)}</div>
+      <div class="pl-sec"><h4>최종 보고서 ${f.s7fsub ? `<span class="pl-tag s2">제출 ${esc(f.s7fsub)}</span>` : '<span class="pl-tag s4">미제출</span>'}</h4>${row("제목", "s7title", f)}${REP7.map(r => row(r[1], r[0], f)).join("")}${row("자기 점검(진단·개념·제도·시민·진로·정직)", "__k", { __k:[1,2,3,4,5,6].map(i => f["s7k" + i] || "-").join(" / ") })}</div>
+      <div class="pl-sec"><h4>첨부·소감문 ${f.s7fsub ? `<span class="pl-tag s2">제출 ${esc(f.s7fsub)}</span>` : '<span class="pl-tag s4">미제출</span>'}</h4>${(() => { let fl = null; try{ fl = JSON.parse(f.s7file || "null"); }catch(e){} return fl ? `<div class="pl-row"><span>발표 자료 파일</span><span><a href="${esc(fl.u)}" target="_blank" rel="noopener">${esc(fl.n)}</a> <small class="hint">${esc(fl.at)}</small></span></div>` : row("발표 자료 파일", "x", {}); })()}${row("발표 자료 링크", "s7link", f)}${row("소감문", "s7essay", f)}</div>
       <div class="pl-sec"><h4>성찰</h4>${row("어려웠던 점과 해결", "s7hard", f)}${row("고치며 가장 크게 달라진 점", "s7diff", f)}${row("다시 발표한다면 더 고칠 점", "s7more", f)}${row("후속 탐구 질문", "s7next", f)}${row("달라진 나의 질문 방식", "s7q", f)}</div></div>`; };
   const tabs = `<div class="srcpick" style="margin:10px 0 0">${PTABS.map(([k, n]) => `<button data-act="planTab" data-id="${k}" aria-pressed="${k === planTab}">${n}</button>`).join("")}</div>`;
   const stat = planTab === "plan" ? `제출 ${subs.length}명 · 미제출 ${nots.length}명 (작성 중 ${cnt(0)}, 시작 안 함 ${cnt(4)}) · 피드백 필요 ${cnt(1)} · 피드백 보냄 ${cnt(2)} · 다시 제출함 ${cnt(3)}`
@@ -1996,7 +1997,7 @@ let slideAt = 0, deckNo = 1, SEQ = SEQ1;
 /* ===== 2회 결과 공유회 수업 화면 ===== */
 const SEQ2_ALL = ["x:c2cover","x:c2flow","x:c2talk","x:p1","x:r1","x:r2","x:r2a","x:r3","x:r3a","x:r4","x:r4a","x:r5","x:r5a","x:r6","x:p2","x:d1","x:d2","x:d3","x:p3","x:s1","x:s2","x:s3","x:s4","x:s5","x:s6","x:s7","x:s8","7-1","x:brk2","x:fix","7-2","7-3","7-4","7-5","x:c2end"];
 const SEQ2 = SEQ2_ALL.filter(k => k.startsWith("x:") || STEPS[k]);
-const FLOW2 = [["15:00","여는 활동","실전 팁 · 8분 발표 짜임","open"],["15:15","1차 발표","모둠 안에서 8분 발표 → 아이디어 주기 4분","7-1"],["16:05","휴식","10분","brk"],["16:15","발표 고치기","받은 아이디어 중 1~2개 반영 (30분)","7-2"],["16:45","2차 발표","바꾼 점 먼저 밝히고 다시 발표","7-3"],["17:35","성찰","탐구와 발표 과정 돌아보기","7-4"],["수업 후","최종 제출","고친 발표 자료 · 소감문","7-5"]].filter(r => !r[3].startsWith("7-") || STEPS[r[3]]);
+const FLOW2 = [["15:00","여는 활동","실전 팁 · 8분 발표 짜임","open"],["15:15","1차 발표","모둠 안에서 8분 발표 → 아이디어 주기 4분","7-1"],["16:05","휴식","10분","brk"],["16:15","발표 고치기","받은 아이디어 중 1~2개 반영 (30분)","7-2"],["16:45","2차 발표","바꾼 점 먼저 밝히고 다시 발표","7-3"],["17:35","성찰","탐구와 발표 과정 돌아보기","7-4"],["수업 후","최종 제출","줄글 최종 보고서 · 발표 자료 첨부 · 소감문","7-5"]].filter(r => !r[3].startsWith("7-") || STEPS[r[3]]);
 const STIME2 = { "7-1":"한 사람 8분 + 아이디어 4분", "7-2":"30분", "7-3":"한 사람 6분 + 아이디어 3분", "7-4":"15분", "7-5":"오늘 밤까지" };
 /* 학생 화면 안내 대신 수업 화면에 띄울 2회 활동 안내 (선생님 화면에서는 학생 안내가 그려지지 않아서 따로 둠) */
 const SGUIDE2 = {
@@ -2004,7 +2005,7 @@ const SGUIDE2 = {
   "7-2":`<ol><li>받은 아이디어마다 <b>지금 반영 / 후속 탐구로 / 보류</b> 고르기 (지금 반영은 <b>1~2개만</b>)</li><li><b>첫 문장과 마지막 문장</b> 다시 쓰기</li><li>지금 반영할 것을 <b>어떻게</b> 고칠지 쓰고 발표 자료 고치기</li><li>2차 발표 때 처음에 말할 <b>‘이번에 바꾼 점’</b> 쓰기</li></ol>`,
   "7-3":`<ol><li>발표자는 <b>‘이번에 바꾼 점’</b>을 먼저 말하고 고친 발표 하기</li><li>듣는 사람은 발표자 이름을 누르고, 바뀐 점이 잘 드러났는지 고른 뒤 한 줄씩 쓰기</li><li><b>[보내기]</b></li></ol>`,
   "7-4":`<ol><li>‘후속 탐구로’ 모아 둔 아이디어 다시 보기</li><li>성찰 다섯 칸 쓰기: 어려웠던 점과 해결, 가장 크게 달라진 점, 다시 발표한다면, 후속 탐구 질문, 달라진 나의 질문 방식</li><li><b>[성찰 제출하기]</b></li></ol>`,
-  "7-5":`<ol><li>오늘 고친 <b>최종 발표 자료</b> 파일 올리기 (20MB까지, 크면 링크로)</li><li><b>소감문</b> 쓰기</li><li><b>[최종 제출하기]</b></li></ol><p><small>수업이 끝난 뒤 집에서 해도 돼요. 7차시 › 활동 5</small></p>`,
+  "7-5":`<ol><li>피드백을 반영한 <b>최종 보고서를 줄글로</b> 쓰기 (6차시 정책 제안서 불러오기 가능)</li><li><b>채점 기준표</b>로 스스로 점검하기</li><li>발표 자료(PPT 등) 첨부, <b>소감문</b> 쓰기 → <b>[최종 제출하기]</b></li></ol><p><small>수업이 끝난 뒤 집에서 해도 돼요. 7차시 › 활동 5</small></p>`,
 };
 const tbl = (head, rows) => `<table class="sflow"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td>${i ? c : `<b>${c}</b>`}</td>`).join("")}</tr>`).join("")}</table>`;
 const note = (t, body, y) => `<div class="snote${y ? " y" : ""}"><p><b>${t}</b> ${body}</p></div>`;
@@ -2781,9 +2782,9 @@ const RUBRIC = [
   ["s6k6","정직한 자료 활용 — 출처·AI 활용 표시·스스로 쓴 해석",3,[[3,"상","모든 자료의 출처를 밝히고, AI를 쓴 곳을 표시했으며, 해석과 논증을 스스로 씀"],[2,"중","출처나 AI 활용 표시가 일부 빠짐"],[1,"하","출처 없이 옮겨 쓰거나 AI가 쓴 문장을 그대로 사용함"]]],
 ];
 const RUB_TOTAL = RUBRIC.reduce((a, r) => a + r[2], 0);
-const rubricTable = (self, D, part) => `<table class="rub"><tr><th>평가 요소</th><th>배점</th><th>채점 기준</th>${self ? "<th>스스로 점검</th>" : ""}</tr>${(part === 1 ? RUBRIC.slice(0, 3) : part === 2 ? RUBRIC.slice(3) : RUBRIC).map(([k, name, pt, lv]) =>
+const rubricTable = (self, D, part, pre) => `<table class="rub"><tr><th>평가 요소</th><th>배점</th><th>채점 기준</th>${self ? "<th>스스로 점검</th>" : ""}</tr>${(part === 1 ? RUBRIC.slice(0, 3) : part === 2 ? RUBRIC.slice(3) : RUBRIC).map(([k0, name, pt, lv], _i, _a, k = pre ? pre + k0.slice(2) : k0) =>
   lv.map(([sc, l, txt], j) => `<tr class="${j ? "" : "first"}">${j ? "" : `<td rowspan="${lv.length}"><b>${name}</b></td><td rowspan="${lv.length}">${pt}점</td>`}<td><span class="lv">${l} ${sc}</span> ${txt}</td>${self ? `<td><button class="lvb${pv(k) === String(sc) ? " on" : ""}" data-act="rubSet" data-g="${k}" data-id="${sc}" ${D ? "disabled" : ""}>${pv(k) === String(sc) ? "✓ " : ""}${l}</button></td>` : ""}</tr>`).join("")).join("")}
-  ${part === 1 ? "" : `<tr class="first"><td><b>합계</b></td><td>${RUB_TOTAL}점</td><td colspan="${self ? 2 : 1}">${self ? `내가 점검한 점수: <b>${RUBRIC.reduce((a, r) => a + (+pv(r[0]) || 0), 0)}</b> / ${RUB_TOTAL}점` : "서·논술형 분석적 채점"}</td></tr>`}</table>`;
+  ${part === 1 ? "" : `<tr class="first"><td><b>합계</b></td><td>${RUB_TOTAL}점</td><td colspan="${self ? 2 : 1}">${self ? `내가 점검한 점수: <b>${RUBRIC.reduce((a, r) => a + (+pv(pre ? pre + r[0].slice(2) : r[0]) || 0), 0)}</b> / ${RUB_TOTAL}점` : "서·논술형 분석적 채점"}</td></tr>`}</table>`;
 /* 탐구 계획서 제출 기한: 11. 20.(금) 23:59, 피드백 반영 재제출 11. 27.(금) */
 const PLAN_DUE = new Date("2026-11-20T23:59:59+09:00").getTime(), PLAN_RE = "11. 27.(금)";
 const planDue = sub => { const now = typeof srvNow === "function" ? srvNow() : Date.now(), left = Math.ceil((PLAN_DUE - now) / 86400000);
@@ -2995,21 +2996,39 @@ async function upFile(file){
   upBusy = false; render();
 }
 const myFile = () => { try{ return JSON.parse(pv("s7file") || "null"); }catch(e){ return null; } };
+const REP7 = [["s7a1","1 현상 및 문제 진단","내가 조사한 공간 불평등 사례와 공간 불평등에 해당하는 이유","구체적인 수치·출처와 구조적 원인을 포함할 것",8,"s6a1"],
+  ["s7a2","2 해결 방안 제안 ①","제도적(국가·지방 자치 단체) 방안과 필요한 이유","진단한 구조적 원인과 이어지게, 주체·대상·방법까지",7,"s6a2"],
+  ["s7a3","3 해결 방안 제안 ②","시민으로서의 실천 방안과 필요한 이유","내가(우리가) 실제로 할 수 있는 것으로",7,"s6a3"],
+  ["s7a4","4 진로와의 연결","이 탐구와 제안이 내 진로(관심) 분야와 어떻게 이어지는가?","",5,"s6a4"],
+  ["s7ref","5 참고 자료와 AI 활용","참고 자료 목록(기관·매체, 연도, 제목)과 AI를 쓴 곳","예) 보건복지부(2025), 「응급의료 취약지 지정 현황」 · AI: 검색어 추천받음",5,""]];
+const rk7 = r => "s7" + r[0].slice(2);
+const rep7Ok = () => pv("s7title").trim() && REP7.every(r => pv(r[0]).trim().length >= (r[0] === "s7ref" ? 10 : 50));
 VIEWS["7-5"] = () => {
   if(me.teacher) return teacherNote;
-  const D = !!pv("s7fsub"), fl = myFile();
+  const D = !!pv("s7fsub"), fl = myFile(), has6 = ["s6title","s6a1","s6a2","s6a3","s6a4"].some(k => pv(k).trim());
   return `<div class="box"><span class="tag">이렇게 해요</span>
-      <ol><li>오늘 고친 <b>최종 발표 자료</b> 파일 올리기 (PDF·PPT·한글 등, 20MB까지)</li><li><b>소감문</b> 쓰기</li><li><b>[최종 제출하기]</b></li></ol>
-      <small>파일이 크거나 캔바·구글 슬라이드로 만들었다면, 링크 칸에 ‘링크가 있는 모든 사용자’로 공유한 링크를 붙여도 돼요.</small></div>
-    <div class="panel"><span class="num">최종 발표 자료</span>
-      ${fl ? `<div class="pf7"><p><b>올린 파일</b> <a href="${esc(fl.u)}" target="_blank" rel="noopener">${esc(fl.n)}</a></p><small>${esc(fl.at)}에 올림 · 다시 올리면 새 파일로 바뀌어요</small></div>` : '<p class="empty">아직 올린 파일이 없어요.</p>'}
+      <ol><li>정책 제안서를 바탕으로, 발표에서 받은 피드백을 반영해 <b>최종 보고서를 줄글로</b> 쓰기</li><li><b>채점 기준표</b>로 스스로 점검하기 (선생님도 이 기준으로 채점해요)</li><li>발표 자료(PPT 등)를 <b>첨부</b>하고 <b>소감문</b> 쓰기</li><li><b>[최종 제출하기]</b></li></ol>
+      <small>개조식(-, ·)이 아니라 <b>문장으로 이어지는 글</b>로 써요. 발표 자료는 보고서를 돕는 첨부 자료예요.</small></div>
+    <div class="qbox">자신이 탐구한 공간 불평등 사례 1가지를 바탕으로 『공간 불평등 완화를 위한 제도 및 시민 실천 제안서』 최종본을 쓰기
+      <ul style="margin:8px 0 0;padding-left:20px;font-size:14px"><li>사례를 구체적 사실(수치 등)·출처와 함께 제시하고, 단순한 지역 차이와 구별하여 공간 불평등에 해당하는 이유를 설명하기</li>
+      <li>구조적 원인을 고려하여 제도적 방안 한 가지와 시민으로서의 실천 방안 한 가지를 구체적으로 제안하고, 각각 필요한 이유를 근거를 들어 쓰기</li>
+      <li>이 탐구와 제안이 내 진로와 어떻게 이어지는지 쓰기 · 1·2차 발표에서 받은 피드백을 반영하기</li></ul></div>
+    ${D || !has6 ? "" : `<div class="box"><b>6차시 정책 제안서 불러오기</b> 비어 있는 칸에 내 정책 제안서 글을 옮겨 와요. 그다음 피드백을 반영해 고쳐 쓰면 돼요. <div class="acts"><button class="ghost" data-act="load6">📄 정책 제안서 불러오기</button></div></div>`}
+    ${myRec([["지금 반영하기로 한 아이디어와 방법", "s7plan"], ["이번에 바꾼 점", "__chg"]].filter(([, k]) => k !== "__chg"))}
+    <div class="panel">${pf("s7title", "보고서 제목", { line:true, max:100, dis:D })}</div>
+    ${REP7.map(([k, n, t, h, rows]) => `<div class="panel"><span class="num">${n}</span>${pf(k, t, { dis:D, rows, cnt:true, max:3000, hint:h })}</div>`).join("")}
+    <h2>6 제출 전 스스로 점검하기 — 서·논술형 채점 기준표</h2>
+    <p class="hint">평가 요소마다 내 글이 어느 수준인지 고르고, 부족한 칸은 고친 뒤 제출하기</p>
+    <div style="overflow-x:auto">${rubricTable(true, D, 0, "s7")}</div>
+    <div class="panel"><span class="num">첨부 · 최종 발표 자료</span>
+      ${fl ? `<div class="pf7"><p><b>올린 파일</b> <a href="${esc(fl.u)}" target="_blank" rel="noopener">${esc(fl.n)}</a></p><small>${esc(fl.at)}에 올림 · 다시 올리면 새 파일로 바뀌어요</small></div>` : '<p class="empty">아직 올린 파일이 없어요. (PPT·PDF·한글 등, 20MB까지)</p>'}
       ${D ? "" : upBusy ? '<p class="hint" style="margin-top:10px">⏳ 파일을 올리는 중이에요… 화면을 닫지 마세요</p>'
         : `<label class="upbtn">📎 ${fl ? "다른 파일로 바꾸기" : "파일 골라서 올리기"}<input type="file" id="upFile" hidden accept=".pdf,.ppt,.pptx,.hwp,.hwpx,.doc,.docx,.key,.png,.jpg,.jpeg"></label>`}
-      ${pf("s7link", "또는 발표 자료 링크 (선택)", { line:true, dis:D, max:500 })}</div>
+      ${pf("s7link", "또는 발표 자료 링크 (선택)", { line:true, dis:D, max:500, hint:"캔바·구글 슬라이드는 ‘링크가 있는 모든 사용자’로 공유한 링크" })}</div>
     <div class="panel"><span class="num">소감문</span>
-      ${pf("s7essay", "Q-메이커스 소감문", { dis:D, rows:10, max:3000, cnt:true, hint:"1회 특강부터 오늘 발표까지 돌아보며 — 가장 기억에 남는 순간, 질문하고 탐구하며 달라진 점, 앞으로 이어 가고 싶은 것을 자유롭게" })}</div>
-    ${D ? `<div class="done"><b>최종 제출함</b> <small>${esc(pv("s7fsub"))}</small><div class="acts"><button class="ghost" data-act="psub" data-g="s7fsub" data-id="">제출 취소하고 고치기</button></div></div>`
-      : `<button class="primary" data-act="finalSub">최종 제출하기</button>`}`;
+      ${pf("s7essay", "Q-메이커스 소감문", { dis:D, rows:8, max:3000, cnt:true, hint:"1회 특강부터 오늘 발표까지 돌아보며 — 가장 기억에 남는 순간, 질문하고 탐구하며 달라진 점, 앞으로 이어 가고 싶은 것을 자유롭게" })}</div>
+    ${D ? `<div class="done"><b>최종 보고서를 제출함</b> <small>${esc(pv("s7fsub"))}</small><div class="acts"><button class="ghost" data-act="psub" data-g="s7fsub" data-id="">제출 취소하고 고치기</button></div></div>`
+      : `<button class="primary y" data-act="finalSub">최종 제출하기</button>`}`;
 };
 
 function renderDocs(){
@@ -3216,7 +3235,9 @@ document.addEventListener("click", async e => {
   if(act === "delFb"){ send({ t:"delFb", k:g, id, name:me.uid }); }
   if(act === "finalSub"){
     flushP();
-    if(!myFile() && !pv("s7link").trim()) return toast("발표 자료 파일을 올리거나 링크를 붙여 주세요");
+    if(!pv("s7title").trim()) return toast("보고서 제목을 써 주세요");
+    const miss = REP7.find(r => pv(r[0]).trim().length < (r[0] === "s7ref" ? 10 : 50)); if(miss) return toast(`‘${miss[1]}’ 칸을 문장으로 더 써 주세요`);
+    if(!RUBRIC.every(r => pv(rk7(r)))) return toast("채점 기준표로 스스로 점검해 주세요");
     if(pv("s7essay").trim().length < 20) return toast("소감문을 써 주세요");
     psend("s7fsub", "1"); toast("최종 제출했어요", true); return; }
   if(act === "draftRestore"){ flushP(); draftPending().forEach(([f, d]) => psend(f, d.v)); toast("임시 저장한 글을 다시 저장하는 중이에요", true); return; }
@@ -3235,6 +3256,9 @@ document.addEventListener("click", async e => {
   if(act === "pfDel"){ if(!(await ask("보낸 것을 지울까?"))) return; send({ t:"delPf", id, name:me.uid }); return; }
   if(act === "pfUse"){ send({ t:"usePf", id, name:me.uid, val:g }); return; }
   if(act === "p7fill"){ send({ t:"p7", name:me.uid, f:"title", val:(pv("s6title") || pv("s5myq")).slice(0, 200) }); return; }
+  if(act === "load6"){ flushP(); const pairs = [["s7title","s6title"]].concat(REP7.filter(r => r[5]).map(r => [r[0], r[5]]));
+    const n = pairs.filter(([a, b]) => !pv(a).trim() && pv(b).trim()); if(!n.length) return toast("옮겨 올 빈칸이 없어요 (이미 쓴 칸은 그대로 둬요)");
+    n.forEach(([a, b]) => psend(a, pv(b))); toast(`정책 제안서에서 ${n.length}칸을 옮겨 왔어요`, true); return; }
   if(act === "rubSet"){ psend(g, pv(g) === String(id) ? "" : String(id)); return; }
   if(act === "psub"){ flushP(); psend(g, id); if(id) toast(g === "s5qsub" ? "나의 탐구 질문을 확정했어요" : "제출했어요", true); }
   if(act === "boardSel"){ boardSel = id; render(); }
