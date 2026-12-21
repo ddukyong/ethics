@@ -14,12 +14,12 @@ const MOUMS = 8;                              // 모둠 수 (index.html의 MOUMS
 const SHEET_ID = "";                          // 스프레드시트에 붙은 스크립트면 비워 둠
 /* ============================ */
 
-const STEP_IDS = ["0-1", "1-1", "1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "3-3", "4-1", "4-2", "4-3", "5-1", "5-2", "5-3", "6-1", "6-2", "7-1", "7-2", "7-3", "7-4"];
+const STEP_IDS = ["0-1", "1-1", "1-2", "1-3", "2-1", "2-2", "2-3", "3-1", "3-2", "3-3", "4-1", "4-2", "4-3", "5-1", "5-2", "5-3", "6-1", "6-2", "7-1", "7-2", "7-3", "7-4", "7-5"];
 const DEADLINE = new Date("2026-12-20T23:59:59+09:00"); // 자기주도 탐구(5·6차시) 마감 — 뒤에는 선생님이 끄기 전까지 추가 제출로 받음
 const STEP_NAME = { "0-1":"질문 쏟아내기 연습", "1-1":"질문 쏟아내기", "1-2":"비슷한 것끼리 묶기", "1-3":"후보 탐구 질문 추리기", "2-1":"후보 질문 정교화하기", "2-2":"최종 탐구 질문 정하기",
   "2-3":"하위 질문·조사 계획", "3-1":"하위 질문 자료 조사", "3-2":"조사 내용 공유·보완", "3-3":"답변 작성", "4-1":"발표 준비", "4-2":"발표와 댓글",
   "4-3":"배움 정리", "5-1":"새 사례 찾고 질문 쏟아내기", "5-2":"나의 탐구 질문 정하기", "5-3":"하위 질문·탐구 계획", "6-1":"자료 조사 기록", "6-2":"정책 제안서",
-  "7-1":"1차 발표·아이디어 주기", "7-2":"발표 고치기", "7-3":"2차 발표·바뀐 점 확인", "7-4":"성찰" };
+  "7-1":"1차 발표·아이디어 주기", "7-2":"발표 고치기", "7-3":"2차 발표·바뀐 점 확인", "7-4":"성찰", "7-5":"최종 제출" };
 const CACHE_SEC = 21600; // 6시간
 const OWNED = ["addCard", "delCard", "addLad", "editLad", "delLad", "addFb", "delFb", "like", "addPf", "delPf", "usePf", "p7"];
 
@@ -110,6 +110,23 @@ function handle_(p){
         pp.v++; saveP_(code, uid, pp);
       } finally { lock.releaseLock(); }
       if(submitted){ try{ logSubmit_(cls, moum, sid, name, f, pp); }catch(err){ console.error(err); } }
+      return { ok:true, p:pp };
+    }
+    /* 7차시 최종 발표 자료 파일: 선생님 드라이브의 ‘Q-메이커스 최종 발표 자료’ 폴더에 저장 */
+    case "upload": {
+      if(teacher) throw new Error("선생님 화면에서는 올릴 수 없어요.");
+      const data = String(p.data || ""), orig = String(p.fname || "발표자료").replace(/[\\/:*?"<>|]/g, "_").slice(0, 120);
+      if(!data) throw new Error("파일을 골라 주세요.");
+      if(data.length > 27000000) throw new Error("파일이 너무 커요 (20MB까지). 링크 칸에 구글 드라이브 링크를 붙여 주세요.");
+      const file = finalFolder_(cls).createFile(Utilities.newBlob(Utilities.base64Decode(data), String(p.mime || "application/octet-stream"), sid + " " + name + " - " + orig));
+      const lock = LockService.getScriptLock();
+      lock.waitLock(20000);
+      let pp;
+      try{
+        pp = loadP_(code, uid);
+        pp.f.s7file = JSON.stringify({ n:orig, u:file.getUrl(), at:Utilities.formatDate(new Date(), "Asia/Seoul", "M월 d일 HH:mm") });
+        pp.v++; saveP_(code, uid, pp);
+      } finally { lock.releaseLock(); }
       return { ok:true, p:pp };
     }
     case "notes": {
@@ -331,6 +348,17 @@ function warmCounts_(code, game, round){
   return counts;
 }
 
+/* 최종 발표 자료 폴더 (반마다 하위 폴더) — 처음 한 번 만들고 스크립트 속성에 기억 */
+function finalFolder_(cls){
+  const props = PropertiesService.getScriptProperties(), k = "FINAL_FOLDER";
+  let root = null;
+  try{ const id = props.getProperty(k); if(id) root = DriveApp.getFolderById(id); }catch(e){ root = null; }
+  if(!root){ root = DriveApp.createFolder("Q-메이커스 최종 발표 자료"); props.setProperty(k, root.getId()); }
+  const it = root.getFoldersByName(cls.name);
+  return it.hasNext() ? it.next() : root.createFolder(cls.name);
+}
+/** 서버 코드를 붙여 넣은 뒤 편집기에서 한 번 실행: 드라이브 권한을 허용하고 폴더를 만들어 둠 */
+function setupFinalFolder(){ const f = finalFolder_({ name:"권한 확인" }); Logger.log(f.getUrl()); }
 /* 마감 뒤 추가 제출 받기 — 선생님이 끄기 전까지 열림 */
 function lateOpen_(c){ return !!c && c.late !== false; }
 /* 시트 맨 끝 열에 ‘추가 제출’ 머리글이 없으면 붙임 */
@@ -479,6 +507,11 @@ function dnm_(u){ const m = String(u || "").match(/^\d+\s+(.+)$/); return m ? m[
 function logSubmit_(cls, moum, sid, name, f, pp){
   const v = k => pp.f[k] || "";
   const base = [new Date(), cls.name, moum, sid, name];
+  if(f === "s7fsub"){
+    let fl = {}; try{ fl = JSON.parse(v("s7file") || "{}") || {}; }catch(e){}
+    sheet_("최종제출", ["제출 시각", "반", "모둠", "학번", "이름", "발표 자료 파일", "파일 열기", "발표 자료 링크", "소감문"])
+      .appendRow(base.concat([fl.n || "", fl.u || "", v("s7link"), v("s7essay")]));
+  }
   if(f === "s7sub"){
     const st = load_(cls.code, moum), me = sid + " " + name, got = st.pf.filter(x => x.to === me);
     const USE = { now:"지금 반영", later:"후속 탐구로", no:"보류" };

@@ -356,6 +356,7 @@ body.has-dock{padding-bottom:110px}
 .credit a{color:inherit;text-underline-offset:3px}
 .kinds{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .pl-tag.late,.lateb{background:#FFF3BF;color:#8a5a00;border-radius:6px;padding:0 6px;font-weight:700}
+.upbtn{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);font-weight:700;cursor:pointer;background:var(--paper)}
 .draftbar{margin-top:14px;padding:12px 16px;border-radius:12px;background:#FFF3BF;border:2px solid #F08C00;color:#16150F;font-size:14px}
 .draftbar p{margin:6px 0;display:flex;flex-wrap:wrap;gap:6px}
 .draftbar p span{background:#fff;border-radius:6px;padding:2px 8px;font-size:13px}
@@ -1194,7 +1195,7 @@ input,textarea,select{max-width:100%}
 <script src="qrcode.js"></script>
 <script>
 /* 새 버전 알림: version.json이 바뀌면 화면 아래에 [새로 고침] 안내 */
-const APP_VER = "202612211517";
+const APP_VER = "202612211538";
 async function checkVer(){ try{ const r = await fetch("version.json?t=" + Date.now(), { cache:"no-store" }); if(!r.ok) return; const v = (await r.json()).v;
   if(v && v !== APP_VER && typeof me !== "undefined" && me && (me.teacher || (me.back && me.back.teacher))) document.getElementById("verBar").hidden = false; }catch(e){} }
 setTimeout(checkVer, 5000); setInterval(checkVer, 60000);
@@ -1341,6 +1342,7 @@ const STEPS = {
   "7-2":{ label:"발표 고치기 (30분)", who:"개인", q:"받은 아이디어 중 30분 안에 할 수 있는 것을 골라 발표를 고치자." },
   "7-3":{ label:"2차 발표·바뀐 점 확인", who:"모둠", q:"바꾼 점을 먼저 밝히고 다시 발표하자. 듣는 사람은 무엇이 나아졌는지 알려 주자." },
   "7-4":{ label:"성찰", who:"개인", q:"탐구하고 발표를 고쳐 온 과정을 돌아보자." },
+  "7-5":{ label:"최종 제출 (수업 후)", who:"개인", q:"고친 최종 발표 자료를 올리고, 소감문을 쓰자." },
 };
 const lessonOf = s => +s.split("-")[0];
 const DEADLINE = new Date("2026-12-20T23:59:59+09:00");
@@ -1507,9 +1509,9 @@ $("tPlans").onclick = () => setTMode("plans");
 let PLANS = null, planSel = "", planFilter = "all", planTab = "plan";
 const PTABS = [["plan","탐구 계획서 (5차시)"],["prop","정책 제안서 (6차시)"],["q7","2회 공유회 (7차시)"]];
 const propState = f => !f.s6sub ? (["s6title","s6a1","s6a2","s6a3","s6a4"].some(k => String(f[k] || "").trim()) ? [0, "작성 중"] : [4, "시작 안 함"]) : f.s6late ? [3, "추가 제출"] : [2, "제출함"];
-const q7State = r => r.f.s7sub ? [2, "성찰 제출"] : (r.p7 && (r.p7.chg || r.p7.title)) || (r.pf || []).length || Object.keys(r.f).some(k => /^s7/.test(k)) ? [0, "진행 중"] : [4, "시작 안 함"];
+const q7State = r => r.f.s7fsub ? [2, "최종 제출"] : r.f.s7sub ? [3, "성찰 제출"] : (r.p7 && (r.p7.chg || r.p7.title)) || (r.pf || []).length || Object.keys(r.f).some(k => /^s7/.test(k)) ? [0, "진행 중"] : [4, "시작 안 함"];
 const tabState = r => planTab === "prop" ? propState(r.f) : planTab === "q7" ? q7State(r) : planState(r.f);
-const tabSub = r => planTab === "prop" ? !!r.f.s6sub : planTab === "q7" ? !!r.f.s7sub : !!r.f.s5sub;
+const tabSub = r => planTab === "prop" ? !!r.f.s6sub : planTab === "q7" ? !!r.f.s7fsub : !!r.f.s5sub;
 const tParse = t => { const m = String(t || "").match(/(\d+)\D+(\d+)\D+(\d+):(\d+)/); return m ? ((+m[1] * 100 + +m[2]) * 10000 + +m[3] * 100 + +m[4]) : 0; };
 const hasPlan = f => Object.keys(f).some(k => /^s5/.test(k) && k !== "s5sub" && k !== "s5subTs" && String(f[k]).trim());
 const planState = f => !f.s5sub ? (hasPlan(f) ? [0, "작성 중"] : [4, "시작 안 함"]) : !f.t5fb ? [1, "피드백 필요"] : ((f.s5subTs && f.t5fbTs) ? +f.s5subTs > +f.t5fbTs : tParse(f.s5sub) > tParse(f.t5fbAt)) ? [3, "다시 제출함"] : [2, "피드백 보냄"];
@@ -1557,11 +1559,12 @@ function drawPlans(){
       <div class="pl-sec"><h4>1차 발표에 받은 아이디어 (${f1.length})</h4>${f1.map(fbItem).join("") || '<p class="hint">아직 없음</p>'}</div>
       <div class="pl-sec"><h4>발표 고치기</h4>${row("다시 쓴 첫 문장", "s7first", f)}${row("다시 쓴 마지막 문장", "s7last", f)}${row("지금 반영할 아이디어와 고칠 방법", "s7plan", f)}</div>
       <div class="pl-sec"><h4>2차 발표에 받은 피드백 (${f2.length})</h4>${f2.map(fbItem).join("") || '<p class="hint">아직 없음</p>'}</div>
+      <div class="pl-sec"><h4>최종 제출 ${f.s7fsub ? `<span class="pl-tag s2">제출 ${esc(f.s7fsub)}</span>` : '<span class="pl-tag s4">미제출</span>'}</h4>${(() => { let fl = null; try{ fl = JSON.parse(f.s7file || "null"); }catch(e){} return fl ? `<div class="pl-row"><span>발표 자료 파일</span><span><a href="${esc(fl.u)}" target="_blank" rel="noopener">${esc(fl.n)}</a> <small class="hint">${esc(fl.at)}</small></span></div>` : row("발표 자료 파일", "x", {}); })()}${row("발표 자료 링크", "s7link", f)}${row("소감문", "s7essay", f)}</div>
       <div class="pl-sec"><h4>성찰</h4>${row("어려웠던 점과 해결", "s7hard", f)}${row("고치며 가장 크게 달라진 점", "s7diff", f)}${row("다시 발표한다면 더 고칠 점", "s7more", f)}${row("후속 탐구 질문", "s7next", f)}${row("달라진 나의 질문 방식", "s7q", f)}</div></div>`; };
   const tabs = `<div class="srcpick" style="margin:10px 0 0">${PTABS.map(([k, n]) => `<button data-act="planTab" data-id="${k}" aria-pressed="${k === planTab}">${n}</button>`).join("")}</div>`;
   const stat = planTab === "plan" ? `제출 ${subs.length}명 · 미제출 ${nots.length}명 (작성 중 ${cnt(0)}, 시작 안 함 ${cnt(4)}) · 피드백 필요 ${cnt(1)} · 피드백 보냄 ${cnt(2)} · 다시 제출함 ${cnt(3)}`
     : planTab === "prop" ? `제출 ${subs.length}명 (추가 제출 ${cnt(3)}) · 미제출 ${nots.length}명 (작성 중 ${cnt(0)}, 시작 안 함 ${cnt(4)})`
-    : `성찰 제출 ${subs.length}명 · 진행 중 ${cnt(0)} · 시작 안 함 ${cnt(4)}`;
+    : `최종 제출 ${cnt(2)}명 · 성찰까지 ${cnt(3)}명 · 진행 중 ${cnt(0)} · 시작 안 함 ${cnt(4)}`;
   const body = r => planTab === "prop" ? prop(r) : planTab === "q7" ? q7(r) : (hasPlan(r.f) || r.f.s5sub ? doc(r) : `<p class="empty">${esc(r.moum)}모둠 ${esc(dn(r.uid))} 학생은 아직 탐구 계획서를 쓰기 시작하지 않았어요.</p>`);
   $("plans").innerHTML = `<div class="repbar"><b class="bh" style="font-size:18px">학생 개인 활동</b>
       <span class="hint">${stat}${PLANS.some(r => r.f.s5late || r.f.s6late) ? ` · <b class="lateb">🕒 추가 제출 ${PLANS.filter(r => r.f.s5late || r.f.s6late).length}명</b>` : ""}</span>
@@ -2917,6 +2920,38 @@ VIEWS["7-4"] = () => {
       : `<button class="primary" data-act="psub" data-g="s7sub" data-id="1">성찰 제출하기</button>`}`;
 };
 
+let upBusy = false;
+/* 파일을 고르면 바로 올림 (화면이 다시 그려져도 고른 파일이 사라지지 않게) */
+async function upFile(file){
+  if(!file || upBusy) return;
+  if(me.preview) return toast(PVMSG);
+  if(file.size > 20 * 1024 * 1024) return toast("20MB까지 올릴 수 있어요. 링크 칸에 구글 드라이브 링크를 붙여 주세요");
+  upBusy = true; render();
+  try{
+    const data = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = () => no(new Error("파일을 읽지 못했어요")); r.readAsDataURL(file); });
+    const d = await api({ action:"upload", fname:file.name, mime:file.type || "application/octet-stream", data });
+    if(d.p) P = d.p; toast("파일을 올렸어요", true);
+  }catch(err){ toast(err.message); }
+  upBusy = false; render();
+}
+const myFile = () => { try{ return JSON.parse(pv("s7file") || "null"); }catch(e){ return null; } };
+VIEWS["7-5"] = () => {
+  if(me.teacher) return teacherNote;
+  const D = !!pv("s7fsub"), fl = myFile();
+  return `<div class="box"><span class="tag">이렇게 해요</span>
+      <ol><li>오늘 고친 <b>최종 발표 자료</b> 파일 올리기 (PDF·PPT·한글 등, 20MB까지)</li><li><b>소감문</b> 쓰기</li><li><b>[최종 제출하기]</b></li></ol>
+      <small>파일이 크거나 캔바·구글 슬라이드로 만들었다면, 링크 칸에 ‘링크가 있는 모든 사용자’로 공유한 링크를 붙여도 돼요.</small></div>
+    <div class="panel"><span class="num">최종 발표 자료</span>
+      ${fl ? `<div class="pf7"><p><b>올린 파일</b> <a href="${esc(fl.u)}" target="_blank" rel="noopener">${esc(fl.n)}</a></p><small>${esc(fl.at)}에 올림 · 다시 올리면 새 파일로 바뀌어요</small></div>` : '<p class="empty">아직 올린 파일이 없어요.</p>'}
+      ${D ? "" : upBusy ? '<p class="hint" style="margin-top:10px">⏳ 파일을 올리는 중이에요… 화면을 닫지 마세요</p>'
+        : `<label class="upbtn">📎 ${fl ? "다른 파일로 바꾸기" : "파일 골라서 올리기"}<input type="file" id="upFile" hidden accept=".pdf,.ppt,.pptx,.hwp,.hwpx,.doc,.docx,.key,.png,.jpg,.jpeg"></label>`}
+      ${pf("s7link", "또는 발표 자료 링크 (선택)", { line:true, dis:D, max:500 })}</div>
+    <div class="panel"><span class="num">소감문</span>
+      ${pf("s7essay", "Q-메이커스 소감문", { dis:D, rows:10, max:3000, cnt:true, hint:"1회 특강부터 오늘 발표까지 돌아보며 — 가장 기억에 남는 순간, 질문하고 탐구하며 달라진 점, 앞으로 이어 가고 싶은 것을 자유롭게" })}</div>
+    ${D ? `<div class="done"><b>최종 제출함</b> <small>${esc(pv("s7fsub"))}</small><div class="acts"><button class="ghost" data-act="psub" data-g="s7fsub" data-id="">제출 취소하고 고치기</button></div></div>`
+      : `<button class="primary" data-act="finalSub">최종 제출하기</button>`}`;
+};
+
 function renderDocs(){
   document.querySelectorAll('[data-doc="d1"] .src').forEach(sec => {
     const k = sec.dataset.sec, cs = S.cards.filter(c => String(c.src).split(",").includes(k));
@@ -3118,6 +3153,11 @@ document.addEventListener("click", async e => {
     inp.value = ""; send({ t:"addFb", k:g, id:uid(), name:me.uid, tag:tag.value, text });
   }
   if(act === "delFb"){ send({ t:"delFb", k:g, id, name:me.uid }); }
+  if(act === "finalSub"){
+    flushP();
+    if(!myFile() && !pv("s7link").trim()) return toast("발표 자료 파일을 올리거나 링크를 붙여 주세요");
+    if(pv("s7essay").trim().length < 20) return toast("소감문을 써 주세요");
+    psend("s7fsub", "1"); toast("최종 제출했어요", true); return; }
   if(act === "draftRestore"){ flushP(); draftPending().forEach(([f, d]) => psend(f, d.v)); toast("임시 저장한 글을 다시 저장하는 중이에요", true); return; }
   if(act === "draftDrop"){ if(!(await ask("이 기기에 임시 저장된 글을 버릴까요? 서버에 저장된 글은 그대로예요."))) return; const o = draftAll(); draftPending().forEach(([f]) => delete o[f]); draftSave(o); render(); return; }
   if(act === "planTab"){ planTab = id; drawPlans(); return; }
@@ -3194,6 +3234,7 @@ document.addEventListener("change", e => {
   if(d.p7) send({ t:"p7", name:me.uid, f:d.p7, val:v.slice(0,300) });
   if(d.pf){ clearTimeout(pTimers[d.pf]); delete pTimers[d.pf]; if(el.value !== pv(d.pf)) psend(d.pf, el.value); }
   if(d.pfc) psend(d.pfc, el.checked ? "1" : "");
+  if(el.id === "upFile" && el.files && el.files[0]) upFile(el.files[0]);
 });
 /* 개인 칸은 쓰는 동안에도 잠깐 멈추면 저장 (수행평가 글이 사라지지 않게) */
 const pTimers = {};
