@@ -151,14 +151,18 @@ function handle_(p){
       const rows = !sh || sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 3).getValues()
         .filter(r => String(r[0]) === code)
         .map(r => { let pp = {}; try{ pp = JSON.parse(r[2] || "{}") || {}; }catch(e){} const f = pp.f || {}, out = {};
-          Object.keys(f).forEach(k => { if(/^(s5|s6|t5)/.test(k)) out[k] = String(f[k]).slice(0, 3000); });
+          Object.keys(f).forEach(k => { if(/^(s5|s6|s7|t5)/.test(k)) out[k] = String(f[k]).slice(0, 3000); });
           return { uid:String(r[1]), moum:String(pp.moum || ""), f:out }; })
         .filter(x => /^\S+\s+\S+/.test(x.uid));
       const seen = {}; rows.forEach(x => { seen[x.uid] = 1; });
+      const sts = {};
       for(let m = 1; m <= MOUMS; m++){
-        const st = load_(code, String(m));
+        const st = sts[m] = load_(code, String(m));
         (st.mem || []).forEach(u => { if(u && !seen[u] && /^\S+\s+\S+/.test(u)){ seen[u] = 1; rows.push({ uid:String(u), moum:String(m), f:{} }); } });
       }
+      /* 7차시: 발표 주제·바꾼 점과 받은 피드백 */
+      rows.forEach(x => { const st = sts[+x.moum]; if(!st) return;
+        x.p7 = st.p7[x.uid] || {}; x.pf = st.pf.filter(f => f.to === x.uid).map(f => ({ r:f.r, lv:f.lv, good:f.good, idea:f.idea, ask:f.ask, use:f.use, from:f.name === "선생님" ? "선생님" : dnm_(f.name) })); });
       rows.sort((a, b) => a.moum.localeCompare(b.moum, undefined, { numeric:true }) || a.uid.localeCompare(b.uid));
       return { ok:true, rows };
     }
