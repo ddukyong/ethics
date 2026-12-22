@@ -154,6 +154,15 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .qw{font-size:clamp(13px,var(--fs),40px);line-height:1.35;font-weight:700;color:#16150F;padding:1.2vh 1.1vw;border-radius:6px;max-width:31vw;transform:rotate(var(--rot));box-shadow:0 3px 8px rgba(0,0,0,.14);animation:qwIn .35s ease both}
 .qw.p0{background:#FFF1A8} .qw.p1{background:#FFD8E4} .qw.p2{background:#D7F5E3} .qw.p3{background:#D7E9FF} .qw.p4{background:#EBDDFF}
 .qwempty{font-size:2.4vh;color:#5F5C54}
+.qwcmp{flex:1;min-height:0;display:grid;grid-template-columns:1fr auto 1fr;gap:.8vw;align-items:stretch}
+.qwcol{min-height:0;display:flex;flex-direction:column;border:3px solid #16150F;border-radius:18px;padding:1vh .6vw 0;background:#FFFDF5}
+.qwcol.c1{background:#F1F8FF}
+.qwcol h3{margin:0;padding:.4vh .6vw 1vh;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(16px,3vh,34px);display:flex;align-items:baseline;gap:.6vw;flex-wrap:wrap;border-bottom:2px dashed #16150F}
+.qwcol h3 span{background:#FFD02B;border-radius:999px;padding:0 .7vw;font-size:.8em}
+.qwcol h3 small{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:.55em;color:#5F5C54;margin-left:auto}
+.qwcol .qwgrid{align-content:start}
+.qwcol .qw{max-width:100%}
+.qwarrow{align-self:center;font-size:clamp(22px,5vh,56px);color:#16150F}
 @keyframes qwIn{from{opacity:0;transform:translateY(8px) rotate(var(--rot))}to{opacity:1;transform:rotate(var(--rot))}}
 .sgrid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4vh 1.4vw;align-content:start;padding:.6vh .4vw}
 .sgrid .sq{background:#fff;border:2px solid #16150F;border-radius:1.4vh;padding:1.4vh 1.2vw;font-size:clamp(13px,2.3vh,26px);line-height:1.4}
@@ -463,16 +472,25 @@ async function sortOpen(){
 /* ----- 질문 모아 보기 · 연수 나눔 ----- */
 let QW = { on:false, r:0, order:[] };
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const qwList = () => { const q = (WR && WR.qs) || []; return QW.r ? (q[QW.r - 1] || []) : q.flat(); };
-function qwOpen(r){ QW = { on:true, r, order:shuffle(qwList()) }; drawQwall(); }
+// QW.r: 1·2 = 그 라운드만, 0 = 전체 섞기, 3 = 라운드 1 | 라운드 2 나란히 (자동으로 양쪽에 나눠 보여 줌)
+const qwRaw = () => (WR && WR.qs) || [];
+const qwList = () => { const q = qwRaw(); return QW.r === 3 ? [shuffle(q[0] || []), shuffle(q[1] || [])] : QW.r ? (q[QW.r - 1] || []) : q.flat(); };
+const qwShuf = () => QW.r === 3 ? qwList() : shuffle(qwList());
+function qwOpen(r){ if(r == null) r = (qwRaw()[1] || []).length ? 3 : 0; QW = { on:true, r }; QW.order = qwShuf(); drawQwall(); }
+const qwFs = n => n <= 12 ? 3.3 : n <= 24 ? 2.7 : n <= 48 ? 2.2 : n <= 90 ? 1.8 : 1.5;
+const qwCards = (list, k) => list.map((t, i) => `<div class="qw p${(i + k) % 5}" style="--rot:${((i * 37) % 7 - 3) * .8}deg">${esc(t)}</div>`).join("");
 function drawQwall(){
   const ov = $("qwall"); if(!QW.on){ ov.hidden = true; ov.innerHTML = ""; return; }
-  ov.hidden = false; const list = QW.order, n = list.length;
-  const fs = n <= 12 ? 3.3 : n <= 24 ? 2.7 : n <= 48 ? 2.2 : n <= 90 ? 1.8 : 1.5;
-  ov.innerHTML = `<div class="qwtop"><b>${QW.r ? `라운드 ${QW.r}에` : "두 라운드 동안"} 쏟아낸 질문 <span>${n}개</span></b>
-      <div class="qwtabs">${[[1, "라운드 1 · 그림만"], [2, "라운드 2 · 이야기 뒤"], [0, "전체"]].map(([r, t]) => `<button data-act="qwRound" data-id="${r}" aria-pressed="${QW.r === r}">${t}</button>`).join("")}</div>
+  ov.hidden = false; const cmp = QW.r === 3, list = QW.order, n = cmp ? list[0].length + list[1].length : list.length;
+  const fs = cmp ? qwFs(Math.max(list[0].length, list[1].length) * 2) * .85 : qwFs(n);
+  const empty = '<p class="qwempty">아직 올라온 질문이 없어요. [순위]를 눌러 새로 불러와 보세요.</p>';
+  const body = cmp ? `<div class="qwcmp" style="--fs:${fs}vh">${[["라운드 1 · 그림만 보고", "무엇이 보이나?"], ["라운드 2 · 이야기를 듣고", "왜? 어떻게 해야 하나?"]].map(([h, sub], k) =>
+      `<section class="qwcol c${k}"><h3>${h} <span>${list[k].length}개</span><small>${sub}</small></h3><div class="qwgrid">${qwCards(list[k], k * 2) || '<p class="qwempty">아직 없어요</p>'}</div></section>`).join('<div class="qwarrow" aria-hidden="true">➜</div>')}</div>`
+    : `<div class="qwgrid" style="--fs:${fs}vh">${qwCards(list, 0) || empty}</div>`;
+  ov.innerHTML = `<div class="qwtop"><b>${cmp ? "질문이 어떻게 달라졌을까?" : QW.r ? `라운드 ${QW.r}에 쏟아낸 질문` : "두 라운드 동안 쏟아낸 질문"} <span>${n}개</span></b>
+      <div class="qwtabs">${[[3, "↔ 1·2 나란히"], [1, "라운드 1 · 그림만"], [2, "라운드 2 · 이야기 뒤"], [0, "전체"]].map(([r, t]) => `<button data-act="qwRound" data-id="${r}" aria-pressed="${QW.r === r}">${t}</button>`).join("")}</div>
       <button data-act="qwShuffle">🔀 다시 섞기</button><button data-act="qwClose">닫기 ✕</button></div>
-    <div class="qwgrid" style="--fs:${fs}vh">${list.map((t, i) => `<div class="qw p${i % 5}" style="--rot:${((i * 37) % 7 - 3) * .8}deg">${esc(t)}</div>`).join("") || '<p class="qwempty">아직 올라온 질문이 없어요. [순위]를 눌러 새로 불러와 보세요.</p>'}</div>`;
+    ${body}`;
 }
 function drawTalk(on){
   const ov = $("talk"); ov.hidden = !on; if(!on){ ov.innerHTML = ""; return; }
@@ -511,7 +529,7 @@ async function add(){
 async function getRank(){
   if(rankBusy) return; rankBusy = true;
   try{ WR = await api({ action:"warmRank" }); const m = WR.rank.find(r => r.uid === me.uid); if(m) WM.n = m.n; }catch(err){ toast(err.message); }
-  rankBusy = false; render(); if(QW.on){ QW.order = shuffle(qwList()); drawQwall(); }
+  rankBusy = false; render(); if(QW.on){ QW.order = qwShuf(); drawQwall(); }
 }
 async function start(round, opt){
   acx();
@@ -535,9 +553,9 @@ document.addEventListener("click", async e => {
   if(act === "pause" || act === "resume"){ try{ await api({ action:"warmPause", resume:act === "resume" }); render(); }catch(err){ toast(err.message); } return; }
   if(act === "music"){ musicOn = !musicOn; if(!musicOn) stopMusic(); else if(ws().phase === "run") startMusic(W); render(); return; }
   if(act === "rank") return getRank();
-  if(act === "qwOpen") return qwOpen(0);
-  if(act === "qwRound"){ QW.r = +id; QW.order = shuffle(qwList()); drawQwall(); return; }
-  if(act === "qwShuffle"){ QW.order = shuffle(QW.order); drawQwall(); return; }
+  if(act === "qwOpen") return qwOpen();
+  if(act === "qwRound"){ QW.r = +id; QW.order = qwShuf(); drawQwall(); return; }
+  if(act === "qwShuffle"){ QW.order = qwShuf(); drawQwall(); return; }
   if(act === "qwClose"){ QW.on = false; drawQwall(); return; }
   if(act === "talk") return drawTalk(true);
   if(act === "sortOpen") return sortOpen();
@@ -546,7 +564,7 @@ document.addEventListener("click", async e => {
   if(act === "sortNew"){ if(!(await ask("질문을 새로 뽑을까요? 지금까지 나눈 분류는 시트에만 남고 화면에서는 새로 시작해요."))) return;
     try{ const d = await api({ action:"sortStart" }); SI = { id:d.sort.id, items:d.items }; SR = null; }catch(err){ return toast(err.message); } loadSortResult(); render(); return; }
   if(act === "talkClose") return drawTalk(false);
-  if(act === "qwOpenFromTalk"){ drawTalk(false); return qwOpen(0); }
+  if(act === "qwOpenFromTalk"){ drawTalk(false); return qwOpen(); }
 });
 $("zoom").onclick = () => { $("zoom").hidden = true; };
 $("qrBig").onclick = () => { $("qrBig").hidden = true; };
