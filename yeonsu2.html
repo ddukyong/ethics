@@ -1,15 +1,11 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>자료 보고 질문 쏟아내기 · 교사 연수</title>
-<meta name="description" content="Q-메이커스 교사 연수 — 학생들이 본 자료를 보고 질문을 쏟아내는 5분 게임">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Q-메이커스">
-<meta property="og:title" content="자료 보고 질문 쏟아내기 · Q-메이커스 교사 연수">
-<meta property="og:description" content="연수 기수를 누르고 이름만 쓰면 들어와 질문을 쏟아내요.">
-<meta property="og:image" content="https://ddukyong.github.io/ethics/og.png?v=2">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>See · Think · Wonder 질문 만들기 · 교사 연수</title>
+<meta name="description" content="Q-메이커스 교사 연수: 사진 한 장을 보고, 생각하고, 궁금해하며 탐구 질문을 만들어요.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD02B'/%3E%3Ctext x='32' y='46' font-size='42' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%2316150F'%3EQ%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,31 +182,89 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 #modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
 #modal .mb{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:22px;max-width:420px}
 #modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
-/* 두 자료를 한 화면에 */
-.pics{display:grid;gap:12px;margin-top:16px} .pics .pic{background:#fff}
-@media (min-width:600px){ .pics{grid-template-columns:1fr 1.1fr;align-items:start} }
-#host .pv.two{flex-direction:column;gap:1.4vh;padding:1.4vh;justify-content:space-evenly}
-#host .pv.two img{min-height:0;width:auto;max-width:100%;border-radius:1vh;cursor:zoom-in}
-#host .pv.two img.wide{flex:0 1 auto;max-height:42vh} #host .pv.two img.map{flex:0 1 auto;max-height:48vh}
 .rlab{display:block;margin-top:18px;font-weight:700}
 .rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
 .rooms button{min-height:44px;padding:4px 0;border:1.5px solid var(--muted);border-radius:10px;background:var(--paper);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
 .rooms button[aria-pressed="true"]{background:var(--yellow);color:#16150F;border-color:var(--ink)}
 .rooms.one{grid-template-columns:1fr 1fr}
+
+/* ===== See · Think · Wonder ===== */
+.see{--c:#FFE94A} .think{--c:#A9C8FF} .wonder{--c:#F9B4EE}
+.rooms.m{grid-template-columns:repeat(3,1fr)}
+.wrap .sttl{display:inline-block;background:var(--c,#FFD02B);color:#16150F;font-family:"Black Han Sans",sans-serif;font-size:24px;border-radius:10px;padding:2px 16px}
+.wrap .warm{margin-top:0}
+.pic.f{margin-top:16px} .pic.f img{max-width:520px;margin:0 auto}
+.info{margin-top:14px;border:1.5px solid var(--hair);border-radius:14px;overflow:hidden;background:var(--paper)}
+.info img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;background:#fff;cursor:zoom-in}
+.info .tx{padding:14px 16px} .info h3{margin:0 0 6px;font-size:19px} .info p{margin:0 0 8px} .info .src{font-size:13px;color:var(--muted);margin:0}
+.info a{color:inherit}
+.rules{margin:8px 0 0;padding-left:1.3em;text-align:left;font-size:15px}
+.gq{border:1.5px solid var(--hair);border-radius:12px;background:var(--paper);padding:12px 14px;margin-top:10px}
+.gq.on{border:2.5px solid #C2410C;background:var(--soft)}
+.gq .t{font-weight:700;font-size:16.5px;overflow-wrap:anywhere} .gq .o{color:var(--muted);font-size:14px;margin-top:2px;overflow-wrap:anywhere} .gq .by{color:var(--muted);font-size:13px}
+.gq .acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap} .gq .acts button{font-size:14.5px;padding:7px 14px}
+.gq textarea{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--field);border-radius:8px;padding:9px 12px;min-height:74px;margin-top:8px}
+.gstep{list-style:none;margin:10px 0 0;padding:0} .gstep li{margin:4px 0}
+.pk{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0}
+.pk .in{border:2px solid var(--ink);border-radius:14px;background:var(--paper);padding:10px 14px}
+.pk ol{margin:4px 0 0;padding-left:1.4em} .pk li{overflow-wrap:anywhere}
+.pk li.e{color:var(--muted)}
+.fin{margin-top:14px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);padding:12px 16px} .fin h3{margin:0 0 4px}.fin ol{margin:0;padding-left:1.4em}.fin li{margin:5px 0;overflow-wrap:anywhere}
+.fin.me{background:var(--soft)}
+/* 진행자 */
+#host{display:flex;flex-direction:column;gap:1.4vh;padding:1.6vh 1.8vw}
+.hbar{display:flex;gap:.5vw;align-items:center}
+.hbar button{flex:1;font-size:clamp(11px,1.9vh,20px);padding:.8vh .4vw;border:1.5px solid var(--hair);background:var(--paper);color:var(--muted);border-radius:999px;white-space:nowrap}
+.hbar button[aria-current=step]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.hmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.8vw}
+.hmain.one{grid-template-columns:minmax(0,1fr)}
+.hpic{min-height:0;background:#111;border-radius:1.6vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.hpic img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;display:block}
+.hpic.w{background:#fff}
+.hside{min-height:0;display:flex;flex-direction:column;gap:1.6vh;justify-content:center;text-align:center;overflow:auto}
+.hcard{background:var(--c,#FFD02B);color:#16150F;border-radius:1.6vh;padding:2.2vh 1.6vw}
+.hcard h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(30px,8vh,90px);line-height:1.1}
+.hcard p{margin:.6vh 0 0;font-size:clamp(16px,3.4vh,40px);font-weight:700;line-height:1.4}
+.hcard ol{margin:1vh 0 0;padding-left:1.3em;text-align:left;font-size:clamp(13px,2.5vh,28px);line-height:1.5}
+#host .num{font-size:clamp(50px,16vh,200px)}
+.hn{font-size:clamp(14px,2.8vh,32px);font-weight:700}
+.adj{display:inline-flex;gap:.6vw;align-items:center} .adj button{font-size:clamp(12px,2vh,20px);padding:.6vh 1vw;border:1.5px solid var(--field);background:var(--paper)}
+.hfoot{display:flex;gap:.6vw;align-items:center;justify-content:center;flex-wrap:wrap}
+.hfoot .sp{flex:1}
+.hfoot button{width:auto;margin:0;font-size:clamp(13px,2.2vh,24px);padding:1vh 1.4vw}
+.hfoot button.s{font-size:clamp(11px,1.7vh,17px);padding:.7vh .9vw;border:1px solid var(--hair);background:transparent;color:var(--muted);font-weight:500}
+.hh{font-family:"Black Han Sans",sans-serif;font-size:clamp(20px,4.4vh,50px);display:flex;gap:.8vw;align-items:center;flex-wrap:wrap}
+.hh span{background:var(--c,#FFD02B);color:#16150F;border-radius:999px;padding:0 1vw}
+.hwall{min-height:0;display:flex;flex-direction:column;background:#FAF9F5;color:#16150F;border-radius:1.6vh}
+.hwall .qw{background:var(--c)} .hwall .qw:nth-child(3n){filter:brightness(1.05) saturate(.7)}
+.hinfo .hside{text-align:left;justify-content:center;background:var(--paper);border:2px solid var(--hair);border-radius:1.6vh;padding:2.4vh 2vw}
+.hinfo h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(26px,6vh,68px)}
+.hinfo p{margin:0;font-size:clamp(16px,3.2vh,38px);line-height:1.55} .hinfo .src{font-size:clamp(11px,1.7vh,18px);color:var(--muted)}
+.lob{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3vw;align-items:center;justify-content:center;height:100%}
+.lob .q svg{width:min(58vh,40vw);height:min(58vh,40vw);display:block;background:#fff;border-radius:1.6vh}
+.lob .ms{display:grid;grid-template-columns:repeat(3,1fr);gap:1vh 1vw;margin-top:2vh} .lob .ms div{border:2px solid var(--hair);border-radius:1.4vh;padding:1.2vh;text-align:center;font-size:clamp(14px,2.8vh,32px);background:var(--paper)} .lob .ms b{display:block}
+.gb{min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4vh 1.2vw;align-content:start}
+.gb.c1{grid-template-columns:minmax(0,1fr)} .gb.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gb section{border:2.5px solid var(--ink);border-radius:1.6vh;background:var(--paper);padding:1.4vh 1.2vw;font-size:clamp(14px,2.7vh,32px);line-height:1.4}
+.gb h3{margin:0 0 .6vh;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:1.25em;display:flex;justify-content:space-between;align-items:baseline} .gb h3 small{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:.55em;color:var(--muted)}
+.gb ol{margin:0;padding:0;list-style:none;counter-reset:q} .gb li{counter-increment:q;background:#F9D3F2;color:#16150F;border-radius:.9vh;padding:.8vh .8vw .8vh 2.4em;margin-top:.8vh;font-weight:700;position:relative;overflow-wrap:anywhere} .gb li:before{content:counter(q);position:absolute;left:.6em;top:.45em;width:1.4em;height:1.4em;border-radius:50%;background:#16150F;color:#fff;display:grid;place-items:center;font-size:.8em}
+.gb p{margin:0;color:var(--muted)}
+.hsort{min-height:0;display:flex;flex-direction:column;gap:1.2vh}
+.hsort .sgrid{color:#16150F}
+@media (max-width:760px){ .hmain,.lob{grid-template-columns:minmax(0,1fr)} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
 
-<!-- 들어가기 -->
 <div id="join" class="wrap" hidden>
   <div class="card">
     <div class="brand"><span class="mark" aria-hidden="true">Q</span><b>Q-메이커스 · 교사 연수</b></div>
-    <h1 class="bh">자료 보고<br>질문 쏟아내기</h1>
-    <p class="hint">학생이 되어 자료를 보고 떠오르는 질문을 쉬지 않고 써요. 학생들이 1차시에 본 자료 두 가지가 함께 나와요. 시간은 <b>5분</b>, 질문을 가장 많이 쓴 분께 상품 🎁</p>
-    <div id="noApi" class="notice" hidden style="margin-top:16px">아직 연수용 서버 주소가 들어 있지 않아요. <code>연수_서버/연수_서버_만들기.md</code>를 따라 서버를 배포한 뒤, 주소를 <code>yeonsu2.html</code>의 <code>API_URL</code>에 넣어 주세요.</div>
+    <h1 class="bh">See · Think · Wonder<br>질문 만들기</h1>
+    <p class="hint">학생이 되어 사진 한 장을 보고, 생각하고, 궁금한 것을 질문으로 써요. 그다음 모둠이 함께 탐구 질문을 골라요.</p>
     <b class="rlab" id="rLab">연수 기수를 눌러 주세요</b>
-    <input type="hidden" id="jRoom">
     <div class="rooms" id="rooms" role="group" aria-labelledby="rLab"></div>
+    <b class="rlab" id="mLab">우리 모둠을 눌러 주세요</b>
+    <div class="rooms m" id="moums" role="group" aria-labelledby="mLab"></div>
     <label for="jName">이름</label>
     <input type="text" id="jName" maxlength="12" autocomplete="name" placeholder="예: 김선생">
     <button class="primary" id="jGo">들어가기</button>
@@ -218,204 +272,222 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
       <label for="jKey">진행자 비밀번호</label>
       <input type="password" id="jKey" autocomplete="current-password">
       <button class="primary y" id="hGo">진행자 화면 열기</button>
-      <p class="hint">진행자 화면은 앞 화면(프로젝터)에 띄워요. 참가자는 화면의 QR로 들어와요.</p>
+      <p class="hint">기수를 누른 뒤 열어요. 진행자 화면은 앞 화면(프로젝터)에 띄워요.</p>
     </details>
   </div>
 </div>
-
-<!-- 참가자 -->
 <div id="play" class="wrap" hidden></div>
-
-<!-- 진행자 -->
 <div id="host" hidden></div>
-
-<div id="qwall" class="ov" hidden></div>
-<div id="talk" class="ov" hidden></div>
-<div id="sortov" class="ov" hidden></div>
-<div id="zoom" hidden><img src="focus1.png" alt="자료 크게 보기"></div>
-<div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#5F5C54" id="qrBigNote">기수 · 이름만 쓰면 돼요</p></div></div>
+<div id="zoom" hidden><img src="stw/focus.jpg" alt="크게 보기"></div>
+<div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#5F5C54" id="qrBigNote"></p></div></div>
 <div id="toast" hidden></div>
 <div id="modal" hidden><div class="mb"><p id="modalMsg" style="margin:0"></p><div class="acts"><button class="ghost" id="modalNo">아니요</button><button class="ghost" id="modalYes" style="background:var(--ink);color:var(--paper)">네</button></div></div></div>
 
 <script src="qrcode.js"></script>
 <script>
-/* ===== 연수용 서버 주소 — 연수_서버/Code.gs를 배포하고 받은 웹 앱 주소를 넣어요 ===== */
+/* ===== 연수용 서버 주소 (연수_서버/Code.gs를 배포하고 받은 웹 앱 주소) ===== */
 const API_URL = "https://script.google.com/macros/s/AKfycbzP5jTwlNONBVAIOFRo1W0c2iOADFmvlwjNp01xeZFM7wgjOnl0E4-4L0WQzxdxKMlD/exec";
-/* 주소를 넣기 전 시험용: yeonsu2.html?api=웹앱주소 로 열면 그 주소를 씀 (QR에도 함께 들어감) */
+/* 시험용: yeonsu2.html?api=주소 로 열면 그 주소를 씀 */
 const API_Q = new URLSearchParams(location.search).get("api") || "";
 const API = API_Q || API_URL;
-/* 1차시 질문 초점 두 가지(인터뷰, 의료취약지 지도)를 한 화면에 함께 보여 줌 — 라운드는 하나(서버의 라운드 1만 씀) */
-const TALK_ALT = "위급한 밤, 받아 주는 병원이 없었다. 지역 주민 A 씨와 119 구급대원 D 씨의 인터뷰";
-const MAP_ALT = "전국 의료취약지 지도. 의료취약지가 붉은색으로 표시됨";
-const picsPlay = () => `<div class="pics"><div class="pic"><img src="focus1.png" alt="${TALK_ALT}" data-act="zoom"></div><div class="pic"><img src="map.png" alt="${MAP_ALT}" data-act="zoom"></div></div>`;
-const picsHost = () => `<img class="wide" src="focus1w.png" alt="${TALK_ALT}" data-act="zoom"><img class="map" src="map.png" alt="${MAP_ALT}" data-act="zoom">`;
-const LS = "qm-yeonsu2";
+const LS = "qm-stw", ROOMS = 10, MOUMS = 6;
+const FOCUS = { src:"stw/focus.jpg", alt:"위에서 내려다본 좁은 방. 한 사람이 요 위에 누워 있고 둘레에 살림살이가 놓여 있음" };
 
-const GUIDE = "<b>두 자료를 보고</b> 떠오르는 것은 무엇이든 질문으로";
-/* 끝난 뒤 연수 나눔 질문 */
-const TALK = [
-  ["학생이 되어 질문을 쏟아내 보니, 처음에 쓴 질문과 나중에 쓴 질문은 어떻게 달랐나요?", "질문의 수, 쓰는 속도, 첫 질문을 쓸 때의 마음…"],
-  ["학생이 질문을 쏟아내게 하려면, 교사는 무엇을 내려놓아야 할까요?", "정답, 맞춤법, 질문의 ‘수준’에 대한 평가…"]
+/* 단계: 이름, 화면 문구, 처음 시간(초) */
+const STAGES = [["lobby","들어오기"],["see","See"],["think","Think"],["info","정보 받기"],["wonder","Wonder"],["sort","분류하기"],["moum","모둠 활동"],["final","모둠별 후보"]];
+const TIMED = {
+  see:{ sec:180, t:"See", g:"보이는 것(사실)을 직관적으로 써요", ph:"보이는 것 하나 쓰고 Enter", w:"우리가 본 것" },
+  think:{ sec:180, t:"Think", g:"생각한 것(해석)을 써요<br>예: ~을 보니, ~인 것 같다", ph:"~을 보니, ~인 것 같다", w:"우리가 생각한 것" },
+  wonder:{ sec:300, t:"Wonder", g:"궁금한 것을 질문으로 써요", ph:"궁금한 것 하나 쓰고 Enter", w:"우리가 궁금한 것",
+    rules:["판단하지 않고 질문을 최대한 많이 만들기","질문에 대해 토의하거나 답하지 않기","질문은 떠오른 그대로 적기","문장은 질문의 형태로 바꾸어 적기"] }
+};
+/* 정보 받기: 진행자가 한 장씩 열어요. 글은 출처의 내용을 간추린 것 */
+const INFO = [
+  { t:"고시원에서 보낸 10개월", img:"stw/focus.jpg", dark:1, p:["이 사진은 심규동 작가가 신림동 고시텔에서 열 달을 살며 찍은 것이에요. 보증금은 없고 월세는 22만 원이었어요.","2015년 기준 고시원은 전국에 약 1만 1,700곳. 대학생과 직장인도 이곳에 살아요."], s:"중앙일보 기사에서 간추림", u:"https://www.joongang.co.kr/article/21496926" },
+  { t:"한 칸짜리 방의 역사", p:["구한말·일제강점기: 토막집, 행랑살이","한국전쟁 이후: 변두리의 판잣집","1960년대: 달동네와 옥탑방","산업화 시기: 반지하 셋집과 쪽방촌","그리고 고시원"], list:1, s:"아시아경제 기사에서 간추림", u:"https://www.asiae.co.kr/article/2017081114594270466" },
+  { t:"토막집", img:"stw/i1.jpg", p:["농촌에서 살기 어려워진 사람들이 서울로 와 산비탈 등에 지은 허술한 움막집이에요."], s:"사진 출처", u:"https://blog.naver.com/dove7522/224498827410" },
+  { t:"판잣집", img:"stw/i2.jpg", p:["전쟁 뒤 피난민이 모여 살며 크게 늘었어요. 1960년대에는 해마다 50만~70만 명이 도시로 들어오면서 새로운 판자촌이 생겼어요."], s:"국가기록원에서 간추림", u:"https://theme.archives.go.kr/next/koreaOfRecord/panjaChon.do" },
+  { t:"달동네", img:"stw/i3.jpg", p:["높은 곳이라 달이 잘 보인다는 뜻의 이름이에요. 서울의 달동네 불량주택은 1961년 8만 4,440동에서 1970년 18만 7,500동으로 늘었어요."], s:"한국민족문화대백과사전에서 간추림", u:"https://encykorea.aks.ac.kr/Article/E0067942" },
+  { t:"옥탑방", img:"stw/i4.jpg", p:["건물 옥상의 남는 공간에 만든 집이에요. 도시에 집이 모자라던 1980년대 중반부터 다세대·다가구주택과 함께 퍼졌어요."], s:"한국민속대백과사전에서 간추림", u:"https://folkency.nfm.go.kr/topic/detail/12090" },
+  { t:"쪽방", img:"stw/i5.jpg", p:["방을 여러 칸으로 잘게 나눈 6㎡ 안팎의 작은 방이에요. 보통 보증금 없이 월세를 내요."], s:"나무위키에서 간추림", u:"https://namu.wiki/w/%EC%AA%BD%EB%B0%A9" }
 ];
-const WARM_SEC = 300;
-/* 질문 분류하기 기준 — 참가자 화면에 비계로 보여 줌 */
 const CRIT = {
-  o:{ name:"개방형 질문", def:"답이 <em>여러 가지</em>로 나올 수 있어요. 생각·이유·의견·가치를 묻는 질문", clue:"왜 그럴까? · 어떻게 해야 할까? · 만약 ~라면? · ~해도 될까?", ex:"“왜 밤에 갈 수 있는 병원이 지역마다 다를까?”" },
-  c:{ name:"폐쇄형 질문", def:"답이 <em>하나로 정해져</em> 있어요. 예·아니요나 사실 한 가지로 답하는 질문", clue:"누구? · 언제? · 어디? · 몇? · ~인가요?", ex:"“구급대원은 병원 몇 곳에 전화했을까?”" },
+  o:{ name:"개방형 질문", def:"답이 <em>여러 가지</em>로 나올 수 있어요. 생각·이유·의견·가치를 묻는 질문", clue:"왜 그럴까? · 어떻게 해야 할까? · 만약 ~라면? · ~해도 될까?", ex:"“사람들은 왜 고시원에서 살게 되었을까?”" },
+  c:{ name:"폐쇄형 질문", def:"답이 <em>하나로 정해져</em> 있어요. 예·아니요나 사실 한 가지로 답하는 질문", clue:"누구? · 언제? · 어디? · 몇? · ~인가요?", ex:"“고시원은 전국에 몇 곳 있을까?”" },
   tip:"헷갈리면: 찾아보면 답이 바로 나오나요? → 폐쇄형 · 생각을 말해야 답할 수 있나요? → 개방형. 묻는 말(왜·누구)보다 <b>답이 몇 가지로 나올지</b>를 보고 판단해요."
 };
+
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const newUid = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).toLowerCase();
 const mmss = n => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`;
+const wait = ms => new Promise(r => setTimeout(r, ms));
 
-let SM = null, SI = { id:"", items:[] }, SR = null, SA = {}, sortOn = false, sortBusy = false;
-let me = null, storedUid = null, W = { game:0 }, WR = null, WM = { key:"", mine:[], n:0 }, skew = 0, rankBusy = false, pollBusy = false;
+let me = null, ST = null, skew = 0, X = {};             /* ST: 단계 상태, X: 상태와 함께 온 것(사람 수, 글 수, 모둠) */
+let SM = null, SI = { id:"", items:[] }, SR = null, SA = {}, sortBusy = false;
+let MY = { key:"", list:[] }, WL = { key:"", items:null, busy:false }, secs = {}, joined = 0;
+let ed = null;                                           /* 모둠 화면에서 고치고 있는 질문 { id, text } */
 try{ me = JSON.parse(localStorage.getItem(LS)); }catch(e){}
-let storedRoom = "";
-if(me && (!me.name || !me.room)){ storedUid = me.uid || null; storedRoom = me.room || ""; me = null; }
-/* 기수는 숫자만 (‘3기’라고 써도 3으로) */
-const roomOf = () => { const v = $("jRoom").value.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 3); return v; };
-/* 서버는 기수 앞의 0을 지워서 0기를 받지 못함 → 0기는 서버에 100기로 보냄(시트에도 100기로 쌓임) */
-const srvRoom = r => r === "0" ? "100" : r;
+let old = me || {}; if(me && (!me.name || me.room == null || me.out)) me = null;
 const save = () => localStorage.setItem(LS, JSON.stringify(me));
 const srvNow = () => Date.now() + skew;
+/* 서버는 0기를 받지 못해 100기로 보냄(시트에도 100기로 쌓임) */
+const srvRoom = r => String(r) === "0" ? "100" : String(r);
 
-async function api(payload){
-  if(!API) throw new Error("연수용 서버 주소가 아직 없어요.");
+/* 여러 명이 한꺼번에 보내 서버가 잠깐 막히면 조금 쉬었다가 다시 보냄 */
+async function api(action, payload, tries){
   if(!me) throw new Error("다시 들어와 주세요.");
-  const res = await fetch(API, { method:"POST", body:JSON.stringify({ room:srvRoom(me.room), uid:me.uid, name:me.name, moum:"1", key:me.key || "", ...payload }) });
-  if(!res.ok) throw new Error("서버 응답 오류 (" + res.status + ")");
-  const d = await res.json();
-  if(!d.ok) throw new Error(d.error || "알 수 없는 오류");
+  const who = me, body = JSON.stringify({ action, room:srvRoom(me.room), uid:me.uid, name:me.name, moum:me.moum || "", key:me.key || "", ...(payload || {}) });
+  let d = null;
+  for(let i = 0; ; i++){
+    try{ const res = await fetch(API, { method:"POST", body }); if(!res.ok) throw 0; d = await res.json(); break; }
+    catch(e){ if(i + 1 >= (tries || 4)) throw new Error("서버에 연결하지 못했어요. 잠시 뒤 다시 해 주세요."); await wait(500 * (i + 1) + Math.random() * 700); }
+  }
+  if(!d.ok) throw new Error(d.error === "알 수 없는 요청입니다." ? "연수용 서버를 새 코드로 다시 배포해야 해요. (연수_서버_만들기.md)" : d.error || "알 수 없는 오류");
+  if(me !== who) return d;
   if(d.now) skew = d.now - Date.now();
-  if(d.warm) W = d.warm;
+  if(d.st) ST = d.st;
   if(d.sort !== undefined) SM = d.sort;
+  ["people","n","groups","g"].forEach(k => { if(d[k] !== undefined && (action === "stwState" || action === "stwMoum")) X[k] = d[k]; });
   return d;
 }
 function toast(msg, info){ const t = $("toast"); t.textContent = msg; t.className = info ? "info" : ""; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3800); }
 function ask(msg){ return new Promise(r => { $("modalMsg").textContent = msg; $("modal").hidden = false;
   $("modalYes").onclick = () => { $("modal").hidden = true; r(true); }; $("modalNo").onclick = () => { $("modal").hidden = true; r(false); }; }); }
 
-/* ----- 라운드 상태 ----- */
-/* phase: wait(시작 전) · ready(3초 준비) · run · pause(진행자가 멈춤) · end */
-function ws(){ const w = W || {};
-  if(!w.game || !w.start) return { phase:"wait", w };
-  const t = w.pausedAt || srvNow();
-  if(t < w.start) return { phase:"ready", left:Math.ceil((w.start - t) / 1000), w };
-  if(t < w.start + w.sec * 1000) return { phase:w.pausedAt ? "pause" : "run", left:Math.ceil((w.start + w.sec * 1000 - t) / 1000), w };
-  return { phase:"end", w }; }
-const live = s => s.phase === "ready" || s.phase === "run" || s.phase === "pause";
-const timerText = s => s.phase === "wait" ? mmss(WARM_SEC) : s.phase === "ready" ? `${s.left}…` : s.phase === "end" ? "끝!" : mmss(s.left);
-/* 자료는 시작돼야 보임 */
-const picOn = s => s.phase !== "wait";
-const rankOk = () => WR && W && WR.game === W.game ? WR : null;
-const rankList = (list, max) => `<ol class="wrank">${list.slice(0, max).map((r, i) => `<li class="${r.uid === me.uid ? "me" : ""}"><span class="rk">${i + 1}</span><span class="nm">${esc(r.name)}</span><b>${r.n}개</b></li>`).join("") || '<p class="empty">아직 올라온 질문이 없어요</p>'}</ol>`;
+/* ----- 타이머 상태: wait · ready(3초 준비) · run · pause · end ----- */
+function ws(){ const s = ST; if(!s || !s.start) return { phase:"wait" };
+  const t = s.pausedAt || srvNow();
+  if(t < s.start) return { phase:"ready", left:Math.ceil((s.start - t) / 1000) };
+  if(t < s.start + s.sec * 1000) return { phase:s.pausedAt ? "pause" : "run", left:Math.ceil((s.start + s.sec * 1000 - t) / 1000) };
+  return { phase:"end" }; }
+const live = p => p === "ready" || p === "run" || p === "pause";
+const secOf = k => secs[k] || TIMED[k].sec;
+const timerText = s => s.phase === "wait" ? mmss(secOf(ST.stage)) : s.phase === "ready" ? `${s.left}…` : s.phase === "end" ? "끝!" : mmss(s.left);
+
+/* ----- 들어가기 ----- */
+let jr = null, jm = null, roomsAll = false;
+function drawJoin(){
+  const q = new URLSearchParams(location.search).get("g");
+  if(jr === null){ const v = q !== null && /^\d+$/.test(q) ? +q : old.room; jr = v !== undefined && v !== null && +v <= ROOMS ? +v : ""; }
+  if(jm === null) jm = old.moum || "";
+  const b = (k, n, t, on) => `<button type="button" data-${k}="${n}" aria-pressed="${on}">${t}</button>`, one = jr !== "" && !roomsAll;
+  $("rooms").className = one ? "rooms one" : "rooms"; $("rLab").textContent = one ? "연수 기수" : "연수 기수를 눌러 주세요";
+  $("rooms").innerHTML = one ? b("room", jr, jr + "기", true) + b("room", "", "다른 기수", false) : Array.from({ length:ROOMS + 1 }, (_, i) => b("room", i, i + "기", i === jr)).join("");
+  $("moums").innerHTML = Array.from({ length:MOUMS }, (_, i) => b("moum", i + 1, `${i + 1}모둠`, i + 1 === jm)).join("");
+  if(!$("jName").value && old.name && !old.host) $("jName").value = old.name;
+}
+$("join").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.room !== undefined){ roomsAll = b.dataset.room === ""; if(!roomsAll) jr = +b.dataset.room; drawJoin(); }
+  if(b.dataset.moum !== undefined){ jm = +b.dataset.moum; drawJoin(); } });
+async function joinPlay(){
+  const name = $("jName").value.trim();
+  if(jr === "") return toast("연수 기수를 눌러 주세요"); if(!jm) return toast("우리 모둠을 눌러 주세요"); if(!name) return toast("이름을 써 주세요");
+  $("jGo").disabled = true; me = { uid:old.uid && !old.host ? old.uid : newUid(), room:jr, moum:jm, name };
+  try{ await api("stwJoin"); joined = ST.game; save(); old = me; await poll(); render(); }catch(err){ me = null; render(); toast(err.message); }
+  $("jGo").disabled = false;
+}
+async function joinHost(){
+  if(jr === "") return toast("위에서 연수 기수를 먼저 눌러 주세요");
+  const key = $("jKey").value; if(!key) return toast("진행자 비밀번호를 써 주세요");
+  me = { uid:"host", room:jr, name:"진행자", key, host:true };
+  try{ await api("stwState"); save(); render(); }catch(err){ me = null; render(); toast(err.message); }
+}
 
 /* ----- 화면 그리기 ----- */
 function render(){
-  $("join").hidden = !!me; $("play").hidden = !me || me.host; $("host").hidden = !me || !me.host;
-  if(!me) return drawJoin();
+  $("join").hidden = !!me; $("play").hidden = !me || !!me.host; $("host").hidden = !me || !me.host;
+  if(!me) return drawJoin(); if(!ST) return;
   if(me.host) drawHost(); else drawPlay();
 }
-function drawJoin(){
-  $("noApi").hidden = !!API;
-  const g = new URLSearchParams(location.search).get("g"); if(!$("jRoom").value) $("jRoom").value = g || storedRoom || "";
-  drawRooms();
-}
-/* 기수는 버튼으로 고름 — 이미 정해졌으면(QR·다시 들어오기) 그 기수만 보여 주고 [다른 기수]로 펼침 */
-const ROOMS = 10;  /* 0기 ~ 10기 */ let roomsAll = false;
-function drawRooms(){
-  const v = roomOf(), one = v && !roomsAll, b = (n, on) => `<button type="button" data-room="${n}" aria-pressed="${on}">${n}기</button>`;
-  $("rooms").className = one ? "rooms one" : "rooms";
-  $("rLab").textContent = one ? "연수 기수" : "연수 기수를 눌러 주세요";
-  $("rooms").innerHTML = one ? b(v, true) + '<button type="button" data-room="">다른 기수</button>' : Array.from({ length:ROOMS + 1 }, (_, i) => b(i, String(i) === v)).join("");
-}
-$("rooms").addEventListener("click", e => { const b = e.target.closest("[data-room]"); if(!b) return;
-  roomsAll = !b.dataset.room; if(b.dataset.room) $("jRoom").value = b.dataset.room; drawRooms(); if(b.dataset.room) $("jName").focus(); });
+const focusPic = () => `<div class="pic f"><img src="${FOCUS.src}" alt="${FOCUS.alt}" data-act="zoom"></div>`;
+const infoText = c => c.list ? `<ol style="margin:0;padding-left:1.3em">${c.p.map(x => `<li>${x}</li>`).join("")}</ol>` : c.p.map(x => `<p>${x}</p>`).join("");
+const srcLine = c => `<p class="src"><a href="${c.u}" target="_blank" rel="noopener">${c.s}: ${decodeURI(c.u).replace(/^https?:\/\//, "")}</a></p>`;
+const infoCards = n => INFO.slice(0, n).map((c, i) => ({ c, i })).reverse().map(({ c, i }) => `<div class="info">${c.img ? `<img src="${c.img}" alt="${c.t}" data-act="zoom"${c.dark ? ' style="background:#111"' : ""}>` : ""}<div class="tx"><h3>${i + 1}. ${c.t}</h3>${infoText(c)}${srcLine(c)}</div></div>`).join("");
+const mineHtml = () => MY.list.slice().reverse().map(t => `<li>${esc(t)}</li>`).join("");
+
 function drawPlay(){
-  const s = ws(), rk = rankOk(), end = s.phase === "end", run = s.phase === "run";
-  const key = `${W.game}-${W.round || 1}`; if(key !== WM.key) WM = { key, mine:[], n:0 };
-  $("play").innerHTML = `<div class="top"><span class="mark" style="width:34px;height:34px;font-size:22px" aria-hidden="true">Q</span><span class="who">${esc(me.name)} <small>${esc(me.room)}기 연수</small></span><button class="ghost" data-act="out">나가기</button></div>
-    <div class="warm" style="margin-top:0">
-      <div class="wstate ${s.phase}">${s.phase === "wait" ? "준비" : s.phase === "ready" ? `곧 시작! ${s.left}` : run ? "지금 쏟아내기!" : s.phase === "pause" ? "⏸ 잠깐 멈춤" : "끝!"}</div>
-      <p class="wguide">${s.phase === "pause" ? "진행자가 다시 시작하면 이어서 써요" : s.phase === "wait" ? "한 줄 쓰고 <b>Enter</b>, 맞춤법은 신경 쓰지 않기. 타이머는 앞 화면을 보세요" : end ? "수고하셨어요!" : GUIDE}</p>
-      <div class="fbin"><input type="text" id="wIn" maxlength="200" placeholder="${run ? "질문 쓰고 Enter" : "시작하면 여기에 써요"}" ${run ? "" : "disabled"}><button class="primary" data-act="add" ${run ? "" : "disabled"}>올리기</button></div>
-      <p class="wcount" id="wCount">${countText()}</p>
-    </div>
-    ${end ? sortPanel() : ""}
-    ${rk && !live(s) ? `<div class="sec"><h2>🏆 순위</h2>${rankList(rk.total, 10)}</div>` : end ? '<p class="hint">순위를 불러오는 중…</p>' : ""}
-    ${picOn(s) ? picsPlay() : '<div class="pic" style="margin-top:16px"><p>진행자가 시작하면 자료가 나와요</p></div>'}
-    <div class="sec" id="mineBox"${WM.mine.length ? "" : " hidden"}><h2>내가 쏟아낸 질문</h2><ul class="mine" id="mine">${mineHtml()}</ul></div>`;
-  if(run && $("wIn")) $("wIn").focus();
-}
-const countText = () => `내가 쓴 질문 <b>${WM.n}</b>개`;
-const mineHtml = () => WM.mine.slice().reverse().map(t => `<li>${esc(t)}</li>`).join("");
-function drawMine(){ if(!$("wCount")) return; $("wCount").innerHTML = countText();
-  $("mine").innerHTML = mineHtml(); $("mineBox").hidden = !WM.mine.length; }
-
-function drawHost(){
-  const s = ws(), rk = rankOk(), busy = live(s);
-  const msg = s.phase === "wait" ? "곧 시작해요" : s.phase === "ready" ? "준비!" : s.phase === "run" ? "쉴 새 없이 쏟아내기!" : s.phase === "pause" ? "⏸ 잠깐 멈춤 — [계속]을 누르면 이어서" : "모두 수고하셨어요!";
-  $("host").innerHTML = `<div class="pv${picOn(s) ? " two" : ""}">${picOn(s) ? picsHost() : `<p>시작하면<br>자료가 나와요</p>`}</div>
-    <div class="pr">
-      <div class="pg"><div class="pgt"><b>자료 보고 질문 쏟아내기 <span class="wround" style="margin:0 0 0 .4em;vertical-align:middle">${esc(me.room)}기</span></b><ol><li>${GUIDE}</li><li>한 줄 쓰고 <b>Enter</b>, 바로 다음 질문!</li><li><b>5분</b> 동안 가장 많이 쓴 분께 상품 🎁</li></ol></div>
-        <button class="pqr" data-act="qrBig" title="누르면 크게">${qrSvg(joinUrl())}<b>QR로 들어오기</b><span>${esc(me.room)}기 연수</span></button></div>
-      <div class="pt"><div class="num ${s.phase}${s.phase === "run" && s.left <= 10 ? " hurry" : ""}" id="pNum">${timerText(s)}</div>
-        <div class="msg">${msg}</div></div>
-      ${rk && !busy ? `<div class="prk"><b>🏆 순위 상위 5명</b><ol>${rk.total.slice(0, 5).map(r => `<li>${esc(r.name)} — <b>${r.n}개</b></li>`).join("") || "<li>아직 없음</li>"}</ol></div>` : '<div style="flex:1"></div>'}
-      <div class="pc">${hostMain(s, rk)}</div>
-      <div class="pc2"><button data-act="music">${musicOn ? "🔊 음악" : "🔇 음악"}</button><button data-act="rank">순위</button>
-        ${W.start ? '<button data-act="reset" title="시작 전으로 되돌려요">↺ 시작 전으로</button>' : ""}
-        ${busy ? "" : '<button data-act="newGame">새 게임</button>'}<button data-act="out">나가기</button></div>
-    </div>`;
-}
-
-/* 지금 단계에 필요한 단추만 크게 */
-function hostMain(s, rk){
-  const B = (act, label, cls, id) => `<button class="${cls || "primary y"}" data-act="${act}"${id ? ` data-id="${id}"` : ""}>${label}</button>`;
-  if(live(s)) return (s.phase === "pause" ? B("resume", "▶ 계속") : B("pause", "⏸ 일시정지", "ghost")) + B("endRound", "⏹ 끝내기", "ghost");
-  if(s.phase === "wait") return B("start", "▶ 시작", "primary y", 1);
-  if(s.phase === "end"){
-    const has = SM && SM.game === W.game;
-    return B("qwOpen", "🎲 질문 모아 보기", rk ? "primary" : "ghost") + B("sortOpen", has ? "🗂 질문 분류 현황" : "🗂 질문 분류하기 시작") + B("talk", "💬 연수 나눔", "ghost");
+  const k = ST.stage, s = ws(), T = TIMED[k], top = `<div class="top"><span class="mark" style="width:34px;height:34px;font-size:22px" aria-hidden="true">Q</span><span class="who">${esc(me.name)} <small>${me.room}기 · ${me.moum}모둠</small></span><button class="ghost" data-act="out">나가기</button></div>`;
+  let h = "";
+  if(k === "lobby") h = `<div class="warm"><div class="wstate">들어왔어요!</div><p class="wguide">진행자가 시작하면 화면이 바뀌어요.</p></div>`;
+  if(T){
+    loadMine(k); const run = s.phase === "run", typed = $("wIn") ? $("wIn").value : "";
+    h = `<div class="warm ${k}"><div class="sttl">${T.t}</div>
+      <p class="wguide" style="font-weight:700;font-size:17px">${T.g}</p>
+      ${T.rules ? `<ol class="rules">${T.rules.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}
+      <div class="fbin"><input type="text" id="wIn" maxlength="200" enterkeyhint="send" autocomplete="off" placeholder="${run ? T.ph : s.phase === "end" ? "시간이 끝났어요" : s.phase === "pause" ? "잠깐 멈췄어요" : "시작하면 여기에 써요"}" value="${esc(typed)}" ${run ? "" : "disabled"}><button class="primary" data-act="add" ${run ? "" : "disabled"}>올리기</button></div>
+      <p class="wcount" id="wCount">내가 쓴 글 <b>${MY.list.length}</b>개</p>${s.phase === "end" ? '<p class="hint">모두의 글을 앞 화면에서 함께 봐요.</p>' : ""}</div>
+      ${s.phase === "wait" && k === "see" ? '<div class="pic f"><p>시작하면 사진이 나와요</p></div>' : focusPic()}
+      ${k === "wonder" && ST.info ? `<details class="sec"><summary>받은 정보 다시 보기</summary>${infoCards(ST.info)}</details>` : ""}
+      <div class="sec" id="mineBox"${MY.list.length ? "" : " hidden"}><h2>내가 쓴 글</h2><ul class="mine" id="mine">${mineHtml()}</ul></div>`;
   }
-  return "";
+  if(k === "info") h = `<div class="warm"><div class="sttl">정보 받기</div><p class="wguide">진행자가 자료를 한 장씩 열어요. 새 자료가 맨 위에 나와요.</p></div>${infoCards(ST.info || 1)}`;
+  if(k === "sort") h = sortPanel();
+  if(k === "moum") h = moumPanel();
+  if(k === "final") h = `<h1 class="bh" style="font-size:26px">모둠별 탐구 질문 후보</h1>${(X.groups || []).filter(g => g.picks.length).sort((a, b) => (b.m === me.moum) - (a.m === me.moum) || a.m - b.m).map(g => `<div class="fin${g.m === me.moum ? " me" : ""}"><h3>${g.m}모둠${g.m === me.moum ? " (우리 모둠)" : ""}</h3><ol>${g.picks.map(q => `<li>${esc(q.t)}</li>`).join("")}</ol></div>`).join("") || '<p class="empty">아직 고른 질문이 없어요.</p>'}`;
+  const open = document.querySelector("#play details.sec[open]"), focus = document.activeElement && document.activeElement.id;
+  $("play").innerHTML = top + h;
+  if(open && $("play").querySelector("details.sec")) $("play").querySelector("details.sec").open = true;
+  if(T && s.phase === "run") $("wIn").focus({ preventScroll:true }); else if(focus === "edIn" && $("edIn")){ $("edIn").focus(); }
+}
+async function loadMine(k){
+  const key = `${ST.game}-${k}`; if(MY.key === key) return; MY = { key, list:[] };
+  try{ const d = await api("stwMine", { stage:k }); if(MY.key === key){ MY.list = d.mine.concat(MY.list.filter(t => !d.mine.includes(t))); drawMine(); } }catch(e){}
+}
+function drawMine(){ if(!$("wCount") || me.host) return; $("wCount").innerHTML = `내가 쓴 글 <b>${MY.list.length}</b>개`; $("mine").innerHTML = mineHtml(); $("mineBox").hidden = !MY.list.length; }
+async function add(){
+  const el = $("wIn"); if(!el) return; const text = el.value.trim(), stage = ST.stage, box = MY; if(text.length < 2) return;
+  if(ws().phase !== "run") return toast("지금은 글을 올리는 시간이 아니에요");
+  if(box.list.includes(text)){ el.value = ""; return toast("이미 쓴 글이에요"); }
+  el.value = ""; el.focus(); box.list.push(text); drawMine();
+  try{ await api("stwAdd", { text, stage }, 6); }catch(err){ box.list.splice(box.list.lastIndexOf(text), 1); if($("wIn") && !$("wIn").value) $("wIn").value = text; toast(err.message); drawMine(); }
 }
 
-/* ----- 질문 분류하기 ----- */
+/* ----- 모둠 활동 ----- */
+function moumPanel(){
+  const g = X.g; if(!g) return '<p class="empty">불러오는 중…</p>';
+  const txt = id => g.edit[id] || (g.items.find(x => x.id === id) || {}).t || "", full = g.pick.length >= 3;
+  const card = x => { const e = g.edit[x.id], n = g.pick.indexOf(x.id), on = n >= 0;
+    return `<div class="gq${on ? " on" : ""}"><div class="t">${on ? `<span style="color:var(--q)">후보 ${n + 1}.</span> ` : ""}${esc(e || x.t)}</div>${e ? `<div class="o">처음 질문: ${esc(x.t)}</div>` : ""}<div class="by">${esc(x.nm)}</div>
+      ${ed && ed.id === x.id ? `<textarea id="edIn" maxlength="200" aria-label="바꾼 질문">${esc(ed.text)}</textarea><div class="acts"><button class="ghost" style="background:var(--ink);color:var(--paper)" data-act="edSave">저장</button><button class="ghost" data-act="edX">취소</button></div>`
+      : g.done ? "" : `<div class="acts"><button class="ghost" data-act="ed" data-id="${x.id}">열린 질문으로 바꾸기</button><button class="ghost"${on ? ' style="background:#C2410C;color:#fff;border-color:#C2410C"' : full ? " disabled" : ""} data-act="pick" data-id="${x.id}" data-on="${on ? "" : 1}">${on ? "후보에서 빼기" : "후보로 고르기"}</button></div>`}</div>`; };
+  return `<h1 class="bh" style="font-size:26px">${me.moum}모둠 탐구 질문 고르기</h1>
+    ${g.done ? '<p class="hint">확정했어요. 다른 모둠이 끝날 때까지 기다려 주세요.</p>' : `<ol class="gstep"><li><b>①</b> 우리 모둠이 쓴 질문을 함께 읽기</li><li><b>②</b> 닫힌 질문은 열린 질문으로 바꾸기 <small style="color:var(--muted)">예: 고시원은 언제 생겼을까? → 도시에는 왜 고시원이 늘어났을까?</small></li><li><b>③</b> 가장 탐구하고 싶은 질문 3개 고르기</li></ol>`}
+    <div class="pk"><div class="in"><b>우리 모둠의 후보 ${g.pick.length}/3</b><ol>${[0, 1, 2].map(i => g.pick[i] ? `<li>${esc(txt(g.pick[i]))}</li>` : '<li class="e">아직 고르지 않음</li>').join("")}</ol>
+      ${g.done ? '<button class="ghost" style="margin-top:8px" data-act="done" data-on="">다시 고치기</button>' : full || (g.pick.length && g.pick.length === g.items.length) ? '<button class="primary y" style="margin-top:8px;padding:9px" data-act="done" data-on="1">이대로 확정하기</button>' : ""}</div></div>
+    ${g.items.map(card).join("") || '<p class="empty">우리 모둠이 Wonder에서 쓴 질문이 없어요.</p>'}`;
+}
+async function moumDo(op, more){
+  try{ await api("stwMoum", { op, ...more }); return true; }catch(err){ toast(err.message); return false; } finally{ render(); }
+}
+
+/* ----- 분류하기 ----- */
 const critHtml = () => `<div class="crit">${["o", "c"].map(k => `<div class="${k}"><b>${CRIT[k].name}</b><br>${CRIT[k].def}<small>단서: ${CRIT[k].clue}</small><small>예: ${CRIT[k].ex}</small></div>`).join("")}</div><p class="tipline">💡 ${CRIT.tip}</p>`;
 const barHtml = (r, n) => { if(!r || !(r.o + r.c)) return '<div class="bar" style="background:#E5E2D8;color:#5F5C54;padding-left:8px;align-items:center">아직 아무도 나누지 않았어요</div>';
   const t = r.o + r.c, po = Math.round(r.o / t * 100);
   return `<div class="bar"><span class="bo" style="width:${r.o + r.c ? po : 50}%">개방 ${r.o}</span><span class="bc">폐쇄 ${r.c}</span></div>`; };
 const isSplit = r => r.o + r.c >= 2 && Math.min(r.o, r.c) / (r.o + r.c) >= 0.34;
-const saKey = () => `ysa:${me.room}:${SM && SM.id}`;
+const saKey = () => `stwsa:${me.room}:${SM && SM.id}`;
 async function loadSortItems(){
-  if(!SM || SI.id === SM.id || sortBusy) return; sortBusy = true;
-  try{ const d = await api({ action:"sortGet" }); SI = { id:(d.sort && d.sort.id) || "", items:d.items || [] }; try{ SA = JSON.parse(localStorage.getItem(saKey()) || "{}"); }catch(e){ SA = {}; } }catch(err){ toast(err.message); }
+  if(!SM || SI.id === SM.id || sortBusy) return; sortBusy = true; const id = SM.id;
+  try{ const d = await api("stwSortGet"); SI = { id, items:d.items || [] }; try{ SA = JSON.parse(localStorage.getItem(saKey()) || "{}"); }catch(e){ SA = {}; } }catch(err){ toast(err.message); }
   sortBusy = false; render();
 }
-async function loadSortResult(){
-  if(!SM) return;
-  try{ SR = await api({ action:"sortResult" }); if(!SI.items.length && SR.items) SI = { id:SM.id, items:SR.items }; }catch(err){ toast(err.message); }
-  if(me.host) drawSortOv(); else render();
-}
+async function loadSortResult(){ if(!SM) return; try{ SR = await api("stwSortResult"); }catch(err){ toast(err.message); } render(); }
 function sortPanel(){
-  if(!SM || SM.game !== W.game) return "";
-  if(SI.id !== SM.id){ loadSortItems(); return '<div class="sortp"><h2>🗂 질문 분류하기</h2><p class="hint">질문을 불러오는 중…</p></div>'; }
+  if(!SM) return '<div class="sortp" style="margin-top:0"><h2>질문 분류하기</h2><p class="hint">곧 시작해요. 개방형 질문과 폐쇄형 질문을 나누어 봐요.</p></div>';
+  if(SI.id !== SM.id){ loadSortItems(); return '<div class="sortp"><h2>질문 분류하기</h2><p class="hint">질문을 불러오는 중…</p></div>'; }
   const items = SI.items;
   if(!SM.open){
-    if(!SR || !SR.sort || SR.sort.id !== SM.id){ loadSortResult(); return '<div class="sortp"><h2>🗂 분류 결과</h2><p class="hint">결과를 불러오는 중…</p></div>'; }
-    return `<div class="sortp"><h2>🗂 분류 결과 <small style="font-weight:400;color:var(--muted)">${SR.n}명 참여</small></h2>${critHtml()}
+    if(!SR || !SR.sort || SR.sort.id !== SM.id || SR.sort.open){ if(!sortPanel.b){ sortPanel.b = 1; loadSortResult().then(() => setTimeout(() => sortPanel.b = 0, 1500)); } return '<div class="sortp"><h2>분류 결과</h2><p class="hint">결과를 불러오는 중…</p></div>'; }
+    return `<div class="sortp" style="margin-top:0"><h2>분류 결과 <small style="font-weight:400;color:var(--muted)">${SR.n}명 참여</small></h2>${critHtml()}
       <ul class="sres">${items.map((q, i) => `<li${isSplit(SR.res[i]) ? ' style="border-color:var(--q)"' : ""}>${esc(q.t)}${isSplit(SR.res[i]) ? ' <b style="color:var(--q)">· 의견이 갈렸어요</b>' : ""}<div class="mine">나: ${SA[i] === "o" ? "개방형" : SA[i] === "c" ? "폐쇄형" : "고르지 않음"}</div>${barHtml(SR.res[i])}</li>`).join("")}</ul></div>`;
   }
   SR = null;
-  const card = i => `<button class="sc" data-sc="${i}">${esc(items[i].t)}</button>`;
-  const zone = k => items.map((_, i) => i).filter(i => (SA[i] || "") === k);
-  const done = zone("o").length + zone("c").length;
-  return `<div class="sortp"><h2>🗂 질문 분류하기</h2>
-    <p class="hint" style="margin:2px 0 0">함께 쏟아낸 질문 가운데 ${items.length}개예요. 카드를 끌어서 <b>개방형</b>과 <b>폐쇄형</b> 칸에 놓아요. 카드를 누른 뒤 칸을 눌러도 돼요.</p>
+  const card = i => `<button class="sc${sSel === i ? " sel" : ""}" data-sc="${i}">${esc(items[i].t)}</button>`, zone = k => items.map((_, i) => i).filter(i => (SA[i] || "") === k), done = zone("o").length + zone("c").length;
+  return `<div class="sortp" style="margin-top:0"><h2>질문 분류하기</h2>
+    <p class="hint" style="margin:2px 0 0">Wonder에서 나온 질문 ${items.length}개예요. 카드를 끌어서 <b>개방형</b>과 <b>폐쇄형</b> 칸에 놓아요. 카드를 누른 뒤 칸을 눌러도 돼요.</p>
     ${critHtml()}
     <div class="sbar"><div data-zone="o">⬇ 개방형 (${zone("o").length})</div><div data-zone="c">⬇ 폐쇄형 (${zone("c").length})</div></div>
     <div class="szone" data-zone=""><h3>아직 나누지 않은 질문 (${zone("").length})</h3>${zone("").map(card).join("") || '<p class="hint" style="margin:0">다 나눴어요! 👏</p>'}</div>
@@ -426,7 +498,7 @@ function sortPanel(){
 let sSel = null;
 function sortMove(i, k){ if(!SM || !SM.open) return; if(k) SA[i] = k; else delete SA[i]; sSel = null;
   localStorage.setItem(saKey(), JSON.stringify(SA)); render(); clearTimeout(sortMove.t); sortMove.t = setTimeout(sortSave, 800); }
-async function sortSave(){ try{ await api({ action:"sortSave", id:SM.id, a:SA }); const st = $("sStat"); if(st) st.textContent = st.textContent.replace(/ · .*$/, " · 저장됨 ✓"); }catch(err){ toast(err.message); } }
+async function sortSave(){ try{ await api("stwSortSave", { id:SM.id, a:SA }); const st = $("sStat"); if(st) st.textContent = st.textContent.replace(/ · .*$/, " · 저장됨 ✓"); }catch(err){ toast(err.message); } }
 /* 끌어 놓기 — 손가락·마우스 모두 (조금만 움직이면 누르기로 봄) */
 let SD = null;
 document.addEventListener("pointerdown", e => { const c = e.target.closest(".sc"); if(!c) return;
@@ -447,120 +519,120 @@ function endDrag(e){ if(!SD) return; const d = SD; SD = null;
 document.addEventListener("pointerup", endDrag); document.addEventListener("pointercancel", () => endDrag(null));
 document.addEventListener("click", e => { if(sSel === null) return; const zz = e.target.closest("[data-zone]"); if(zz && !e.target.closest(".sc")) sortMove(sSel, zz.dataset.zone); });
 
-/* 진행자: 분류 현황 */
-function drawSortOv(){
-  const ov = $("sortov"); if(!sortOn){ ov.hidden = true; ov.innerHTML = ""; return; }
-  ov.hidden = false; const ok = SR && SR.sort && SM && SR.sort.id === SM.id, items = ok ? SR.items : [], open = SM && SM.open;
-  let order = items.map((_, i) => i);
-  if(ok && !open) order.sort((a, b) => (isSplit(SR.res[b]) - isSplit(SR.res[a])) || (Math.min(SR.res[b].o, SR.res[b].c) - Math.min(SR.res[a].o, SR.res[a].c)));
-  ov.innerHTML = `<div class="qwtop"><b>🗂 질문 분류하기 <span>${ok ? SR.n : 0}명 참여</span></b>
-      <button data-act="sortToggle">${open ? "⏹ 분류 마감하고 결과 공개" : "↺ 다시 열기"}</button><button data-act="sortNew">🎲 다른 질문 뽑기</button><button data-act="sortClose">닫기 ✕</button></div>
-    <div class="scrit">${["o", "c"].map(k => `<div class="${k}"><b>${CRIT[k].name}</b> — ${CRIT[k].def}<br><small>단서: ${CRIT[k].clue}</small></div>`).join("")}</div>
-    <p style="margin:0;font-size:clamp(12px,1.9vh,20px);color:#5F5C54">${open ? "참가자 휴대폰에서 끌어서 나누는 중이에요. 3초마다 새로 모아요." : "분류를 마감했어요. 의견이 갈린 질문부터 보여요 — 왜 다르게 나눴는지 이야기해 봐요."}</p>
-    <div class="sgrid">${ok ? order.map(i => `<div class="sq${!open && isSplit(SR.res[i]) ? " split" : ""}">${esc(items[i].t)}${!open && isSplit(SR.res[i]) ? '<span class="tag">의견이 갈렸어요</span>' : ""}${barHtml(SR.res[i])}</div>`).join("") : '<p class="qwempty">불러오는 중…</p>'}</div>`;
-}
-async function sortOpen(){
-  if(!(SM && SM.game === W.game)){
-    try{ const d = await api({ action:"sortStart" }); SI = { id:d.sort.id, items:d.items }; }catch(err){ return toast(err.message); }
-  }
-  sortOn = true; drawSortOv(); loadSortResult(); render();
-}
 
-/* ----- 질문 모아 보기 · 연수 나눔 ----- */
-let QW = { on:false, order:[] };
+/* ----- 진행자 화면 ----- */
 const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const qwShuf = () => shuffle(((WR && WR.qs) || []).flat());
-function qwOpen(){ QW = { on:true, order:qwShuf() }; drawQwall(); }
 const qwFs = n => n <= 12 ? 3.3 : n <= 24 ? 2.7 : n <= 48 ? 2.2 : n <= 90 ? 1.8 : 1.5;
-const qwCards = (list, k) => list.map((t, i) => `<div class="qw p${(i + k) % 5}" style="--rot:${((i * 37) % 7 - 3) * .8}deg">${esc(t)}</div>`).join("");
-function drawQwall(){
-  const ov = $("qwall"); if(!QW.on){ ov.hidden = true; ov.innerHTML = ""; return; }
-  ov.hidden = false; const list = QW.order, n = list.length;
-  ov.innerHTML = `<div class="qwtop"><b>우리가 쏟아낸 질문 <span>${n}개</span></b>
-      <button data-act="qwShuffle">🔀 다시 섞기</button><button data-act="qwClose">닫기 ✕</button></div>
-    <div class="qwgrid" style="--fs:${qwFs(n)}vh">${qwCards(list, 0) || '<p class="qwempty">아직 올라온 질문이 없어요. [순위]를 눌러 새로 불러와 보세요.</p>'}</div>`;
+let wallOn = false;                                      /* 시작 전·진행 중에도 [글 모아 보기]로 열 수 있음, 끝나면 저절로 열림 */
+async function loadWall(){
+  if(WL.busy) return; WL.busy = true; const k = ST.stage, key = `${ST.game}-${k}`;
+  try{ const d = await api("stwWall", { stage:k }); WL.key = key; WL.items = shuffle(d.items); X.n = d.items.length; }catch(err){ toast(err.message); }
+  WL.busy = false; if(ST.stage === k) render();
 }
-function drawTalk(on){
-  const ov = $("talk"); ov.hidden = !on; if(!on){ ov.innerHTML = ""; return; }
-  ov.innerHTML = `<div class="qwtop"><b>연수 나눔 — 모둠에서 이야기해요</b><button data-act="qwOpenFromTalk">🎲 질문 모아 보기</button><button data-act="talkClose">닫기 ✕</button></div>
-    <div class="talk">${TALK.map((t, i) => `<div><b>${i + 1}</b>${esc(t[0])}<small>${esc(t[1])}</small></div>`).join("")}</div>`;
+const B = (act, label, cls, id) => `<button class="${cls || "primary y"}" data-act="${act}"${id !== undefined ? ` data-id="${id}"` : ""}>${label}</button>`;
+function drawHost(){
+  const k = ST.stage, s = ws(), T = TIMED[k], at = STAGES.findIndex(x => x[0] === k), next = STAGES[at + 1], N = Object.values(X.people || {}).reduce((a, b) => a + b, 0);
+  const nextB = cls => next ? B("go", `다음: ${next[1]} ▶`, cls || "primary y", next[0]) : "";
+  let main = "", foot = "";
+  if(k === "lobby"){
+    main = `<div class="lob"><div class="q">${qrSvg(joinUrl())}</div><div><div class="hh">See · Think · Wonder <span>${me.room}기</span></div><p style="font-size:clamp(15px,3vh,34px);margin:1vh 0 0">QR을 찍고 우리 모둠과 이름을 넣어 주세요.<br><small style="color:var(--muted)">${esc(joinUrl().replace(/^https?:\/\//, "").replace(/&api=.*/, ""))}</small></p>
+      <div class="ms">${Array.from({ length:MOUMS }, (_, i) => `<div><b>${i + 1}모둠</b>${(X.people || {})[i + 1] || 0}명</div>`).join("")}</div></div></div>`; foot = nextB();
+  }
+  if(T){
+    const key = `${ST.game}-${k}`, wall = s.phase === "end" || (wallOn && !live(s.phase));
+    if(wall){
+      if(WL.key !== key || !WL.items){ loadWall(); main = '<p class="hn">글을 모으는 중…</p>'; }
+      else main = `<div class="hwall ${k}" style="height:100%"><div class="hh" style="padding:1vh 1vw 0">${T.w} <span>${WL.items.length}개</span></div><div class="qwgrid" style="--fs:${qwFs(WL.items.length)}vh">${WL.items.map((x, i) => `<div class="qw" style="--rot:${((i * 37) % 7 - 3) * .7}deg">${esc(x.t)}</div>`).join("") || '<p class="qwempty">아직 올라온 글이 없어요.</p>'}</div></div>`;
+      foot = B("wall", "🔄 새로 모으기", "ghost") + (s.phase === "end" ? B("again", "시간 더 주기", "ghost") : B("wallX", "사진으로 돌아가기", "ghost")) + nextB();
+    } else {
+      const hide = s.phase === "wait" && k === "see";
+      main = `<div class="hmain ${k}"><div class="hpic">${hide ? '<p style="color:#fff;font-size:3vh">시작하면 사진이 나와요</p>' : `<img src="${FOCUS.src}" alt="${FOCUS.alt}" data-act="zoom">`}</div>
+        <div class="hside"><div class="hcard"><h2>${T.t}</h2><p>${T.g}</p>${T.rules ? `<ol>${T.rules.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}</div>
+        <div class="num${s.phase === "run" && s.left <= 10 ? " hurry" : ""}" id="pNum">${timerText(s)}</div>
+        ${s.phase === "wait" ? `<div><span class="adj">${B("sec", "− 1분", "", -60)}${B("sec", "+ 1분", "", 60)}</span></div>` : `<div class="hn">지금까지 <span id="pCnt">${X.n || 0}</span>개${s.phase === "pause" ? " · ⏸ 잠깐 멈춤" : ""}</div>`}</div></div>`;
+      foot = live(s.phase) ? (s.phase === "pause" ? B("timer", "▶ 계속", "primary y", "resume") : B("timer", "⏸ 일시정지", "ghost", "pause")) + B("timer", "+ 1분", "ghost", "more") + B("timer", "⏹ 끝내고 모두의 글 보기", "ghost", "end")
+        : B("timer", "▶ 시작", "primary y", "start") + (X.n ? B("wallO", "글 모아 보기", "ghost") : "");
+    }
+  }
+  if(k === "info"){
+    const n = Math.min(ST.info || 1, INFO.length), v = Math.min(drawHost.v || n, n), c = INFO[v - 1];
+    main = `<div class="hmain hinfo${c.img ? "" : " one"}">${c.img ? `<div class="hpic${c.dark ? "" : " w"}"><img src="${c.img}" alt="${c.t}" data-act="zoom"></div>` : ""}<div class="hside"><h2>${c.t}</h2>${infoText(c).replace("<ol style=\"", "<ol style=\"font-size:clamp(18px,4vh,46px);line-height:1.7;")}${srcLine(c)}</div></div>`;
+    foot = `<span class="hn">${v} / ${INFO.length}</span>` + (v > 1 ? B("infoV", "◀ 이전", "ghost", v - 1) : "") + (v < n ? B("infoV", "다음 자료 ▶", "primary y", v + 1) : n < INFO.length ? B("info", "다음 자료 열기 ▶", "primary y", n + 1) : "") + nextB(v < INFO.length ? "ghost" : "");
+  }
+  if(k === "sort"){
+    const ok = SR && SR.sort && SM && SR.sort.id === SM.id, open = SM && SM.open, items = ok ? SR.items : [], order = items.map((_, i) => i);
+    if(SM && !ok && !drawHost.sb){ drawHost.sb = 1; loadSortResult().then(() => setTimeout(() => drawHost.sb = 0, 1500)); }
+    if(ok && !open) order.sort((a, b) => (isSplit(SR.res[b]) - isSplit(SR.res[a])) || (Math.min(SR.res[b].o, SR.res[b].c) - Math.min(SR.res[a].o, SR.res[a].c)));
+    main = `<div class="hsort" style="height:100%"><div class="hh">질문 분류하기 ${SM ? `<span>${ok ? SR.n : 0}명 참여</span>` : ""}</div><div class="scrit" style="color:#16150F">${["o", "c"].map(c => `<div class="${c}"><b>${CRIT[c].name}</b>: ${CRIT[c].def}<br><small>단서: ${CRIT[c].clue}</small></div>`).join("")}</div>
+      ${SM ? `<p style="margin:0;font-size:clamp(12px,2vh,22px);color:var(--muted)">${open ? "휴대폰에서 질문을 끌어서 나누는 중이에요." : "의견이 갈린 질문부터 보여요. 왜 다르게 나누었는지 이야기해 봐요."}</p><div class="sgrid">${order.map(i => `<div class="sq${!open && isSplit(SR.res[i]) ? " split" : ""}">${esc(items[i].t)}${!open && isSplit(SR.res[i]) ? '<span class="tag">의견이 갈렸어요</span>' : ""}${barHtml(SR.res[i])}</div>`).join("")}</div>` : '<p class="hn" style="margin-top:4vh">[분류 시작]을 누르면 Wonder 질문 가운데 10개를 뽑아 휴대폰으로 보내요.</p>'}</div>`;
+    foot = SM ? B("sortNew", "🎲 다른 질문 뽑기", "ghost") + B("sortT", open ? "⏹ 마감하고 결과 보기" : "↺ 다시 열기", open ? "primary y" : "ghost") + nextB(open ? "ghost" : "") : B("sortS", "▶ 분류 시작") + nextB("ghost");
+  }
+  if(k === "moum"){
+    const g = (X.groups || []).filter(x => x.n || (X.people || {})[x.m]);
+    main = `<div class="hsort" style="height:100%"><div class="hh">모둠 활동 <span>${g.filter(x => x.done).length}/${g.length}모둠 확정</span></div>
+      <ol style="margin:0;padding-left:1.4em;font-size:clamp(16px,3.2vh,38px);line-height:1.5;font-weight:700"><li>우리 모둠이 쓴 질문을 함께 읽기</li><li>닫힌 질문은 열린 질문으로 바꾸기</li><li>가장 탐구하고 싶은 질문 3개를 골라 확정하기</li></ol>
+      <div class="gb c3">${g.map(x => `<section><h3>${x.m}모둠 <small>${x.done ? "✓ 확정" : "진행 중"}</small></h3><p>질문 ${x.n}개 · 바꾼 질문 ${x.e}개 · 후보 ${x.picks.length}/3</p></section>`).join("")}</div></div>`;
+    foot = nextB();
+  }
+  if(k === "final"){
+    const g = (X.groups || []).filter(x => x.picks.length);
+    main = `<div class="hsort" style="height:100%"><div class="hh">모둠별 탐구 질문 후보</div><div class="gb${g.length > 4 ? " c3" : g.length < 2 ? " c1" : ""}">${g.map(x => `<section><h3>${x.m}모둠 ${x.done ? "" : "<small>아직 확정 전</small>"}</h3><ol>${x.picks.map(q => `<li>${esc(q.t)}</li>`).join("")}</ol></section>`).join("") || "<p>아직 고른 질문이 없어요.</p>"}</div></div>`;
+  }
+  const sc = [...document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb")].map(e => e.scrollTop);
+  $("host").innerHTML = `<div class="hbar">${STAGES.map((x, i) => `<button data-act="go" data-id="${x[0]}"${i === at ? ' aria-current="step"' : ""}>${i ? i + ". " : ""}${x[1]}</button>`).join("")}</div>
+    <div style="flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)">${main}</div>
+    <div class="hfoot">${B("qrBig", "QR", "s")}<span class="hn" style="font-size:clamp(11px,1.8vh,18px);color:var(--muted)">${me.room}기 · ${N}명</span><span class="sp"></span>${foot}<span class="sp"></span>${B("music", musicOn ? "🔊" : "🔇", "s")}${B("new", "처음부터 새로", "s")}${B("out", "나가기", "s")}</div>`;
+  document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb").forEach((e, i) => e.scrollTop = sc[i] || 0);
 }
 
 /* ----- QR ----- */
-const joinUrl = () => location.origin + location.pathname + "?g=" + encodeURIComponent((me && me.room) || "") + (!API_Q || API_Q === API_URL ? "" : "&api=" + encodeURIComponent(API_Q));
+const joinUrl = () => location.origin + location.pathname + "?g=" + me.room + (!API_Q || API_Q === API_URL ? "" : "&api=" + encodeURIComponent(API_Q));
 const QRC = {};
 function qrSvg(text){ if(QRC[text]) return QRC[text]; if(typeof qrcode !== "function") return "";
   try{ const q = qrcode(0, "M"); q.addData(text); q.make(); return QRC[text] = q.createSvgTag({ cellSize:4, margin:2, scalable:true, alt:"참가 QR" }); }catch(e){ return ""; } }
 
 /* ----- 동작 ----- */
-async function joinPlay(){
-  const room = roomOf(), name = $("jName").value.trim();
-  if(!room) return toast("연수 기수를 눌러 주세요");
-  if(!name) return toast("이름을 써 주세요");
-  me = { uid:storedUid || newUid(), room, name };
-  try{ await api({ action:"state" }); save(); render(); if(ws().phase === "end") getRank(); }catch(err){ me = null; render(); toast(err.message); }
-}
-async function joinHost(){
-  const room = roomOf(); if(!room) return toast("위에서 연수 기수를 먼저 눌러 주세요");
-  const key = $("jKey").value; if(!key) return toast("진행자 비밀번호를 써 주세요");
-  me = { uid:"host", room, name:"진행자", key, host:true };
-  try{ await api({ action:"teacher" }); save(); render(); getRank(); }catch(err){ me = null; render(); toast(err.message); }
-}
-async function add(){
-  const el = $("wIn"); if(!el) return; const text = el.value.trim(); if(text.length < 2) return;
-  if(ws().phase !== "run") return toast("지금은 질문을 올리는 시간이 아니에요");
-  el.value = ""; el.focus(); WM.mine.push(text); drawMine();
-  try{ const d = await api({ action:"warm", text }); WM.n = d.n; if(d.dup){ WM.mine.splice(WM.mine.lastIndexOf(text), 1); toast("같은 질문은 한 번만 세요"); } }
-  catch(err){ WM.mine.splice(WM.mine.lastIndexOf(text), 1); toast(err.message); }
-  drawMine();
-}
-async function getRank(){
-  if(rankBusy) return; rankBusy = true;
-  try{ WR = await api({ action:"warmRank" }); const m = WR.rank.find(r => r.uid === me.uid); if(m) WM.n = m.n; }catch(err){ toast(err.message); }
-  rankBusy = false; render(); if(QW.on){ QW.order = qwShuf(); drawQwall(); }
-}
-async function start(round, opt){
-  acx();
-  try{ await api({ action:"warmStart", round, ...(opt || {}) }); if(opt && opt.newGame) WR = null; render(); }catch(err){ toast(err.message); }
-}
-
+const hostDo = async (action, p) => { try{ await api(action, p); await poll(true); render(); return true; }catch(err){ toast(err.message); return false; } };
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if(!b || b.disabled) return;
   const act = b.dataset.act, id = b.dataset.id;
   if(act === "add") return add();
   if(act === "zoom"){ const im = $("zoom").querySelector("img"); im.src = b.getAttribute("src"); im.alt = b.alt; $("zoom").hidden = false; return; }
-  if(act === "qrBig"){ const u = joinUrl(); $("qrBigImg").innerHTML = qrSvg(u); $("qrBigUrl").textContent = u; $("qrBigNote").textContent = `${me.room}기 연수 · 이름만 쓰면 돼요`; $("qrBig").hidden = false; return; }
-  if(act === "out"){ if(!(await ask(me.host ? "진행자 화면을 닫을까요?" : "나갈까요? 다시 들어오면 같은 이름으로 이어서 셀 수 있어요."))) return;
-    storedUid = me.host ? null : me.uid; storedRoom = me.room; stopMusic(); me = null; localStorage.setItem(LS, JSON.stringify({ uid:storedUid, room:storedRoom })); render(); return; }
-  if(act === "start") return start(+id);
-  if(act === "reset"){ if(!(await ask("시작 전으로 되돌릴까요? 지금까지 올라온 질문은 그대로 남아요."))) return; stopMusic(); return start(1, { reset:true }); }
-  if(act === "newGame"){ if(!(await ask("새 게임을 시작할까요? 질문 수와 순위를 0부터 다시 세요."))) return; return start(1, { newGame:true, reset:true }); }
-  if(act === "endRound"){ if(!(await ask("지금 끝낼까요? 시간이 남아 있어도 여기까지 올라온 질문으로 순위를 매겨요."))) return;
-    try{ await api({ action:"warmEnd" }); stopMusic(); render(); }catch(err){ toast(err.message); } return; }
-  if(act === "pause" || act === "resume"){ try{ await api({ action:"warmPause", resume:act === "resume" }); render(); }catch(err){ toast(err.message); } return; }
-  if(act === "music"){ musicOn = !musicOn; if(!musicOn) stopMusic(); else if(ws().phase === "run") startMusic(W); render(); return; }
-  if(act === "rank") return getRank();
-  if(act === "qwOpen") return qwOpen();
-  if(act === "qwShuffle"){ QW.order = qwShuf(); drawQwall(); return; }
-  if(act === "qwClose"){ QW.on = false; drawQwall(); return; }
-  if(act === "talk") return drawTalk(true);
-  if(act === "sortOpen") return sortOpen();
-  if(act === "sortClose"){ sortOn = false; drawSortOv(); return; }
-  if(act === "sortToggle"){ try{ await api({ action:"sortClose", open:!(SM && SM.open) }); }catch(err){ return toast(err.message); } loadSortResult(); render(); return; }
-  if(act === "sortNew"){ if(!(await ask("질문을 새로 뽑을까요? 지금까지 나눈 분류는 시트에만 남고 화면에서는 새로 시작해요."))) return;
-    try{ const d = await api({ action:"sortStart" }); SI = { id:d.sort.id, items:d.items }; SR = null; }catch(err){ return toast(err.message); } loadSortResult(); render(); return; }
-  if(act === "talkClose") return drawTalk(false);
-  if(act === "qwOpenFromTalk"){ drawTalk(false); return qwOpen(); }
+  if(act === "out"){ if(!(await ask(me.host ? "진행자 화면을 닫을까요?" : "나갈까요? 다시 들어오면 이어서 할 수 있어요."))) return;
+    stopMusic(); old = me.host ? { room:me.room } : { ...me, out:1 }; me = null; ST = null; X = {}; ed = null; SI = { id:"", items:[] }; MY = { key:"", list:[] }; localStorage.setItem(LS, JSON.stringify({ ...old, out:1 })); jr = jm = null; $("jKey").value = ""; render(); return; }
+  /* 참가자 모둠 화면 */
+  if(act === "ed"){ const x = X.g.items.find(i => i.id === id); ed = { id, text:X.g.edit[id] || x.t }; render(); $("edIn").focus(); return; }
+  if(act === "edX"){ ed = null; render(); return; }
+  if(act === "edSave"){ const cur = ed, text = $("edIn").value.trim(); if(text.length < 2) return toast("바꾼 질문을 써 주세요"); b.disabled = true; cur.text = text; ed = null; if(!(await moumDo("edit", { id:cur.id, text }))){ ed = cur; render(); } return; }
+  if(act === "pick"){ b.disabled = true; return moumDo("pick", { id, on:!!b.dataset.on }); }
+  if(act === "done"){ b.disabled = true; ed = null; return moumDo("done", { on:!!b.dataset.on }); }
+  if(!me || !me.host) return;
+  /* 진행자 */
+  if(act === "qrBig"){ const u = joinUrl(); $("qrBigImg").innerHTML = qrSvg(u); $("qrBigUrl").textContent = u.replace(/&api=.*/, ""); $("qrBigNote").textContent = `${me.room}기 연수 · 모둠과 이름을 넣어요`; $("qrBig").hidden = false; return; }
+  if(act === "music"){ musicOn = !musicOn; if(!musicOn) stopMusic(); else if(ws().phase === "run") startMusic(ST); render(); return; }
+  if(act === "go"){ if(id === ST.stage) return; if(live(ws().phase) && !(await ask("아직 시간이 남았어요. 지금 다른 단계로 넘어갈까요?"))) return; stopMusic(); wallOn = false; drawHost.v = 0; X.n = 0; b.disabled = true; if(!(await hostDo("stwGo", { stage:id }))) render(); return; }
+  if(act === "sec"){ const k = ST.stage; secs[k] = Math.max(60, Math.min(1800, secOf(k) + +id)); render(); return; }
+  if(act === "timer"){ acx(); b.disabled = true; wallOn = false; if(id === "start" || id === "end") WL.key = ""; await hostDo("stwTimer", { op:id, sec:id === "start" ? secOf(ST.stage) : 0 }); render(); return; }
+  if(act === "again"){ acx(); b.disabled = true; WL.key = ""; return hostDo("stwTimer", { op:"start", sec:60 }); }
+  if(act === "wall") return loadWall();
+  if(act === "wallO"){ wallOn = true; WL.key = ""; render(); return; }
+  if(act === "wallX"){ wallOn = false; render(); return; }
+  if(act === "infoV"){ drawHost.v = +id; render(); return; }
+  if(act === "info"){ b.disabled = true; drawHost.v = 0; return hostDo("stwInfo", { n:+id }); }
+  if(act === "sortS" || act === "sortNew"){ if(act === "sortNew" && !(await ask("질문을 새로 뽑을까요? 지금까지 나눈 분류는 화면에서 새로 시작해요."))) return; b.disabled = true; SR = null; if(!(await hostDo("stwSortStart"))) render(); return; }
+  if(act === "sortT"){ b.disabled = true; try{ await api("stwSortClose", { open:!SM.open }); }catch(err){ toast(err.message); } return loadSortResult(); }
+  if(act === "new"){ if(!(await ask("처음부터 새로 시작할까요? 화면의 글과 모둠 후보가 모두 비워져요. 시트의 기록은 남아요."))) return; stopMusic(); SR = null; WL.key = ""; X = {}; return hostDo("stwNew"); }
 });
+document.addEventListener("input", e => { if(e.target.id === "edIn" && ed) ed.text = e.target.value; });
 $("zoom").onclick = () => { $("zoom").hidden = true; };
 $("qrBig").onclick = () => { $("qrBig").hidden = true; };
 $("jGo").onclick = joinPlay; $("hGo").onclick = joinHost;
 document.addEventListener("keydown", e => {
-  if(e.isComposing) return;
+  if(e.isComposing || e.keyCode === 229) return;
   if(e.target.id === "wIn" && e.key === "Enter"){ e.preventDefault(); add(); }
   if(e.target.id === "jName" && e.key === "Enter"){ e.preventDefault(); joinPlay(); }
   if(e.target.id === "jKey" && e.key === "Enter"){ e.preventDefault(); joinHost(); }
-  if(e.key === "Escape"){ $("zoom").hidden = true; if(sortOn){ sortOn = false; drawSortOv(); } $("qrBig").hidden = true; if(QW.on){ QW.on = false; drawQwall(); } drawTalk(false); }
+  if(e.key === "Escape"){ $("zoom").hidden = true; $("qrBig").hidden = true; }
 });
 
 /* ----- 긴박감 음악 — 음원 없이 브라우저에서 만든 소리 (진행자 화면만) ----- */
@@ -587,34 +659,35 @@ function startMusic(w){
 }
 function stopMusic(){ if(musicTimer){ clearInterval(musicTimer); musicTimer = null; } }
 
-/* ----- 0.25초마다 타이머 갱신, 진행 중이 아닐 때는 1.5초마다 서버 확인 ----- */
-let lastPh = "", tick = 0, beep = "";
-async function poll(){
-  if(!me || pollBusy || document.hidden) return; pollBusy = true;
-  try{ await api({ action:me.host ? "teacher" : "state" }); }catch(err){ if(me && me.host && /비밀번호/.test(err.message)){ toast(err.message); me = null; save(); render(); } }
-  pollBusy = false;
+/* ----- 상태 확인: 참가자는 약 4초, 진행자는 2.5초마다 ----- */
+let polling = false, nextAt = 0, seen = "", beep = "";
+async function poll(force){
+  if(!me || (polling && !force)) return; polling = true;
+  try{ await api("stwState", null, 1);
+    if(me && !me.host && ST.game !== joined){ joined = ST.game; ed = null; api("stwJoin").catch(() => {}); }
+  }catch(err){ if(me && me.host && /비밀번호/.test(err.message)){ toast(err.message); me = null; localStorage.removeItem(LS); render(); } else if(/배포/.test(err.message)) toast(err.message); }
+  polling = false; nextAt = Date.now() + (me && me.host ? 2500 : 3500 + Math.random() * 1000);
 }
+/* 화면에 보이는 것이 달라졌을 때만 다시 그림 */
+const sig = () => { const s = ws(), k = ST.stage, h = me.host;
+  return JSON.stringify([ST.game, k, ST.start, ST.pausedAt, ST.info, s.phase, SM && [SM.id, SM.open], h && k === "lobby" ? X.people : 0, k === "moum" ? (h ? [X.groups, X.people] : X.g) : 0, k === "final" ? X.groups : 0, h ? Object.values(X.people || {}) : 0]); };
 setInterval(() => {
   if(!me){ stopMusic(); return; }
-  const s = ws(), ph = s.phase + ":" + (W.game || 0) + "-" + (W.round || 0) + ":" + (W.start || 0) + ":" + (W.pausedAt || 0) + ":" + (SM ? SM.id + (SM.open ? "o" : "c") : "");
-  if(ph !== lastPh){ const prev = lastPh; lastPh = ph; render();
-    if(s.phase === "run" && me.host) startMusic(W);
-    if(s.phase === "end"){ stopMusic(); setTimeout(getRank, prev ? 1500 : 0); }
-    if(s.phase === "wait" || s.phase === "pause") stopMusic();
+  if(!document.hidden && Date.now() >= nextAt && !polling) poll();
+  if(!ST) return;
+  const s = ws(), g = sig();
+  /* 질문을 고쳐 쓰는 동안에는 다시 그리지 않음 (한글 입력이 끊기지 않게) */
+  if(g !== seen && ed && ST.stage === "moum" && document.activeElement && document.activeElement.id === "edIn") return;
+  if(ed && ST.stage !== "moum") ed = null;
+  if(g !== seen){ seen = g; render();
+    if(me.host){ if(s.phase === "run") startMusic(ST); else stopMusic(); if(s.phase === "end" && TIMED[ST.stage]){ clearTimeout(poll.w); poll.w = setTimeout(() => { if(TIMED[ST && ST.stage] && ws().phase === "end") loadWall(); }, 3500); } }
     return; }
-  if(me.host){ const pn = $("pNum"); if(pn){ pn.textContent = timerText(s); pn.classList.toggle("hurry", s.phase === "run" && s.left <= 10); }
-    if(s.phase === "ready" && musicOn){ const k = W.start + ":" + s.left; if(beep !== k){ beep = k; tone(660, 0.15, "square", 0.1); } } }
-  else if(s.phase === "ready"){ const st = document.querySelector("#play .wstate"); if(st) st.textContent = `곧 시작! ${s.left}`; }
-  /* 멈춤을 알아채도록 진행 중에도 4초마다 확인 (그 밖에는 진행자 1.5초 · 참가자 2초) */
-  if(++tick % (s.phase === "run" ? 16 : me.host ? 6 : 8) === 0) poll();
-  if(me.host && sortOn && SM && SM.open && tick % 12 === 0) loadSortResult();
+  if(me.host){ const pn = $("pNum"); if(pn){ pn.textContent = timerText(s); pn.classList.toggle("hurry", s.phase === "run" && s.left <= 10); } if($("pCnt")) $("pCnt").textContent = X.n || 0;
+    if(s.phase === "ready" && musicOn && beep !== ST.start + ":" + s.left){ beep = ST.start + ":" + s.left; tone(660, 0.15, "square", 0.1); }
+    if(ST.stage === "sort" && SM && SM.open && Date.now() - (loadSortResult.at || 0) > 3500 && !document.hidden){ loadSortResult.at = Date.now(); loadSortResult(); } }
 }, 250);
 
-/* ----- 시작 ----- */
-(async () => {
-  render();
-  if(me){ try{ await api({ action:me.host ? "teacher" : "state" }); render(); if(ws().phase === "end" || me.host) getRank(); }catch(err){ toast(err.message); if(me.host){ me = null; save(); render(); } } }
-})();
+(async () => { render(); if(me){ await poll(); if(me && !ST) toast("서버에 연결하는 중이에요"); if(ST) render(); } })();
 </script>
 </body>
 </html>
