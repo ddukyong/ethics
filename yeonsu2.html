@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>사진 보고 질문 쏟아내기 · 교사 연수</title>
-<meta name="description" content="Q-메이커스 교사 연수 — 학생들이 본 사진을 보고 질문을 쏟아내는 2라운드 게임">
+<title>자료 보고 질문 쏟아내기 · 교사 연수</title>
+<meta name="description" content="Q-메이커스 교사 연수 — 학생들이 본 자료를 보고 질문을 쏟아내는 2라운드 게임">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Q-메이커스">
-<meta property="og:title" content="사진 보고 질문 쏟아내기 · Q-메이커스 교사 연수">
+<meta property="og:title" content="자료 보고 질문 쏟아내기 · Q-메이커스 교사 연수">
 <meta property="og:description" content="연수 기수를 누르고 이름만 쓰면 들어와 질문을 쏟아내요.">
 <meta property="og:image" content="https://ddukyong.github.io/ethics/og.png?v=2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD02B'/%3E%3Ctext x='32' y='46' font-size='42' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%2316150F'%3EQ%3C/text%3E%3C/svg%3E">
@@ -199,8 +199,8 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 <div id="join" class="wrap" hidden>
   <div class="card">
     <div class="brand"><span class="mark" aria-hidden="true">Q</span><b>Q-메이커스 · 교사 연수</b></div>
-    <h1 class="bh">사진 보고<br>질문 쏟아내기</h1>
-    <p class="hint">학생이 되어 사진을 보고 떠오르는 질문을 쉬지 않고 써요. 라운드마다 다른 사진이 나와요. 학생들이 수업에서 본 바로 그 사진이에요. 라운드 1 <b>5분</b> · 라운드 2 <b>2분</b>, 두 라운드 총합이 가장 많은 분께 상품 🎁</p>
+    <h1 class="bh">자료 보고<br>질문 쏟아내기</h1>
+    <p class="hint">학생이 되어 자료를 보고 떠오르는 질문을 쉬지 않고 써요. 라운드마다 다른 자료이 나와요. 학생들이 1차시에 본 바로 그 자료예요. 라운드 1 <b>5분</b> · 라운드 2 <b>2분</b>, 두 라운드 총합이 가장 많은 분께 상품 🎁</p>
     <div id="noApi" class="notice" hidden style="margin-top:16px">아직 연수용 서버 주소가 들어 있지 않아요. <code>연수_서버/연수_서버_만들기.md</code>를 따라 서버를 배포한 뒤, 주소를 <code>yeonsu2.html</code>의 <code>API_URL</code>에 넣어 주세요.</div>
     <b class="rlab" id="rLab">연수 기수를 눌러 주세요</b>
     <input type="hidden" id="jRoom">
@@ -226,7 +226,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 <div id="qwall" class="ov" hidden></div>
 <div id="talk" class="ov" hidden></div>
 <div id="sortov" class="ov" hidden></div>
-<div id="zoom" hidden><img src="warm1.jpg" alt="사진 크게 보기"></div>
+<div id="zoom" hidden><img src="focus1.png" alt="자료 크게 보기"></div>
 <div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#5F5C54" id="qrBigNote">기수 · 이름만 쓰면 돼요</p></div></div>
 <div id="toast" hidden></div>
 <div id="modal" hidden><div class="mb"><p id="modalMsg" style="margin:0"></p><div class="acts"><button class="ghost" id="modalNo">아니요</button><button class="ghost" id="modalYes" style="background:var(--ink);color:var(--paper)">네</button></div></div></div>
@@ -238,17 +238,17 @@ const API_URL = "https://script.google.com/macros/s/AKfycbzP5jTwlNONBVAIOFRo1W0c
 /* 주소를 넣기 전 시험용: yeonsu2.html?api=웹앱주소 로 열면 그 주소를 씀 (QR에도 함께 들어감) */
 const API_Q = new URLSearchParams(location.search).get("api") || "";
 const API = API_Q || API_URL;
-/* 라운드마다 다른 사진 — 학생 수업(index.html)에서 쓴 사진과 같음 */
+/* 라운드마다 다른 자료 — 1차시 질문 초점(인터뷰, 의료취약지 지도)과 같음 */
 const PIC = {
-  1:{ src:"warm1.jpg", alt:"벽난로 앞에서 강아지를 찍는 사람" },
-  2:{ src:"warm3.jpg", alt:"영화관 무대 위 캐릭터 인형 탈 셋과 사진을 찍는 관객들" }
+  1:{ src:"focus1.png", alt:"위급한 밤, 받아 주는 병원이 없었다. 지역 주민 A 씨와 119 구급대원 D 씨의 인터뷰" },
+  2:{ src:"map.png", alt:"전국 의료취약지 지도. 의료취약지가 붉은색으로 표시됨" }
 };
 const picTag = (R, x) => `<img src="${PIC[R].src}" alt="${PIC[R].alt}"${x || ""}>`;
 const LS = "qm-yeonsu2";
 
 const GUIDE = {
-  1:"<b>사진을 보고</b> 떠오르는 것은 무엇이든 질문으로",
-  2:"<b>새로운 사진</b>을 보고 다시 쏟아내기 — 이번에는 더 빠르게!"
+  1:"<b>자료를 보고</b> 떠오르는 것은 무엇이든 질문으로",
+  2:"<b>새로운 자료</b>을 보고 다시 쏟아내기 — 이번에는 더 빠르게!"
 };
 /* 두 라운드 뒤 연수 나눔 질문 */
 const TALK = [
@@ -258,8 +258,8 @@ const TALK = [
 const WARM_SEC = { 1:300, 2:120 };
 /* 질문 분류하기 기준 — 참가자 화면에 비계로 보여 줌 */
 const CRIT = {
-  o:{ name:"개방형 질문", def:"답이 <em>여러 가지</em>로 나올 수 있어요. 생각·이유·의견·가치를 묻는 질문", clue:"왜 그럴까? · 어떻게 해야 할까? · 만약 ~라면? · ~해도 될까?", ex:"“사람들은 왜 순간을 사진으로 남기려고 할까?”" },
-  c:{ name:"폐쇄형 질문", def:"답이 <em>하나로 정해져</em> 있어요. 예·아니요나 사실 한 가지로 답하는 질문", clue:"누구? · 언제? · 어디? · 몇? · ~인가요?", ex:"“사진 속 강아지는 몇 살일까?”" },
+  o:{ name:"개방형 질문", def:"답이 <em>여러 가지</em>로 나올 수 있어요. 생각·이유·의견·가치를 묻는 질문", clue:"왜 그럴까? · 어떻게 해야 할까? · 만약 ~라면? · ~해도 될까?", ex:"“왜 밤에 갈 수 있는 병원이 지역마다 다를까?”" },
+  c:{ name:"폐쇄형 질문", def:"답이 <em>하나로 정해져</em> 있어요. 예·아니요나 사실 한 가지로 답하는 질문", clue:"누구? · 언제? · 어디? · 몇? · ~인가요?", ex:"“구급대원은 병원 몇 곳에 전화했을까?”" },
   tip:"헷갈리면: 찾아보면 답이 바로 나오나요? → 폐쇄형 · 생각을 말해야 답할 수 있나요? → 개방형. 묻는 말(왜·누구)보다 <b>답이 몇 가지로 나올지</b>를 보고 판단해요."
 };
 
@@ -306,7 +306,7 @@ function ws(){ const w = W || {}, R = w.game ? (w.round || 1) : 1;
   return { phase:"end", R, w }; }
 const live = s => s.phase === "ready" || s.phase === "run" || s.phase === "pause";
 const timerText = s => s.phase === "wait" ? mmss(WARM_SEC[s.R]) : s.phase === "ready" ? `${s.left}…` : s.phase === "end" ? "끝!" : mmss(s.left);
-/* 사진은 그 라운드가 시작돼야 보임 */
+/* 자료는 그 라운드가 시작돼야 보임 */
 const picOn = s => s.phase !== "wait";
 const canR1 = s => s.R === 1 && s.phase === "wait";
 const canR2 = s => (s.R === 1 && s.phase === "end") || (s.R === 2 && s.phase === "wait");
@@ -341,7 +341,7 @@ function drawPlay(){
   const myTotal = rk ? (rk.total.find(x => x.uid === me.uid) || { n:0 }).n : 0;
   const showPic = picOn(s);
   $("play").innerHTML = `<div class="top"><span class="mark" style="width:34px;height:34px;font-size:22px" aria-hidden="true">Q</span><span class="who">${esc(me.name)} <small>${esc(me.room)}기 연수</small></span><button class="ghost" data-act="out">나가기</button></div>
-    <div class="pic">${showPic ? picTag(R, ' data-act="zoom"') : "<p>진행자가 라운드를 시작하면 사진이 나와요</p>"}</div>
+    <div class="pic">${showPic ? picTag(R, ' data-act="zoom"') : "<p>진행자가 라운드를 시작하면 자료가 나와요</p>"}</div>
     <div class="warm"><div class="wround">라운드 ${R} / 2</div>
       <div class="wstate ${s.phase}">${s.phase === "wait" ? "준비" : s.phase === "ready" ? `곧 시작! ${s.left}` : run ? "지금 쏟아내기!" : s.phase === "pause" ? "⏸ 잠깐 멈춤" : last ? "두 라운드 끝!" : "이번 라운드 끝!"}</div>
       <p class="wguide">${s.phase === "pause" ? "진행자가 다시 시작하면 이어서 써요" : R === 1 && s.phase === "wait" ? "한 줄 쓰고 <b>Enter</b> — 맞춤법은 신경 쓰지 않기. 타이머는 앞 화면을 보세요" : GUIDE[R]}</p>
@@ -361,10 +361,10 @@ function drawMine(){ if(!$("wCount")) return; const rk = rankOk(); $("wCount").i
 function drawHost(){
   const s = ws(), R = s.R, rk = rankOk(), last = R === 2 && s.phase === "end", busy = live(s);
   const showPic = picOn(s), r1End = R === 1 && s.phase === "end";
-  const msg = s.phase === "wait" ? (R === 2 ? "새로운 사진으로 라운드 2!" : "곧 시작해요") : s.phase === "ready" ? "준비!" : s.phase === "run" ? "쉴 새 없이 쏟아내기!" : s.phase === "pause" ? "⏸ 잠깐 멈춤 — [계속]을 누르면 이어서" : last ? "두 라운드 끝! 총합 순위" : r1End ? "라운드 1 끝! 다음은 새로운 사진이에요" : "이번 라운드 끝!";
-  $("host").innerHTML = `<div class="pv">${showPic ? picTag(R, ' data-act="zoom"') : `<p>라운드를 시작하면<br>사진이 나와요</p>`}</div>
+  const msg = s.phase === "wait" ? (R === 2 ? "새로운 자료로 라운드 2!" : "곧 시작해요") : s.phase === "ready" ? "준비!" : s.phase === "run" ? "쉴 새 없이 쏟아내기!" : s.phase === "pause" ? "⏸ 잠깐 멈춤 — [계속]을 누르면 이어서" : last ? "두 라운드 끝! 총합 순위" : r1End ? "라운드 1 끝! 다음은 새로운 자료예요" : "이번 라운드 끝!";
+  $("host").innerHTML = `<div class="pv">${showPic ? picTag(R, ' data-act="zoom"') : `<p>라운드를 시작하면<br>자료가 나와요</p>`}</div>
     <div class="pr">
-      <div class="pg"><div class="pgt"><b>사진 보고 질문 쏟아내기 <span class="wround" style="margin:0 0 0 .4em;vertical-align:middle">${esc(me.room)}기</span></b><ol><li>${GUIDE[R]}</li><li>한 줄 쓰고 <b>Enter</b>, 바로 다음 질문!</li><li>라운드 1 <b>5분</b> · 라운드 2 <b>2분</b> — <b>총합</b> 1등에게 상품 🎁</li></ol></div>
+      <div class="pg"><div class="pgt"><b>자료 보고 질문 쏟아내기 <span class="wround" style="margin:0 0 0 .4em;vertical-align:middle">${esc(me.room)}기</span></b><ol><li>${GUIDE[R]}</li><li>한 줄 쓰고 <b>Enter</b>, 바로 다음 질문!</li><li>라운드 1 <b>5분</b> · 라운드 2 <b>2분</b> — <b>총합</b> 1등에게 상품 🎁</li></ol></div>
         <button class="pqr" data-act="qrBig" title="누르면 크게">${qrSvg(joinUrl())}<b>QR로 들어오기</b><span>${esc(me.room)}기 연수</span></button></div>
       <div class="pt"><span class="wround">라운드 ${R} / 2</span><div class="num ${s.phase}${s.phase === "run" && s.left <= 10 ? " hurry" : ""}" id="pNum">${timerText(s)}</div>
         <div class="msg">${msg}</div></div>
@@ -486,10 +486,10 @@ function drawQwall(){
   ov.hidden = false; const cmp = QW.r === 3, list = QW.order, n = cmp ? list[0].length + list[1].length : list.length;
   const fs = cmp ? qwFs(Math.max(list[0].length, list[1].length) * 2) * .85 : qwFs(n);
   const empty = '<p class="qwempty">아직 올라온 질문이 없어요. [순위]를 눌러 새로 불러와 보세요.</p>';
-  const body = cmp ? `<div class="qwcmp" style="--fs:${fs}vh">${[["라운드 1 · 강아지 사진", "5분"], ["라운드 2 · 영화관 사진", "2분"]].map(([h, sub], k) =>
+  const body = cmp ? `<div class="qwcmp" style="--fs:${fs}vh">${[["라운드 1 · 인터뷰", "5분"], ["라운드 2 · 의료취약지 지도", "2분"]].map(([h, sub], k) =>
       `<section class="qwcol c${k}"><h3>${h} <span>${list[k].length}개</span><small>${sub}</small></h3><div class="qwgrid">${qwCards(list[k], k * 2) || '<p class="qwempty">아직 없어요</p>'}</div></section>`).join('<div class="qwarrow" aria-hidden="true">➜</div>')}</div>`
     : `<div class="qwgrid" style="--fs:${fs}vh">${qwCards(list, 0) || empty}</div>`;
-  ov.innerHTML = `<div class="qwtop"><b>${cmp ? "두 사진에서 쏟아낸 질문" : QW.r ? `라운드 ${QW.r}에 쏟아낸 질문` : "두 라운드 동안 쏟아낸 질문"} <span>${n}개</span></b>
+  ov.innerHTML = `<div class="qwtop"><b>${cmp ? "두 자료에서 쏟아낸 질문" : QW.r ? `라운드 ${QW.r}에 쏟아낸 질문` : "두 라운드 동안 쏟아낸 질문"} <span>${n}개</span></b>
       <div class="qwtabs">${[[3, "↔ 1·2 나란히"], [1, "라운드 1"], [2, "라운드 2"], [0, "전체"]].map(([r, t]) => `<button data-act="qwRound" data-id="${r}" aria-pressed="${QW.r === r}">${t}</button>`).join("")}</div>
       <button data-act="qwShuffle">🔀 다시 섞기</button><button data-act="qwClose">닫기 ✕</button></div>
     ${body}`;
