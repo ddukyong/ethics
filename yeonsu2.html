@@ -16,7 +16,8 @@
 <meta property="og:image:alt" content="질문중심수업 선도교원 연수. 보고, 생각하고, 질문하기">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://ddukyong.github.io/ethics/og_yeonsu.png?v=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD02B'/%3E%3Ctext x='32' y='46' font-size='42' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%2316150F'%3E%3F%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F4FE0'/%3E%3Cpath d='M21 25a11 11 0 1 1 16.5 9.7q-5.5 3.300-5.5 7.300' fill='none' stroke='%23fff' stroke-width='7.5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='52' r='4.6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icon_yeonsu.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -260,7 +261,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .hinfo p{margin:0;font-size:clamp(16px,3.2vh,38px);line-height:1.55} .hinfo .hside .src{font-size:clamp(12px,2vh,22px);line-height:1.45;color:var(--muted)} .hinfo .src a{color:inherit}
 .lob{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3vw;align-items:center;justify-content:center;height:100%}
 .lob .q svg{width:min(58vh,40vw);height:min(58vh,40vw);display:block;background:#fff;border-radius:1.6vh}
-.lob .ms{display:grid;grid-template-columns:repeat(3,1fr);gap:1vh 1vw;margin-top:2vh} .lob .ms div{border:2px solid var(--hair);border-radius:1.4vh;padding:1.2vh;text-align:center;font-size:clamp(14px,2.8vh,32px);background:var(--paper)} .lob .ms b{display:block}
+.lob .ms{display:grid;grid-template-columns:repeat(3,1fr);gap:1vh 1vw;margin-top:2vh} .lob .ms div{border:2px solid var(--hair);border-radius:1.4vh;padding:1.2vh;text-align:center;font-size:clamp(14px,2.8vh,32px);background:var(--paper)} .lob .ms b{display:block} .lob .ms small{font-weight:500;color:var(--muted);font-size:.8em} .lob .ms p{margin:.4vh 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:.2vh .7em;font-size:clamp(13px,2.3vh,26px);line-height:1.35} .lob .ms span{white-space:nowrap}
 .gb{min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.4vh 1.2vw;align-content:start}
 .gb.c1{grid-template-columns:minmax(0,1fr)} .gb.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .gb section{border:2.5px solid var(--ink);border-radius:1.6vh;background:var(--paper);padding:1.4vh 1.2vw;font-size:clamp(14px,2.7vh,32px);line-height:1.4}
@@ -345,7 +346,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 let me = null, ST = null, skew = 0, X = {};             /* ST: 단계 상태, X: 상태와 함께 온 것(사람 수, 글 수, 모둠) */
 let SM = null, SI = { id:"", items:[] }, SR = null, SA = {}, sortBusy = false;
-let MY = { key:"", list:[] }, WL = { key:"", items:null, busy:false }, secs = {}, joined = 0;
+let MY = { key:"", list:[] }, WL = { key:"", items:null, busy:false }, secs = {}, joined = 0, leaving = null;
 let ed = null;                                           /* 모둠 화면에서 고치고 있는 질문 { id, text } */
 try{ me = JSON.parse(localStorage.getItem(LS)); }catch(e){}
 let old = me || {}; if(me && (!me.name || me.room == null || me.out)) me = null;
@@ -368,7 +369,7 @@ async function api(action, payload, tries){
   if(d.now) skew = d.now - Date.now();
   if(d.st) ST = d.st;
   if(d.sort !== undefined) SM = d.sort;
-  ["people","n","groups","g"].forEach(k => { if(d[k] !== undefined && (action === "stwState" || action === "stwMoum")) X[k] = d[k]; });
+  ["people","names","n","groups","g"].forEach(k => { if(d[k] !== undefined && (action === "stwState" || action === "stwMoum")) X[k] = d[k]; });
   return d;
 }
 function toast(msg, info){ const t = $("toast"); t.textContent = msg; t.className = info ? "info" : ""; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3800); }
@@ -403,7 +404,7 @@ $("join").addEventListener("click", e => { const b = e.target.closest("button");
 async function joinPlay(){
   const name = $("jName").value.trim();
   if(jr === "") return toast("연수 기수를 눌러 주세요"); if(!jm) return toast("우리 모둠을 눌러 주세요"); if(!name) return toast("이름을 써 주세요");
-  $("jGo").disabled = true; me = { uid:old.uid && !old.host ? old.uid : newUid(), room:jr, moum:jm, name };
+  $("jGo").disabled = true; if(leaving) await leaving; me = { uid:old.uid && !old.host ? old.uid : newUid(), room:jr, moum:jm, name };
   try{ await api("stwJoin"); joined = ST.game; save(); old = me; await poll(); render(); }catch(err){ me = null; render(); toast(err.message); }
   $("jGo").disabled = false;
 }
@@ -432,7 +433,7 @@ const mineHtml = () => MY.list.slice().reverse().map(t => `<li>${esc(t)}</li>`).
 function drawPlay(){
   const k = ST.stage, s = ws(), T = TIMED[k], top = `<div class="top"><span class="who">${esc(me.name)} <small>${me.room}기 · ${me.moum}모둠</small></span><button class="ghost" data-act="out">나가기</button></div>`;
   let h = "";
-  if(k === "lobby") h = `<div class="warm"><div class="wstate">들어왔어요!</div><p class="wguide">진행자가 시작하면 화면이 바뀌어요.</p></div>`;
+  if(k === "lobby") h = `<div class="warm"><div class="wstate">들어왔어요!</div><p class="wguide">진행자가 시작하면 화면이 바뀌어요.</p><p class="wguide">모둠을 잘못 골랐으면 오른쪽 위 [나가기]를 누르고 다시 들어와 주세요.</p></div>`;
   if(T){
     loadMine(k); const run = s.phase === "run", typed = $("wIn") ? $("wIn").value : "";
     h = `<div class="warm ${k}"><div class="sttl">${T.t}</div>
@@ -573,7 +574,7 @@ function drawHost(){
   let main = "", foot = "";
   if(k === "lobby"){
     main = `<div class="lob"><div class="q">${qrSvg(joinUrl())}</div><div><div class="hh">See · Think · Wonder <span>${me.room}기</span></div><p style="font-size:clamp(15px,3vh,34px);margin:1vh 0 0">QR을 찍고 우리 모둠과 이름을 넣어 주세요.<br><small style="color:var(--muted)">${esc(joinUrl().replace(/^https?:\/\//, "").replace(/&api=.*/, ""))}</small></p>
-      <div class="ms">${Array.from({ length:MOUMS }, (_, i) => `<div><b>${i + 1}모둠</b>${(X.people || {})[i + 1] || 0}명</div>`).join("")}</div></div></div>`; foot = nextB();
+      <div class="ms">${Array.from({ length:MOUMS }, (_, i) => `<div><b>${i + 1}모둠 <small>${(X.people || {})[i + 1] || 0}명</small></b><p>${((X.names || {})[i + 1] || []).filter(Boolean).map(n => `<span>${esc(n)}</span>`).join("")}</p></div>`).join("")}</div></div></div>`; foot = nextB();
   }
   if(T){
     const key = `${ST.game}-${k}`, wall = s.phase === "end" || (wallOn && !live(s.phase));
@@ -640,6 +641,7 @@ document.addEventListener("click", async e => {
   if(act === "add") return add();
   if(act === "zoom"){ const im = $("zoom").querySelector("img"); im.src = b.getAttribute("src"); im.alt = b.alt; $("zoom").hidden = false; return; }
   if(act === "out"){ if(!(await ask(me.host ? "진행자 화면을 닫을까요?" : "나갈까요? 다시 들어오면 이어서 할 수 있어요."))) return;
+    if(!me.host) leaving = api("stwLeave", null, 2).catch(() => {});
     stopMusic(); old = me.host ? { room:me.room } : { ...me, out:1 }; me = null; ST = null; X = {}; ed = null; SI = { id:"", items:[] }; MY = { key:"", list:[] }; localStorage.setItem(LS, JSON.stringify({ ...old, out:1 })); jr = jm = null; $("jKey").value = ""; render(); return; }
   /* 참가자 모둠 화면 */
   if(act === "ed"){ const x = X.g.items.find(i => i.id === id); ed = { id, text:X.g.edit[id] || x.t }; render(); $("edIn").focus(); return; }
@@ -713,7 +715,7 @@ async function poll(force){
 }
 /* 화면에 보이는 것이 달라졌을 때만 다시 그림 */
 const sig = () => { const s = ws(), k = ST.stage, h = me.host;
-  return JSON.stringify([ST.game, k, ST.start, ST.pausedAt, ST.info, s.phase, SM && [SM.id, SM.open], h && k === "lobby" ? X.people : 0, k === "moum" ? (h ? [X.groups, X.people] : X.g) : 0, k === "final" ? X.groups : 0, h ? Object.values(X.people || {}) : 0]); };
+  return JSON.stringify([ST.game, k, ST.start, ST.pausedAt, ST.info, s.phase, SM && [SM.id, SM.open], h && k === "lobby" ? [X.people, X.names] : 0, k === "moum" ? (h ? [X.groups, X.people] : X.g) : 0, k === "final" ? X.groups : 0, h ? Object.values(X.people || {}) : 0]); };
 setInterval(() => {
   if(!me){ stopMusic(); return; }
   if(!document.hidden && Date.now() >= nextAt && !polling) poll();

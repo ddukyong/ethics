@@ -246,7 +246,7 @@ function stw_(p, room){
     /* 화면마다 몇 초에 한 번 부르는 상태 확인 */
     case "stwState": {
       if(host){
-        const more = { people:stwPeople_(room, st0.game) };
+        const more = stwPeople_(room, st0.game);
         if(STW_SEC[st0.stage]) more.n = stwItems_(room, st0.game, st0.stage).length;
         if(st0.stage === "moum" || st0.stage === "final") more.groups = stwGroups_(room, st0.game);
         return reply(st0, more);
@@ -259,7 +259,13 @@ function stw_(p, room){
 
     case "stwJoin": {
       const who = stwWho_(p), k = "ywp:" + room + ":" + st0.game;
-      locked(() => { const all = JSON.parse(cache.get(k) || "{}"); all[who.uid] = who.moum; cache.put(k, JSON.stringify(all), CACHE_SEC); });
+      locked(() => { const all = JSON.parse(cache.get(k) || "{}"); all[who.uid] = [who.moum, who.name]; cache.put(k, JSON.stringify(all), CACHE_SEC); });
+      return reply(st0);
+    }
+    /* 참가자가 나가면 들어온 사람 명단에서 뺌 (올린 글은 그대로 둠) */
+    case "stwLeave": {
+      const who = stwWho_(p), k = "ywp:" + room + ":" + st0.game;
+      locked(() => { const all = JSON.parse(cache.get(k) || "{}"); if(!all[who.uid]) return; delete all[who.uid]; cache.put(k, JSON.stringify(all), CACHE_SEC); });
       return reply(st0);
     }
 
@@ -420,9 +426,15 @@ function stwLoad_(room, game, stage, moums){
 }
 const stwOf_ = (room, game, stage, m) => stwLoad_(room, game, stage, [m])[m];
 function stwItems_(room, game, stage){ const o = stwLoad_(room, game, stage, stwRange_()); return stwRange_().reduce((a, m) => a.concat(o[m]), []); }
+/* 모둠별 들어온 인원과 이름 (진행자 화면에만 보냄) */
 function stwPeople_(room, game){
-  const all = JSON.parse(CacheService.getScriptCache().get("ywp:" + room + ":" + game) || "{}"), n = {};
-  Object.keys(all).forEach(u => { n[all[u]] = (n[all[u]] || 0) + 1; }); return n;
+  const all = JSON.parse(CacheService.getScriptCache().get("ywp:" + room + ":" + game) || "{}"), people = {}, names = {};
+  Object.keys(all).forEach(u => {
+    const [m, nm] = [].concat(all[u]);
+    people[m] = (people[m] || 0) + 1;
+    (names[m] = names[m] || []).push(nm || "");
+  });
+  return { people, names };
 }
 function stwGRow_(sh, room, game, m){
   if(sh && sh.getLastRow() >= 2){ const v = sh.getRange(2, 2, sh.getLastRow() - 1, 3).getValues();
