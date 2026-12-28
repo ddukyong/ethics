@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>See · Think · Wonder 질문 만들기 · 교사 연수</title>
-<meta name="description" content="Q-메이커스 교사 연수: 사진 한 장을 보고, 생각하고, 궁금해하며 탐구 질문을 만들어요.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD02B'/%3E%3Ctext x='32' y='46' font-size='42' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%2316150F'%3EQ%3C/text%3E%3C/svg%3E">
+<title>See · Think · Wonder 질문 만들기 · 질문중심수업 선도교원 연수</title>
+<meta name="description" content="질문중심수업 선도교원 연수: 사진 한 장을 보고, 생각하고, 궁금해하며 탐구 질문을 만들어요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FFD02B'/%3E%3Ctext x='32' y='46' font-size='42' font-family='Arial Black,Arial' font-weight='900' text-anchor='middle' fill='%2316150F'%3E%3F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ button:disabled{opacity:.4;cursor:default}
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
 .card{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:24px 22px}
 .brand{display:flex;align-items:center;gap:12px;margin-bottom:14px}
-.brand b{font-size:15px;color:var(--muted);font-weight:500}
+.brand b{font-size:17px;color:var(--ink);font-weight:700}
 .bh{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:30px;line-height:1.25}
 label{display:block;font-weight:700;margin:16px 0 6px}
 .hint{color:var(--muted);font-size:14.5px;margin:6px 0 0}
@@ -265,7 +265,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 
 <div id="join" class="wrap" hidden>
   <div class="card">
-    <div class="brand"><span class="mark" aria-hidden="true">Q</span><b>Q-메이커스 · 교사 연수</b></div>
+    <div class="brand"><b>질문중심수업 선도교원 연수</b></div>
     <h1 class="bh">See · Think · Wonder<br>질문 만들기</h1>
     <p class="hint">학생이 되어 사진 한 장을 보고, 생각하고, 궁금한 것을 질문으로 써요. 그다음 모둠이 함께 탐구 질문을 골라요.</p>
     <b class="rlab" id="rLab">연수 기수를 눌러 주세요</b>
@@ -418,7 +418,7 @@ const infoCards = n => INFO.slice(0, n).map((c, i) => ({ c, i })).reverse().map(
 const mineHtml = () => MY.list.slice().reverse().map(t => `<li>${esc(t)}</li>`).join("");
 
 function drawPlay(){
-  const k = ST.stage, s = ws(), T = TIMED[k], top = `<div class="top"><span class="mark" style="width:34px;height:34px;font-size:22px" aria-hidden="true">Q</span><span class="who">${esc(me.name)} <small>${me.room}기 · ${me.moum}모둠</small></span><button class="ghost" data-act="out">나가기</button></div>`;
+  const k = ST.stage, s = ws(), T = TIMED[k], top = `<div class="top"><span class="who">${esc(me.name)} <small>${me.room}기 · ${me.moum}모둠</small></span><button class="ghost" data-act="out">나가기</button></div>`;
   let h = "";
   if(k === "lobby") h = `<div class="warm"><div class="wstate">들어왔어요!</div><p class="wguide">진행자가 시작하면 화면이 바뀌어요.</p></div>`;
   if(T){
