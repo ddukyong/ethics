@@ -251,10 +251,28 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 /* 진행자 */
 .hrow{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)} .hrow.qr{grid-template-columns:minmax(0,1fr) min(31vh,21vw);gap:1.4vw}
 .hcol{min-width:0;min-height:0;display:flex;flex-direction:column;gap:1.4vh} .hcol>.hview{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
-.hqr{text-align:center;min-height:0;overflow:auto} .hqr button{width:100%;margin:0;padding:1vh;background:#fff;border:1.5px solid var(--hair);border-radius:1.2vh;display:block} .hqr svg{display:block;width:100%;height:auto} .tops{margin-top:1.6vh;text-align:left;background:var(--paper);border:2px solid var(--c,#BFE4FF);border-radius:1.2vh;overflow:hidden;--c:#BFE4FF} .tops.see{--c:#FFDF4A} .tops.think{--c:#A9EBC3} .tops.wonder{--c:#FFB3DA}
-.tops>b{display:block;background:var(--c);color:#0B2A6B;padding:.8vh .8vw;font-weight:800;font-size:clamp(14px,2.5vh,26px);line-height:1.25} .tops>b span{font-weight:700;font-size:.8em;white-space:nowrap} .tops ol{margin:0;padding:.4vh .8vw .8vh;list-style:none}
-.tops li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 .6em;align-items:center;padding:.7vh 0;font-size:clamp(14px,2.5vh,26px);line-height:1.25} .tops li+li{border-top:1px solid var(--hair)} .tops li span{font-weight:700;overflow-wrap:anywhere} .tops li small{margin-left:.4em;font-size:.72em;font-weight:500;color:var(--muted);white-space:nowrap}
-.tops i{font-style:normal;font-weight:800;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;font-size:.85em;color:#0B2A6B;background:#FFD02B} .tops i.r2{background:#D9DEE6} .tops i.r3{background:#EBC09A} .tops em{grid-column:2/4;font-style:normal;font-size:.66em;color:var(--muted)} .hqr .tops p{padding:0 .8vw .8vh;margin:0;font-weight:500;font-size:clamp(12px,1.9vh,18px);color:var(--muted)}
+.hqr{text-align:center;min-height:0;overflow:auto} .hqr button{width:100%;margin:0;padding:1vh;background:#fff;border:1.5px solid var(--hair);border-radius:1.2vh;display:block} .hqr svg{display:block;width:100%;height:auto} .hqr button.tops{padding:0;margin-top:1.6vh;text-align:left;background:var(--paper);border:3px solid #F2B705;border-radius:1.4vh;overflow:hidden;box-shadow:0 3px 14px rgba(242,183,5,.35);font-weight:400} .tops{--c:#BFE4FF} .tops.see{--c:#FFDF4A} .tops.think{--c:#A9EBC3} .tops.wonder{--c:#FFB3DA}
+.tops>b{display:block;background:var(--c);color:#0B2A6B;padding:.8vh .8vw;font-weight:800;font-size:clamp(14px,2.5vh,26px);line-height:1.25} .tops>b span{font-weight:700;font-size:.8em;white-space:nowrap} .tops .ol{display:block;padding:.4vh .7vw .8vh}
+.tops .li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 .5em;align-items:center;padding:.7vh 0;font-size:clamp(14px,2.5vh,26px);line-height:1.25;color:#0B2A6B} .tops .li+.li{border-top:1px solid var(--hair)} .tops .li>span{font-weight:700;overflow-wrap:anywhere} .tops .li>b{font-weight:800} .tops small{margin-left:.4em;font-size:.72em;font-weight:500;color:var(--muted);white-space:nowrap}
+.tops i{position:relative;font-style:normal;display:block;width:2em} .tops i svg{display:block;width:100%;height:auto} .tops i .gem{display:none} .tops i u{position:absolute;left:0;right:0;bottom:.12em;text-align:center;text-decoration:none;font-weight:800;font-size:.72em;line-height:1;color:#0B2A6B} .tops i .band{display:none} .tops .r1{font-size:clamp(16px,2.9vh,30px)}
+.tops em{grid-column:2/4;font-style:normal;font-size:.62em;color:var(--muted)} .tops .more{display:block;padding:0 .8vw .8vh;font-size:clamp(12px,1.9vh,18px);color:var(--muted)}
+.crown{fill:#FFC81E;stroke:#B97A00;stroke-width:1.2;stroke-linejoin:round} .crown.c2{fill:#D5DDE8;stroke:#7E8CA0} .crown.c3{fill:#E9A66C;stroke:#9A5B24} .crown .band{fill-opacity:.75} .crown .gem{fill:#FF5C9E;stroke:#fff}
+/* 시상대 */
+#pod{position:fixed;inset:0;z-index:55;overflow:hidden;background:radial-gradient(circle at 50% 46%,#1D4BA8 0,#0B2A6B 48%,#061A45 100%);color:#fff;cursor:pointer;animation:podIn .3s ease both}
+#pod .ray{position:absolute;left:50%;top:44%;width:240vmax;height:240vmax;margin:-120vmax;background:repeating-conic-gradient(rgba(255,214,74,.16) 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 46%);mask:radial-gradient(circle,#000 0,transparent 46%);animation:spin 60s linear infinite} #pod.total .ray{background:repeating-conic-gradient(rgba(255,214,74,.3) 0 9deg,transparent 9deg 18deg)}
+#pod .pin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:3vh 3vw 2.4vh}
+#pod h2{margin:0;text-align:center;font-weight:800;letter-spacing:-.02em;font-size:clamp(26px,min(6.4vh,5vw),76px);line-height:1.2;text-shadow:0 3px 16px rgba(0,0,0,.35)} #pod h2 mark{background:var(--c);color:#0B2A6B;border-radius:1.2vh;padding:0 .35em} #pod.see{--c:#FFDF4A} #pod.think{--c:#A9EBC3} #pod.wonder{--c:#FFB3DA} #pod.total h2{color:#FFE27A;font-size:clamp(24px,min(5.4vh,5vw),66px)}
+.pds{flex:1;min-height:0;width:min(158vh,92vw);display:flex;align-items:flex-end;justify-content:center;gap:1.2vw;margin:1vh 0 2vh;cursor:default}
+.pd{flex:1 1 0;max-width:34%;display:flex;flex-direction:column;animation:rise .7s cubic-bezier(.2,1.3,.4,1) both} .pd.p3{animation-delay:.25s} .pd.p2{animation-delay:.75s} .pd.p1{animation-delay:1.3s}
+.pd .who{display:flex;flex-direction:column;align-items:center;gap:.5vh;padding-bottom:1.2vh;text-align:center} .pd .crown{width:min(9vh,10vw);height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.4))} .pd.p1 .crown{width:min(16vh,15vw);animation:bob 1.8s ease-in-out 2.1s infinite;filter:drop-shadow(0 0 22px rgba(255,208,43,.85))}
+.pd .nm{max-width:100%;font-weight:800;font-size:clamp(18px,min(4.4vh,3.4vw),54px);line-height:1.15;overflow-wrap:anywhere;text-shadow:0 2px 10px rgba(0,0,0,.4)} .pd.p1 .nm{font-size:clamp(22px,min(6.4vh,4.6vw),78px);color:#FFE27A} .pd.two .nm{font-size:clamp(16px,min(4.2vh,2.9vw),50px)} .pd.p1.two .nm{font-size:clamp(18px,min(5vh,3.2vw),60px)} .pd.many .nm{font-size:clamp(15px,min(3.6vh,2.5vw),42px)} .pd.p1.many .crown{width:min(11vh,12vw)} .pd.p1.many .bl{height:29vh} .pd .nm small{font-size:.5em;font-weight:700;color:#D6E6FA;white-space:nowrap} .pd .nm.x{font-weight:700;opacity:.85}
+.pd .bl{border-radius:1.4vh 1.4vh 0 0;color:#0B2A6B;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3vh;box-shadow:inset 0 .7vh 0 rgba(255,255,255,.55),0 0 40px rgba(0,0,0,.25);line-height:1.1;position:relative} .pd.p1 .bl{height:36vh;background:linear-gradient(#FFE27A,#F5B400)} .pd.p2 .bl{height:27vh;background:linear-gradient(#F3F6FA,#AFBCCD)} .pd.p3 .bl{height:20vh;background:linear-gradient(#F6C79C,#CC8445)}
+.pd .bl b{font-weight:800;font-size:clamp(26px,7vh,84px);line-height:1} .pd.p1 .bl b{font-size:clamp(34px,10vh,120px)} .pd .bl span{font-weight:800;font-size:clamp(17px,4vh,48px)} .pd .bl em{display:none;font-style:normal}
+#pod.total .bl em{display:block;font-weight:700;font-size:clamp(11px,1.9vh,20px);line-height:1.25}
+#pod .px{position:relative;width:auto;margin:0;padding:1.2vh 2.4vw;border:0;border-radius:999px;background:#fff;color:#0B2A6B;font-weight:800;font-size:clamp(16px,2.7vh,28px)}
+#pod .st{position:absolute;font-style:normal;color:#FFE27A;animation:twk 2.4s ease-in-out infinite} #pod .cf{position:absolute;top:-6vh;border-radius:2px;animation:fall 4s linear infinite}
+@keyframes podIn{from{opacity:0}} @keyframes spin{to{transform:rotate(360deg)}} @keyframes rise{from{opacity:0;transform:translateY(40vh)}} @keyframes bob{50%{transform:translateY(-1.2vh) rotate(-3deg)}} @keyframes twk{0%,100%{opacity:.1;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}} @keyframes fall{to{transform:translate(var(--dx),112vh) rotate(720deg)}}
+@media (prefers-reduced-motion:reduce){ #pod,#pod *{animation:none!important} #pod .cf{top:auto;bottom:70vh} }
 .hqr p{margin:.6vh 0 0;font-size:clamp(13px,2.6vh,28px);line-height:1.35;font-weight:700}
 @media (min-width:761px){ .hrow.qr~.hfoot .qs{display:none} }
 #host{display:flex;flex-direction:column;gap:1.4vh;padding:1.6vh 1.8vw}
@@ -305,7 +323,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .gb p{margin:0;color:var(--muted)}
 .hsort{min-height:0;display:flex;flex-direction:column;gap:1.2vh}
 .hsort .sgrid{color:#0B2A6B}
-@media (max-width:760px){ .hall{grid-template-columns:minmax(0,1fr)} .hmain,.hmain.wide,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .hrow.qr{grid-template-columns:minmax(0,1fr)} .hqr>button,.hqr>.rn{display:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){ .hall{grid-template-columns:minmax(0,1fr)} .hmain,.hmain.wide,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .hrow.qr{grid-template-columns:minmax(0,1fr)} .hqr>[data-act=qrBig],.hqr>.rn{display:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -344,6 +362,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 <div id="kitBox" hidden><div class="kb" role="dialog" aria-label="질문 초점 바꾸기"><h1 class="bh">질문 초점 바꾸기</h1><p class="hint">이 기수에만 쓰여요. 활동을 시작하기 전에 바꿔 주세요. 앞 화면에 비치고 있으면 참가자에게 사진이 미리 보여요.</p>
   <div id="kitBody"></div><input type="file" id="kitFile" accept="image/*" hidden>
   <div class="kfoot"><span id="kitMsg" role="status"></span><button type="button" class="ghost" data-k="reset">모두 기본 자료로</button><button type="button" class="ghost" data-k="close">닫기</button><button type="button" class="primary" data-k="save">저장하기</button></div></div></div>
+<div id="pod" role="dialog" aria-label="글을 많이 쓴 사람" hidden></div>
 <div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#46597A" id="qrBigNote"></p></div></div>
 <div id="toast" hidden></div>
 <div id="modal" hidden><div class="mb"><p id="modalMsg" style="margin:0;white-space:pre-line"></p><div class="acts"><button class="ghost" id="modalNo">아니요</button><button class="ghost" id="modalYes" style="background:var(--ink);color:var(--paper)">네</button></div></div></div>
@@ -750,19 +769,41 @@ async function loadWall(){
   try{ const [d] = await Promise.all([api("stwWall", { stage:k }), loadTop()]); WL.key = key; WL.items = shuffle(d.items); X.n = d.items.length; }catch(err){ toast(err.message); }
   WL.busy = false; if(ST.stage === k) render();
 }
-/* 글을 많이 쓴 사람 3위까지 — 포스트잇을 볼 때 QR 아래에. 글이 같으면 같은 순위 */
+/* 글을 많이 쓴 사람 3위까지 — 끝나면 시상대가 한 번 크게 뜨고, 닫으면 QR 아래에 작게 남음. 글이 같으면 같은 순위 */
 let TOP = null;
 async function loadTop(){ try{ const d = await api("stwTop"); TOP = { game:d.st.game, ...d.top }; }catch(e){ TOP = null; } }
+const topOf = k => TOP && ST && TOP.game === ST.game ? TOP[k] || [] : [], topName = k => k === "total" ? "세 단계 합계" : TIMED[k].t;
+const CROWN = c => `<svg class="crown c${c}" viewBox="0 0 64 48" aria-hidden="true"><path d="M6 40 2 12l16 11L32 3l14 20 16-11-4 28z"/><path class="band" d="M6 40h52v6H6z"/><circle cx="2.8" cy="11" r="2.8"/><circle cx="32" cy="3.6" r="3.6"/><circle cx="61.2" cy="11" r="2.8"/><path class="gem" d="m32 25 5 6-5 6-5-6z"/></svg>`;
 function topHtml(k){
-  const L = TOP && TOP.game === ST.game ? TOP[k] || [] : [], max = 6; if(!L.length) return "";
-  return `<div class="tops ${k}"><b>${k === "total" ? "세 단계 합계" : TIMED[k].t} <span>많이 쓴 사람</span></b><ol>${L.slice(0, max).map(x => `<li><i class="r${x.r}">${x.r}</i><span>${esc(x.nm)}<small>${x.m}모둠</small></span><b>${x.n}개</b>${x.by ? `<em>See ${x.by[0]} · Think ${x.by[1]} · Wonder ${x.by[2]}</em>` : ""}</li>`).join("")}</ol>${L.length > max ? `<p>같은 순위 ${L.length - max}명 더 있어요</p>` : ""}</div>`;
+  const L = topOf(k), max = 6; if(!L.length || !podSeen(k)) return "";
+  return `<button class="tops ${k}" data-act="pod" data-id="${k}" aria-label="${topName(k)} 순위 크게 보기"><b>${topName(k)} <span>많이 쓴 사람</span></b><span class="ol">${L.slice(0, max).map(x => `<span class="li r${x.r}"><i>${CROWN(x.r)}<u>${x.r}</u></i><span>${esc(x.nm)}<small>${x.m}모둠</small></span><b>${x.n}개</b>${x.by ? `<em>See ${x.by[0]} · Think ${x.by[1]} · Wonder ${x.by[2]}</em>` : ""}</span>`).join("")}</span>${L.length > max ? `<span class="more">같은 순위 ${L.length - max}명 더 있어요</span>` : ""}</button>`;
 }
+/* 이미 띄운 시상대는 다시 저절로 뜨지 않음. 시간을 더 주면(start가 바뀌면) 새로 띄움 */
+const PODS = new Set(JSON.parse(sessionStorage.getItem(LS + "-pod") || "[]"));
+const podKey = k => [me.room, ST.game, k, ST.start].join("-"), podSeen = k => PODS.has(podKey(k));
+function autoPod(k){
+  if(!me || !me.host || !ST || ws().phase !== "end" || podSeen(k) || !TOP) return;
+  PODS.add(podKey(k)); try{ sessionStorage.setItem(LS + "-pod", JSON.stringify([...PODS].slice(-60))); }catch(e){}
+  if(topOf(k).length) openPod(k); render();
+}
+function openPod(k){
+  const L = topOf(k); if(!L.length) return; const total = k === "total", max = 4;
+  const step = r => { const g = L.filter(x => x.r === r); if(!g.length) return L.some(x => x.r > 1) ? '<div class="pd"></div>' : "";
+    return `<div class="pd p${r}${g.length > 2 ? " many" : g.length > 1 ? " two" : ""}"><div class="who">${CROWN(r)}${g.slice(0, max).map(x => `<div class="nm">${esc(x.nm)} <small>${x.m}모둠</small></div>`).join("")}${g.length > max ? `<div class="nm x">그리고 ${g.length - max}명 더</div>` : ""}</div>
+      <div class="bl"><b>${r}</b><span>${g[0].n}개</span>${g.length === 1 && g[0].by ? `<em>See ${g[0].by[0]} · Think ${g[0].by[1]} · Wonder ${g[0].by[2]}</em>` : ""}</div></div>`; };
+  const bits = total ? Array.from({ length:90 }, (_, i) => `<i class="cf" style="left:${Math.random() * 100}%;background:${["#FFD02B","#FF7DB8","#7ED8A6","#6CC4FF","#FFFFFF"][i % 5]};width:${8 + Math.random() * 8}px;height:${10 + Math.random() * 12}px;animation-duration:${3.2 + Math.random() * 3}s;animation-delay:${-Math.random() * 6}s;--dx:${(Math.random() * 24 - 12).toFixed(1)}vw"></i>`).join("")
+    : Array.from({ length:16 }, (_, i) => `<i class="st" style="left:${4 + Math.random() * 92}%;top:${4 + Math.random() * 70}%;font-size:${(1.6 + Math.random() * 3.2).toFixed(1)}vh;animation-delay:${(-Math.random() * 2.4).toFixed(2)}s">✦</i>`).join("");
+  $("pod").className = k; $("pod").dataset.at = ST.stage + ST.start;
+  $("pod").innerHTML = `<div class="ray"></div>${bits}<div class="pin"><h2>${total ? "See · Think · Wonder<br>" : `<mark>${topName(k)}</mark> `}가장 많이 쓴 사람</h2><div class="pds">${step(2)}${step(1)}${step(3)}</div><button type="button" class="px">닫고 포스트잇 보기</button></div>`;
+  $("pod").hidden = false;
+}
+const closePod = () => { $("pod").hidden = true; $("pod").innerHTML = ""; };
 /* Wonder가 끝난 뒤 See·Think·Wonder 전체를 세 칸으로 나란히 */
 let ALL = null;
 async function loadAll(){
   try{ const [d] = await Promise.all([Promise.all(Object.keys(TIMED).map(k => api("stwWall", { stage:k }))), loadTop()]); ALL = {}; d.forEach(x => ALL[x.stage] = x.items); }
   catch(err){ ALL = null; toast(err.message); }
-  render();
+  render(); if(ALL) autoPod("total");
 }
 /* 세 칸의 글이 화면에 다 들어오는 가장 큰 글자로. 너무 많으면 칸마다 따로 넘겨 봄 */
 function fitAll(){
@@ -832,6 +873,7 @@ function drawHost(){
     <div class="hview">${main}</div></div>${qr ? `<div class="hqr"><button data-act="qrBig" aria-label="QR 크게 보기">${qrSvg(joinUrl())}</button><p class="rn">${me.room}기 · ${N}명</p>${tops}</div>` : ""}</div>
     <div class="hfoot">${B("qrBig", "QR", "s qs")}<span class="hn qs" style="font-size:clamp(11px,1.8vh,18px);color:var(--muted)">${me.room}기 · ${N}명</span><span class="sp"></span>${foot}<span class="sp"></span>${B("music", musicOn ? "🔊" : "🔇", "s")}${B("new", "처음부터 새로", "s")}${B("out", "나가기", "s")}</div>`;
   document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb").forEach((e, i) => e.scrollTop = sc[i] || 0);
+  if(!$("pod").hidden && $("pod").dataset.at !== k + ST.start) closePod();
   fitFocus(); fitAll();
 }
 
@@ -898,6 +940,7 @@ document.addEventListener("click", async e => {
   if(act === "timer"){ acx(); b.disabled = true; wallOn = false; ALL = null; if(id === "start" || id === "end") WL.key = ""; await hostDo("stwTimer", { op:id, sec:id === "start" ? secOf(ST.stage) : 0 }); render(); return; }
   if(act === "again"){ ALL = null; acx(); b.disabled = true; WL.key = ""; return hostDo("stwTimer", { op:"start", sec:60 }); }
   if(act === "wall") return loadWall();
+  if(act === "pod") return openPod(id);
   if(act === "all"){ b.disabled = true; return loadAll(); }
   if(act === "allX"){ ALL = null; render(); return; }
   if(act === "wallO"){ wallOn = true; WL.key = ""; render(); return; }
@@ -914,6 +957,7 @@ $("kitBox").addEventListener("input", e => { const f = e.target.dataset.f, c = K
   if(f === "p") c.p = v.split("\n").map(x => x.trim()).filter(Boolean); else if(f === "list"){ if(e.target.checked) c.list = 1; else delete c.list; } else c[f] = v.trim();
   if(f === "t") e.target.closest("details").querySelector("summary span").textContent = v.trim() || "새 자료"; });
 $("kitBox").addEventListener("toggle", e => { const c = KD && KD.info[+e.target.dataset.i]; if(c) c.open = e.target.open; }, true);
+$("pod").onclick = e => { if(!e.target.closest(".pds")) closePod(); };
 $("qrBig").onclick = () => { $("qrBig").hidden = true; };
 $("jGo").onclick = joinPlay; $("hGo").onclick = joinHost;
 document.addEventListener("keydown", e => {
@@ -921,7 +965,7 @@ document.addEventListener("keydown", e => {
   if(e.target.id === "wIn" && e.key === "Enter"){ e.preventDefault(); add(); }
   if(e.target.id === "jName" && e.key === "Enter"){ e.preventDefault(); joinPlay(); }
   if(e.target.id === "jKey" && e.key === "Enter"){ e.preventDefault(); joinHost(); }
-  if(e.key === "Escape"){ closeZoom(); $("qrBig").hidden = true; }
+  if(e.key === "Escape"){ closeZoom(); closePod(); $("qrBig").hidden = true; }
 });
 
 /* ----- 긴박감 음악 — 음원 없이 브라우저에서 만든 소리 (진행자 화면만) ----- */
@@ -974,7 +1018,7 @@ setInterval(() => {
   if(g !== seen && ed && ST.stage === "moum" && document.activeElement && document.activeElement.id === "edIn") return;
   if(ed && ST.stage !== "moum") ed = null;
   if(g !== seen){ seen = g; render();
-    if(me.host){ if(s.phase === "run") startMusic(ST); else stopMusic(); if(s.phase === "end" && TIMED[ST.stage]){ clearTimeout(poll.w); poll.w = setTimeout(() => { if(TIMED[ST && ST.stage] && ws().phase === "end") loadWall(); }, 3500); } }
+    if(me.host){ if(s.phase === "run") startMusic(ST); else stopMusic(); if(s.phase === "end" && TIMED[ST.stage]){ clearTimeout(poll.w); poll.w = setTimeout(() => { if(TIMED[ST && ST.stage] && ws().phase === "end"){ const k = ST.stage; loadWall().then(() => ST && ST.stage === k && autoPod(k)); } }, 3500); } }
     return; }
   if(me.host){ const pn = $("pNum"); if(pn){ pn.textContent = timerText(s); pn.classList.toggle("hurry", s.phase === "run" && s.left <= 10); } if($("pCnt")) $("pCnt").textContent = X.n || 0;
     if(s.phase === "ready" && musicOn && beep !== ST.start + ":" + s.left){ beep = ST.start + ":" + s.left; tone(660, 0.15, "square", 0.1); }
