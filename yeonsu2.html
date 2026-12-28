@@ -430,7 +430,7 @@ function leave(keep){
 async function joinPlay(){
   const name = $("jName").value.trim();
   if(jr === "") return toast("연수 기수를 눌러 주세요"); if(!jm) return toast("우리 모둠을 눌러 주세요"); if(!name) return toast("이름을 써 주세요");
-  $("jGo").disabled = true; if(leaving) await leaving; me = { uid:old.uid && !old.host ? old.uid : newUid(), room:jr, moum:jm, name };
+  $("jGo").disabled = true; if(leaving) await leaving; joined = null; me = { uid:old.uid && !old.host ? old.uid : newUid(), room:jr, moum:jm, name };
   try{ await api("stwJoin"); joined = me.game = ST.game; save(); old = me; await poll(); render(); }catch(err){ me = null; render(); toast(err.message); }
   $("jGo").disabled = false;
 }
@@ -735,7 +735,7 @@ let polling = false, nextAt = 0, seen = "", beep = "";
 async function poll(force){
   if(!me || (polling && !force)) return; polling = true;
   try{ await api("stwState", null, 1);
-    if(me && !me.host && ST.game !== joined){
+    if(me && !me.host && joined !== null && ST.game !== joined){   /* null: 지금 들어가는 중 */
       /* 첫 단계로 넘어가며 0번이 1번이 된 것은 같은 게임. 그 밖에는 진행자가 새로 시작한 것이라 처음 화면으로 돌아감 */
       if(joined === 0 && ST.game === 1){ joined = me.game = 1; save(); api("stwJoin").catch(() => {}); }
       else { leave({ room:me.room }); $("jName").value = ""; toast("새로 시작했어요. 모둠과 이름을 다시 넣어 주세요.", true); }
