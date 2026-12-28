@@ -249,13 +249,14 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .fin.me{background:var(--soft)}
 #foot{text-align:center;font-size:14px;color:var(--muted);padding:4px 16px 28px} #foot a{color:inherit}
 /* 진행자 */
-.hrow{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)} .hrow.qr{grid-template-columns:minmax(0,1fr) 19vh;gap:1.4vw}
+.hrow{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)} .hrow.qr{grid-template-columns:minmax(0,1fr) min(31vh,21vw);gap:1.4vw}
 .hcol{min-width:0;min-height:0;display:flex;flex-direction:column;gap:1.4vh} .hcol>.hview{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
-.hqr{text-align:center} .hqr button{width:100%;margin:0;padding:.8vh;background:#fff;border:1.5px solid var(--hair);border-radius:1.2vh;display:block} .hqr svg{display:block;width:100%;height:auto} .hqr p{margin:.6vh 0 0;font-size:clamp(12px,2.1vh,20px);line-height:1.35;font-weight:700}
+.hqr{text-align:center} .hqr button{width:100%;margin:0;padding:1vh;background:#fff;border:1.5px solid var(--hair);border-radius:1.2vh;display:block} .hqr svg{display:block;width:100%;height:auto} .hqr p{margin:.6vh 0 0;font-size:clamp(13px,2.6vh,28px);line-height:1.35;font-weight:700}
 @media (min-width:761px){ .hrow.qr~.hfoot .qs{display:none} }
 #host{display:flex;flex-direction:column;gap:1.4vh;padding:1.6vh 1.8vw}
 .hbar{display:flex;gap:.5vw;align-items:center}
 .hbar button{flex:1;font-size:clamp(11px,1.9vh,20px);padding:.8vh .4vw;border:1.5px solid var(--hair);background:var(--paper);color:var(--muted);border-radius:999px;white-space:nowrap}
+.hbar .hset{flex:none;margin-right:1vw;border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:.8vh .6vw}
 .hbar button[aria-current=step]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .hmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:1.8vw}
 .hmain.one,.hmain.t{grid-template-columns:minmax(0,1fr)}
@@ -281,13 +282,13 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .hall .hwall{border:3px solid var(--c);overflow:hidden} .hall .hh{background:var(--c);padding:.6vh 1vw;justify-content:space-between;flex-wrap:nowrap} .hall .hh small{font-weight:700;font-size:.5em}
 .hall .hh span{background:#0B2A6B;color:#fff;font-size:.6em;white-space:nowrap} .hall .qwgrid{align-content:flex-start;justify-content:flex-start;gap:.9vh .6vw;padding:1.2vh .8vw} .hall .qw{font-size:var(--fs);max-width:100%;padding:.45em .7em;overflow-wrap:anywhere;animation:none}
 .hwall .qw{background:var(--c)} .hwall .qw:nth-child(3n){filter:brightness(1.05) saturate(.7)}
-.hinfo .hside{text-align:left;justify-content:center;background:var(--paper);border:2px solid var(--hair);border-radius:1.6vh;padding:2.4vh 2vw}
+.hinfo .hside{text-align:left;justify-content:safe center;background:var(--paper);border:2px solid var(--hair);border-radius:1.6vh;padding:2.4vh 2vw}
 .info .tx img.hd{max-height:none;margin:0 0 8px;cursor:default}
 .hinfo .hside h2{align-self:flex-start;font-weight:800;letter-spacing:-.02em;font-size:clamp(44px,14vh,160px);line-height:1.1;background:#BFE4FF;color:#0B2A6B;border-radius:1.4vh;padding:.6vh 1.6vw} .hinfo .hside h2.l{font-size:clamp(28px,7vh,80px)}
 .hinfo img.hd{display:block;width:100%;height:auto;border-radius:1vh;background:#fff}
 .hpic.n2{flex-direction:column;gap:1vh} .hpic.n2 img{flex:var(--r) 1 0;min-height:0;max-height:none;width:100%}
 .hpic.n3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:1vh} .hpic.n3 img{grid-column:span 2;width:100%;height:100%} .hpic.n3 img:last-child{grid-column:2/4}
-.hinfo p{margin:0;font-size:clamp(16px,3.2vh,38px);line-height:1.55} .hinfo .hside .src{font-size:clamp(12px,2vh,22px);line-height:1.45;color:var(--muted)} .hinfo .src a{color:inherit}
+.hinfo p{margin:0;font-size:clamp(15px,2.9vh,36px);line-height:1.5} .hinfo .hside .src{font-size:clamp(12px,2vh,22px);line-height:1.45;color:var(--muted)} .hinfo .src a{color:inherit}
 .lob{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3vw;align-items:center;justify-content:center;height:100%}
 .lob .q svg{width:min(58vh,40vw);height:min(58vh,40vw);display:block;background:#fff;border-radius:1.6vh}
 .lob .ms{display:grid;grid-template-columns:repeat(3,1fr);gap:1vh 1vw;margin-top:2vh} .lob .ms div{border:2px solid var(--hair);border-radius:1.4vh;padding:1.2vh;text-align:center;font-size:clamp(14px,2.8vh,32px);background:var(--paper)} .lob .ms b{display:block} .lob .ms small{font-weight:500;color:var(--muted);font-size:.8em} .lob .ms p{margin:.4vh 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:.2vh .7em;font-size:clamp(13px,2.3vh,26px);line-height:1.35} .lob .ms span{white-space:nowrap}
@@ -744,7 +745,7 @@ function drawHost(){
   let main = "", foot = "";
   if(k === "lobby"){
     main = `<div class="lob"><div class="q">${qrSvg(joinUrl())}</div><div><div class="hh">See · Think · Wonder <span>${me.room}기</span></div><p style="font-size:clamp(15px,3vh,34px);margin:1vh 0 0">QR을 찍고 우리 모둠과 이름을 넣어 주세요.<br><small style="color:var(--muted)">${esc(joinUrl().replace(/^https?:\/\//, "").replace(/&api=.*/, ""))}</small></p>
-      <div class="ms">${Array.from({ length:MOUMS }, (_, i) => `<div><b>${i + 1}모둠 <small>${(X.people || {})[i + 1] || 0}명</small></b><p>${((X.names || {})[i + 1] || []).filter(Boolean).map(n => `<span>${esc(n)}</span>`).join("")}</p></div>`).join("")}</div></div></div>`; foot = B("kit", "활동 자료 바꾸기", "ghost") + nextB();
+      <div class="ms">${Array.from({ length:MOUMS }, (_, i) => `<div><b>${i + 1}모둠 <small>${(X.people || {})[i + 1] || 0}명</small></b><p>${((X.names || {})[i + 1] || []).filter(Boolean).map(n => `<span>${esc(n)}</span>`).join("")}</p></div>`).join("")}</div></div></div>`; foot = nextB();
   }
   if(T){
     const key = `${ST.game}-${k}`, wall = s.phase === "end" || (wallOn && !live(s.phase));
@@ -791,7 +792,7 @@ function drawHost(){
   }
   const sc = [...document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb")].map(e => e.scrollTop);
   const qr = k !== "lobby";
-  $("host").innerHTML = `<div class="hrow${qr ? " qr" : ""}"><div class="hcol"><div class="hbar">${L.map((x, i) => `<button data-act="go" data-id="${x[0]}"${i === at ? ' aria-current="step"' : ""}>${i ? i + ". " : ""}${x[1]}</button>`).join("")}</div>
+  $("host").innerHTML = `<div class="hrow${qr ? " qr" : ""}"><div class="hcol"><div class="hbar">${qr ? "" : B("kit", "⚙ 설정: 활동 자료 바꾸기", "hset")}${L.map((x, i) => `<button data-act="go" data-id="${x[0]}"${i === at ? ' aria-current="step"' : ""}>${i ? i + ". " : ""}${x[1]}</button>`).join("")}</div>
     <div class="hview">${main}</div></div>${qr ? `<div class="hqr"><button data-act="qrBig" aria-label="QR 크게 보기">${qrSvg(joinUrl())}</button><p>${me.room}기 · ${N}명</p></div>` : ""}</div>
     <div class="hfoot">${B("qrBig", "QR", "s qs")}<span class="hn qs" style="font-size:clamp(11px,1.8vh,18px);color:var(--muted)">${me.room}기 · ${N}명</span><span class="sp"></span>${foot}<span class="sp"></span>${B("music", musicOn ? "🔊" : "🔇", "s")}${B("new", "처음부터 새로", "s")}${B("out", "나가기", "s")}</div>`;
   document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb").forEach((e, i) => e.scrollTop = sc[i] || 0);
