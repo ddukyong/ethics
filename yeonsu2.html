@@ -336,7 +336,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 <div id="host" hidden></div>
 <footer id="foot">의견 보내기: <a href="mailto:26su92@gmail.com">26su92@gmail.com</a></footer>
 <div id="zoom" role="dialog" aria-label="사진 크게 보기" hidden><img src="stw/focus.jpg" alt="크게 보기" draggable="false"><p id="zoomTip"></p><button type="button" id="zoomX">닫기</button></div>
-<div id="kitBox" hidden><div class="kb" role="dialog" aria-label="활동 자료 바꾸기"><h1 class="bh">활동 자료 바꾸기</h1><p class="hint">이 기수에만 쓰여요. 활동을 시작하기 전에 바꿔 주세요. 앞 화면에 비치고 있으면 참가자에게 사진이 미리 보여요.</p>
+<div id="kitBox" hidden><div class="kb" role="dialog" aria-label="질문 초점 바꾸기"><h1 class="bh">질문 초점 바꾸기</h1><p class="hint">이 기수에만 쓰여요. 활동을 시작하기 전에 바꿔 주세요. 앞 화면에 비치고 있으면 참가자에게 사진이 미리 보여요.</p>
   <div id="kitBody"></div><input type="file" id="kitFile" accept="image/*" hidden>
   <div class="kfoot"><span id="kitMsg" role="status"></span><button type="button" class="ghost" data-k="reset">모두 기본 자료로</button><button type="button" class="ghost" data-k="close">닫기</button><button type="button" class="primary" data-k="save">저장하기</button></div></div></div>
 <div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#46597A" id="qrBigNote"></p></div></div>
@@ -509,7 +509,7 @@ const niceUrl = u => { try{ u = decodeURI(u); }catch(e){} return esc(u.replace(/
 const srcLine = c => { const web = /^https?:\/\//.test(c.u), tx = [esc(c.s), c.u ? niceUrl(c.u) : ""].filter(Boolean).join("<br>"); return tx ? `<p class="src">${web ? `<a href="${esc(c.u)}" target="_blank" rel="noopener">${tx}</a>` : tx}</p>` : ""; };
 const infoCards = n => ((kit() || {}).info || []).slice(0, n).reverse().map(c => `<div class="info"><h3>${esc(c.t)}</h3>${picHtml(c)}<div class="tx">${infoText(c)}${srcLine(c)}</div></div>`).join("");
 
-/* ----- 진행자: 활동 자료 바꾸기 ----- */
+/* ----- 진행자: 질문 초점 바꾸기 ----- */
 let KD = null;                                           /* 고치고 있는 자료. 새로 고른 사진은 저장할 때 서버에 올림 */
 /* 긴 쪽 1280px 이하의 JPEG로 줄임 → [주소, 너비, 높이] */
 async function shrinkPic(file){
@@ -792,7 +792,7 @@ function drawHost(){
   }
   const sc = [...document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb")].map(e => e.scrollTop);
   const qr = k !== "lobby";
-  $("host").innerHTML = `<div class="hrow${qr ? " qr" : ""}"><div class="hcol">${qr ? "" : B("kit", "⚙ 설정: 활동 자료 바꾸기", "hset")}<div class="hbar">${L.map((x, i) => `<button data-act="go" data-id="${x[0]}"${i === at ? ' aria-current="step"' : ""}>${i ? i + ". " : ""}${x[1]}</button>`).join("")}</div>
+  $("host").innerHTML = `<div class="hrow${qr ? " qr" : ""}"><div class="hcol">${qr ? "" : B("kit", "⚙ 설정: 질문 초점 바꾸기", "hset")}<div class="hbar">${L.map((x, i) => `<button data-act="go" data-id="${x[0]}"${i === at ? ' aria-current="step"' : ""}>${i ? i + ". " : ""}${x[1]}</button>`).join("")}</div>
     <div class="hview">${main}</div></div>${qr ? `<div class="hqr"><button data-act="qrBig" aria-label="QR 크게 보기">${qrSvg(joinUrl())}</button><p>${me.room}기 · ${N}명</p></div>` : ""}</div>
     <div class="hfoot">${B("qrBig", "QR", "s qs")}<span class="hn qs" style="font-size:clamp(11px,1.8vh,18px);color:var(--muted)">${me.room}기 · ${N}명</span><span class="sp"></span>${foot}<span class="sp"></span>${B("music", musicOn ? "🔊" : "🔇", "s")}${B("new", "처음부터 새로", "s")}${B("out", "나가기", "s")}</div>`;
   document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb").forEach((e, i) => e.scrollTop = sc[i] || 0);
