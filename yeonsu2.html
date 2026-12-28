@@ -48,9 +48,20 @@ button:disabled{opacity:.4;cursor:default}
 .mark{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--sky);color:#0B2A6B;font-weight:800;letter-spacing:-.02em;font-size:28px;flex:none}
 .wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
 .card{background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:24px 22px}
-.brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:6px} .brand img{border-radius:18px}
-#join h1,#join h1+.hint{text-align:center;text-wrap:balance}
-.brand b{font-size:17px;color:var(--ink);font-weight:700}
+/* 첫 화면 */
+.hero{background:#BFE4FF radial-gradient(circle at 92% 108%,#9CD2FA 0 min(46vw,420px),transparent calc(min(46vw,420px) + 1px));color:#0B2A6B;text-align:center;padding:clamp(24px,5vh,52px) 16px 104px}
+.brand{display:flex;align-items:center;justify-content:center;gap:12px}
+.brand img{width:clamp(46px,6vw,64px);height:auto;border-radius:24%;background:#fff;box-shadow:0 0 0 3px #fff;transform:rotate(-5deg)}
+.brand b{font-size:clamp(17px,2.4vw,24px);font-weight:700}
+.hero h1{font-weight:800;font-size:clamp(34px,6.4vw,60px);line-height:1.18;letter-spacing:-.03em;margin:clamp(14px,2.4vh,24px) 0 10px}
+.hero p{max-width:34em;margin:0 auto;font-size:clamp(15px,1.7vw,19px);text-wrap:balance}
+.notes{display:flex;justify-content:center;gap:clamp(10px,2.4vw,30px);margin-top:clamp(22px,4vh,38px)}
+.note{width:clamp(98px,17vw,168px);aspect-ratio:1;background:var(--c);border-radius:5px;box-shadow:clamp(4px,.7vw,8px) clamp(4px,.7vw,8px) 0 #74B3E3;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(7px,1.3vw,15px) 6px clamp(7px,1.2vw,14px)}
+.note.see{transform:rotate(-5deg)} .note.think{transform:translateY(8px) rotate(3deg)} .note.wonder{transform:rotate(-2deg)}
+.note b{font-weight:800;font-size:clamp(17px,2.7vw,30px);line-height:1.1;letter-spacing:-.02em}
+.note svg{flex:1;min-height:0;width:72%;margin:4% 0}
+.note span{font-weight:700;font-size:clamp(13px,1.6vw,18px);line-height:1.2}
+#join .card{position:relative;max-width:600px;margin:-56px auto 40px;width:calc(100% - 32px);box-shadow:7px 7px 0 #9CD2FA} #rLab{margin-top:0}
 .bh{font-weight:800;letter-spacing:-.02em;font-size:30px;line-height:1.25}
 label{display:block;font-weight:700;margin:16px 0 6px}
 .hint{color:var(--muted);font-size:14.5px;margin:6px 0 0}
@@ -277,11 +288,18 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 </head>
 <body>
 
-<div id="join" class="wrap" hidden>
+<div id="join" hidden>
+  <header class="hero">
+    <div class="brand"><img src="icon_yeonsu.png?v=2" alt="" width="64" height="64"><b>질문중심수업 선도교원 연수</b></div>
+    <h1>See · Think · Wonder<br>질문 만들기</h1>
+    <p>학생이 되어 사진 한 장을 보고, 생각하고, 궁금한 것을 질문으로 써요. 그다음 모둠이 함께 탐구 질문을 골라요.</p>
+    <div class="notes">
+      <div class="note see"><b>See</b><svg viewBox="-96 -72 192 100" aria-hidden="true"><path d="M-84 -22Q0 -100 84 -22Q0 56 -84 -22Z" fill="#fff" stroke="#0B2A6B" stroke-width="10" stroke-linejoin="round"/><circle cy="-22" r="30" fill="#0B2A6B"/><circle cx="10" cy="-32" r="9" fill="#fff"/></svg><span>보이는 것</span></div>
+      <div class="note think"><b>Think</b><svg viewBox="-92 -100 192 124" aria-hidden="true"><path d="M-50 14a34 34 0 0 1-6-67a46 46 0 0 1 82-22a38 38 0 0 1 34 89Z" fill="#fff" stroke="#0B2A6B" stroke-width="10" stroke-linejoin="round"/><g fill="#0B2A6B"><circle cx="-24" cy="-24" r="8"/><circle cx="4" cy="-24" r="8"/><circle cx="32" cy="-24" r="8"/></g></svg><span>생각한 것</span></div>
+      <div class="note wonder"><b>Wonder</b><svg viewBox="-96 -120 192 190" aria-hidden="true"><path d="M-42 -62a42 42 0 1 1 62 37q-20 12-20 34" stroke="#0B2A6B" stroke-width="25" stroke-linecap="round" fill="none"/><circle cy="48" r="16" fill="#0B2A6B"/></svg><span>궁금한 것</span></div>
+    </div>
+  </header>
   <div class="card">
-    <div class="brand"><img src="icon_yeonsu.png?v=2" alt="" width="72" height="72"><b>질문중심수업 선도교원 연수</b></div>
-    <h1 class="bh">See · Think · Wonder<br>질문 만들기</h1>
-    <p class="hint">학생이 되어 사진 한 장을 보고, 생각하고, 궁금한 것을 질문으로 써요. 그다음 모둠이 함께 탐구 질문을 골라요.</p>
     <b class="rlab" id="rLab">연수 기수를 눌러 주세요</b>
     <div class="rooms" id="rooms" role="group" aria-labelledby="rLab"></div>
     <b class="rlab" id="mLab">우리 모둠을 눌러 주세요</b>
