@@ -211,7 +211,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .kb details{border:1.5px solid var(--hair);border-radius:12px;padding:0 14px;margin-top:8px} .kb details[open]{padding-bottom:14px;border-color:var(--ink)} .kb summary{padding:11px 0;font-weight:700;cursor:pointer}
 .kb textarea{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--field);border-radius:8px;padding:10px 12px;display:block} .kb label input[type=text],.kb label textarea{margin-top:6px;font-weight:400}
 .kb .kchk{font-weight:500;margin-top:8px} .krow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.kfocus img{max-width:100%;max-height:300px;border-radius:12px;display:block;margin-top:10px}
+.kfocus{display:flex;flex-wrap:wrap;gap:14px 18px;margin-top:10px} .kfocus figure{margin:0} .kfocus img{max-width:100%;height:220px;object-fit:contain;background:var(--docbg);border-radius:12px;display:block} .kfocus .krow{margin-top:8px}
 .kpics{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:6px} .kpics figure{margin:0;display:grid;gap:6px} .kpics img{height:110px;max-width:220px;object-fit:contain;background:var(--docbg);border-radius:8px;display:block}
 .knote{background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0 0}
 .kfoot{position:sticky;bottom:0;background:var(--paper);display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;border-top:1.5px solid var(--hair);margin:20px -22px 0;padding:12px 22px;border-radius:0 0 16px 16px} .kfoot .primary{width:auto;margin:0;padding:10px 26px} #kitMsg{margin-right:auto;color:var(--muted)}
@@ -229,7 +229,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .rooms.m{grid-template-columns:repeat(3,1fr)}
 .wrap .sttl{display:inline-block;background:var(--c,#BFE4FF);color:#0B2A6B;font-weight:800;letter-spacing:-.02em;font-size:24px;border-radius:10px;padding:2px 16px}
 .wrap .warm{margin-top:0}
-.pic.f{margin-top:16px} .pic.f img{max-width:520px;margin:0 auto}
+.pic.f{margin-top:16px} .pic.f img{max-width:520px;margin:0 auto} .pic.f img+img{margin-top:10px}
 .info{margin-top:14px;border:1.5px solid var(--hair);border-radius:14px;overflow:hidden;background:var(--paper)}
 .info img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;background:#fff;cursor:zoom-in}
 .info .tx{padding:14px 16px} .info h3{margin:0;padding:8px 16px;background:#BFE4FF;color:#0B2A6B;font-weight:800;letter-spacing:-.02em;font-size:34px;line-height:1.25} .info img+img{margin-top:8px} .info p{margin:0 0 8px} .info .src{font-size:13px;color:var(--muted);margin:0}
@@ -263,6 +263,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .hpic{min-height:0;background:#111;border-radius:1.6vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .hpic img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;display:block}
 .hpic.w{background:#fff}
+.hmain.wide{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)} .hpic.many{display:grid;gap:10px;background:transparent;border-radius:0} .hpic.many img{width:100%;height:100%}
 .hside{min-height:0;display:flex;flex-direction:column;gap:1.6vh;justify-content:center;text-align:center;overflow:auto}
 .hcard{background:var(--c,#BFE4FF);color:#0B2A6B;border-radius:1.6vh;padding:2.2vh 1.6vw}
 .hcard h2{font-weight:800;letter-spacing:-.02em;font-size:clamp(30px,8vh,90px);line-height:1.1}
@@ -300,7 +301,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .gb p{margin:0;color:var(--muted)}
 .hsort{min-height:0;display:flex;flex-direction:column;gap:1.2vh}
 .hsort .sgrid{color:#0B2A6B}
-@media (max-width:760px){ .hall{grid-template-columns:minmax(0,1fr)} .hmain,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .hrow.qr{grid-template-columns:minmax(0,1fr)} .hqr{display:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){ .hall{grid-template-columns:minmax(0,1fr)} .hmain,.hmain.wide,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .hrow.qr{grid-template-columns:minmax(0,1fr)} .hqr{display:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -486,11 +487,11 @@ async function loadKit(){
   try{
     if(KIT.id !== ST.kit){ const d = await api("stwKitGet"); if(d.kit) KIT = { id:d.id, pic:d.kit.pic, info:d.kit.info || KIT0.info }; else await wait(3000); }
     else {
-      const open = KIT.info.slice(0, ST.info || 0).flatMap(c => c.img), all = [KIT.pic, ...open.map(m => m[0]), ...KIT.info.flatMap(c => c.img.map(m => m[0]))];
+      const open = KIT.info.slice(0, ST.info || 0).flatMap(c => c.img), focus = focusList(KIT.pic).map(m => m[0]), all = [...focus, ...open.map(m => m[0]), ...KIT.info.flatMap(c => c.img.map(m => m[0]))];
       const r = all.find(x => isPid(x) && !PICS[x]);
       if(r){
         /* 급한 사진은 바로, 뒤에 쓸 사진은 여러 명이 몰리지 않게 사이를 두고 받음 */
-        if(r !== KIT.pic && !open.some(m => m[0] === r) && !me.host) await wait(1500 + Math.random() * 4000);
+        if(!focus.includes(r) && !open.some(m => m[0] === r) && !me.host) await wait(1500 + Math.random() * 4000);
         const d = await api("stwPicGet", { id:r }); if(d.img) gotPic(r, "data:image/jpeg;base64," + d.img); else await wait(3000);
       }
     }
@@ -499,8 +500,22 @@ async function loadKit(){
 }
 function gotPic(id, src){ PICS[id] = src; document.querySelectorAll(`img[data-pic="${id}"]`).forEach(x => x.src = src); }
 
-const focusImg = K => K ? K.pic ? pimg(K.pic, "진행자가 고른 질문 초점 사진", ' data-act="zoom"') : `<img src="${FOCUS.src}" alt="${FOCUS.alt}" data-act="zoom">` : `<img src="${NOPIC}" alt="">`;
+/* 질문 초점 사진(4장까지). 자료의 pic에는 ‘사진번호:너비:높이’를 쉼표로 이어 적고, 비어 있으면 기본 사진 한 장. 한 장이면 번호만 */
+const FOCUS_MAX = 4;
+const focusList = pic => pic ? pic.split(",").map(x => { const [ref, w, h] = x.split(":"); return [ref, +w || 0, +h || 0]; }) : [[FOCUS.src, 0, 0]];
+const focusJoin = L => L.length === 1 ? L[0][0] === FOCUS.src ? "" : L[0][0] : L.map(m => m.join(":")).join(",");
+const focusImg = K => { if(!K) return `<img src="${NOPIC}" alt="">`; const L = focusList(K.pic);
+  return L.map((m, i) => pimg(m[0], (m[0] === FOCUS.src ? FOCUS.alt : "진행자가 고른 질문 초점 사진") + (L.length > 1 ? " " + (i + 1) : ""), ` data-act="zoom" data-r="${m[1] / m[2] || 1}"`)).join(""); };
+const focusN = () => kit() ? focusList(kit().pic).length : 1;
 const focusPic = () => `<div class="pic f">${focusImg(kit())}</div>`;
+/* 앞 화면: 사진의 모양에 맞춰 가장 크게 보이는 줄 수를 고름 */
+function fitFocus(){
+  const box = document.querySelector("#host .hpic.many"); if(!box) return;
+  const R = [...box.querySelectorAll("img")].map(x => +x.dataset.r), W = box.clientWidth, H = box.clientHeight, gap = 10; let best = [0, 1];
+  for(let c = 1; c <= R.length; c++){ const n = Math.ceil(R.length / c), w = (W - gap * (c - 1)) / c, h = (H - gap * (n - 1)) / n, a = Math.min(...R.map(r => { const x = Math.min(w, h * r); return x * x / r; })); if(a > best[0]) best = [a, c]; }
+  box.style.gridTemplateColumns = `repeat(${best[1]},minmax(0,1fr))`; box.style.gridTemplateRows = `repeat(${Math.ceil(R.length / best[1])},minmax(0,1fr))`;
+}
+addEventListener("resize", fitFocus);
 /* 사진이 여러 장이면 휴대폰에서는 위아래로, 앞 화면에서는 두 장은 위아래로, 세 장은 두 줄로 나누어 크게 보여 줌 */
 const picHtml = c => c.img.map((m, i) => pimg(m[0], c.t + (c.img.length > 1 ? " " + (i + 1) : ""), ` data-act="zoom" style="--r:${+(m[2] / m[1]) || 1}${c.dark ? ";background:#111" : ""}"`)).join("");
 const picCls = c => c.img.length > 1 ? " n" + c.img.length : "";
@@ -522,15 +537,15 @@ async function shrinkPic(file){
     const s = c.toDataURL("image/jpeg", q); if(s.length <= 360000) return [s, c.width, c.height];
   }
 }
-const kitJson = () => JSON.stringify({ pic:KD.pic, info:KD.info.map(({ open, ...c }) => c) });
+const kitJson = () => JSON.stringify({ pic:focusJoin(KD.focus), info:KD.info.map(({ open, ...c }) => c) });
 function openKit(){
   const K = kit(); if(!K) return toast("자료를 불러오고 있어요. 잠시 뒤 다시 눌러 주세요.");
-  KD = JSON.parse(JSON.stringify({ pic:K.pic, info:K.info })); KD.from = kitJson(); drawKit(); $("kitBox").hidden = false; $("kitBox").scrollTop = 0;
+  KD = JSON.parse(JSON.stringify({ focus:focusList(K.pic), info:K.info })); KD.from = kitJson(); drawKit(); $("kitBox").hidden = false; $("kitBox").scrollTop = 0;
 }
 function drawKit(){
   const btn = (k, i, t, off, j) => `<button type="button" class="ghost" data-k="${k}" data-i="${i}"${j === undefined ? "" : ` data-j="${j}"`}${off ? " disabled" : ""}>${t}</button>`;
-  const stale = KD.pic && KD.info.length && JSON.stringify(KD.info.map(({ open, ...c }) => c)) === JSON.stringify(KIT0.info);
-  $("kitBody").innerHTML = `<section><h2>질문 초점 사진</h2><div class="kfocus">${focusImg(KD).replace(' data-act="zoom"', "")}</div><div class="krow">${btn("pic", "", "다른 사진 고르기")}${KD.pic ? btn("pic0", "", "기본 사진으로") : ""}</div></section>
+  const F = KD.focus, stale = !F.some(m => m[0] === FOCUS.src) && KD.info.length && JSON.stringify(KD.info.map(({ open, ...c }) => c)) === JSON.stringify(KIT0.info);
+  $("kitBody").innerHTML = `<section><h2>질문 초점 사진 <small>${F.length}장 · ${FOCUS_MAX}장까지</small></h2><div class="kfocus">${F.map((m, i) => `<figure>${pimg(m[0], "질문 초점 사진 " + (i + 1))}<div class="krow">${F.length > 1 ? btn("fl", i, "◀ 앞으로", !i) + btn("fr", i, "뒤로 ▶", i === F.length - 1) : ""}${btn("pic", i, "바꾸기")}${F.length > 1 ? btn("fx", i, "빼기") : ""}</div></figure>`).join("")}</div><div class="krow">${btn("fadd", "", "+ 사진 더하기", F.length >= FOCUS_MAX)}${focusJoin(F) ? btn("pic0", "", "기본 사진으로") : ""}</div></section>
     <section><h2>정보 받기 자료 <small>${KD.info.length}장</small></h2>
     ${stale ? '<p class="knote">아래 자료는 고시원 사진과 이어진 내용이에요. 새 사진에 맞게 고치거나 모두 빼 주세요.</p>' : ""}
     ${KD.info.length ? "" : '<p class="knote">자료가 없으면 ‘정보 받기’ 단계는 건너뛰어요.</p>'}
@@ -544,11 +559,15 @@ function drawKit(){
       <div class="krow">${btn("up", i, "▲ 위로", !i)}${btn("down", i, "▼ 아래로", i === KD.info.length - 1)}${btn("del", i, "이 자료 빼기")}</div></details>`).join("")}
     <div class="krow">${btn("add", "", "+ 자료 더하기", KD.info.length >= 12)}${KD.info.length ? btn("clear", "", "모두 빼기") : ""}</div></section>`;
 }
-function pickPic(done){ $("kitFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if(!f || !KD) return; try{ done(await shrinkPic(f)); drawKit(); }catch(err){ toast(err.message); } }; $("kitFile").click(); }
+function pickPic(done, max){ $("kitFile").multiple = max > 1; $("kitFile").onchange = async e => { const fs = [...e.target.files]; e.target.value = ""; if(!fs.length || !KD) return;
+  try{ for(const f of fs.slice(0, max || 1)){ const m = await shrinkPic(f); if(!KD) return; done(m); } }catch(err){ toast(err.message); } if(!KD) return; drawKit(); if(fs.length > (max || 1)) toast(`사진은 ${FOCUS_MAX}장까지 넣을 수 있어요`); }; $("kitFile").click(); }
 async function kitClick(b){
-  const i = +b.dataset.i, L = KD.info, c = L[i], k = b.dataset.k;
-  if(k === "pic") return pickPic(m => KD.pic = m[0]);
-  if(k === "pic0") KD.pic = "";
+  const i = +b.dataset.i, L = KD.info, F = KD.focus, c = L[i], k = b.dataset.k;
+  if(k === "pic") return pickPic(m => F[i] = m);
+  if(k === "fadd") return pickPic(m => F.push(m), FOCUS_MAX - F.length);
+  if(k === "fx") F.splice(i, 1);
+  if(k === "fl" || k === "fr"){ const j = i + (k === "fl" ? -1 : 1); [F[i], F[j]] = [F[j], F[i]]; }
+  if(k === "pic0") KD.focus = [[FOCUS.src, 0, 0]];
   if(k === "img") return pickPic(m => { delete c.dark; c.img.push(m); });
   if(k === "img0") c.img.splice(+b.dataset.j, 1);
   if(k === "head0") delete c.head;
@@ -569,7 +588,11 @@ async function saveKit(reset){
     let send = null;
     if(!reset){
       const up = async src => { if(!src.startsWith("data:")) return src; const d = await api("stwPicPut", { img:src.split(",")[1] }); PICS[d.id] = src; return d.id; };
-      KD.pic = await up(KD.pic); for(const c of KD.info) for(const m of c.img) m[0] = await up(m[0]);
+      for(const m of KD.focus){
+        if(!m[1]){ const im = new Image(); im.src = PICS[m[0]] || (isPid(m[0]) ? "data:image/jpeg;base64," + (await api("stwPicGet", { id:m[0] })).img : m[0]); await im.decode().catch(() => 0); m[1] = im.naturalWidth; m[2] = im.naturalHeight; }
+        m[0] = await up(m[0]);
+      }
+      for(const c of KD.info) for(const m of c.img) m[0] = await up(m[0]);
       const d = JSON.parse(kitJson()), same = JSON.stringify(d.info) === JSON.stringify(KIT0.info);
       if(d.pic || !same) send = { pic:d.pic, info:same ? null : d.info };
     }
@@ -758,7 +781,8 @@ function drawHost(){
       foot = B("wall", "🔄 새로 모으기", "ghost") + (s.phase === "end" ? B("again", "시간 더 주기", "ghost") : B("wallX", "사진으로 돌아가기", "ghost")) + (k === "wonder" ? B("all", "See·Think·Wonder 한눈에 보기 ▶") + nextB("ghost") : nextB());
     } else {
       const hide = s.phase === "wait" && k === "see";
-      main = `<div class="hmain ${k}"><div class="hpic">${hide ? '<p style="color:#fff;font-size:3vh">시작하면 사진이 나와요</p>' : focusImg(kit())}</div>
+      const many = !hide && focusN() > 1;
+      main = `<div class="hmain ${k}${many ? " wide" : ""}"><div class="hpic${many ? " many" : ""}">${hide ? '<p style="color:#fff;font-size:3vh">시작하면 사진이 나와요</p>' : focusImg(kit())}</div>
         <div class="hside"><div class="hcard"><h2>${T.t}</h2><p>${T.g}</p>${T.rules ? `<ol>${T.rules.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}</div>
         <div class="num${s.phase === "run" && s.left <= 10 ? " hurry" : ""}" id="pNum">${timerText(s)}</div>
         ${s.phase === "wait" ? `<div><span class="adj">${B("sec", "− 1분", "", -60)}${B("sec", "+ 1분", "", 60)}</span></div>` : `<div class="hn">지금까지 <span id="pCnt">${X.n || 0}</span>개${s.phase === "pause" ? " · ⏸ 잠깐 멈춤" : ""}</div>`}</div></div>`;
@@ -796,7 +820,7 @@ function drawHost(){
     <div class="hview">${main}</div></div>${qr ? `<div class="hqr"><button data-act="qrBig" aria-label="QR 크게 보기">${qrSvg(joinUrl())}</button><p>${me.room}기 · ${N}명</p></div>` : ""}</div>
     <div class="hfoot">${B("qrBig", "QR", "s qs")}<span class="hn qs" style="font-size:clamp(11px,1.8vh,18px);color:var(--muted)">${me.room}기 · ${N}명</span><span class="sp"></span>${foot}<span class="sp"></span>${B("music", musicOn ? "🔊" : "🔇", "s")}${B("new", "처음부터 새로", "s")}${B("out", "나가기", "s")}</div>`;
   document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb").forEach((e, i) => e.scrollTop = sc[i] || 0);
-  fitAll();
+  fitFocus(); fitAll();
 }
 
 /* ----- 사진 크게 보기: 누른 곳을 가운데로 키움. 끌면 옮기고, 휠이나 두 손가락으로도 키우고 줄임 ----- */
