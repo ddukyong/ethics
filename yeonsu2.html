@@ -236,6 +236,9 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .hh{font-family:"Black Han Sans",sans-serif;font-size:clamp(20px,4.4vh,50px);display:flex;gap:.8vw;align-items:center;flex-wrap:wrap}
 .hh span{background:var(--c,#FFD02B);color:#16150F;border-radius:999px;padding:0 1vw}
 .hwall{min-height:0;display:flex;flex-direction:column;background:#FAF9F5;color:#16150F;border-radius:1.6vh}
+.hall{height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.2vw}
+.hall .hwall{border:3px solid var(--c);overflow:hidden} .hall .hh{background:var(--c);padding:.6vh 1vw;justify-content:space-between;flex-wrap:nowrap} .hall .hh small{font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:.5em}
+.hall .hh span{background:#16150F;color:#fff;font-size:.6em;white-space:nowrap} .hall .qwgrid{align-content:flex-start;justify-content:flex-start;gap:.9vh .6vw;padding:1.2vh .8vw} .hall .qw{font-size:var(--fs);max-width:100%;padding:.45em .7em;overflow-wrap:anywhere;animation:none}
 .hwall .qw{background:var(--c)} .hwall .qw:nth-child(3n){filter:brightness(1.05) saturate(.7)}
 .hinfo .hside{text-align:left;justify-content:center;background:var(--paper);border:2px solid var(--hair);border-radius:1.6vh;padding:2.4vh 2vw}
 .info .tx img.hd{max-height:none;margin:0 0 8px;cursor:default}
@@ -255,7 +258,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .gb p{margin:0;color:var(--muted)}
 .hsort{min-height:0;display:flex;flex-direction:column;gap:1.2vh}
 .hsort .sgrid{color:#16150F}
-@media (max-width:760px){ .hmain,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){ .hall{grid-template-columns:minmax(0,1fr)} .hmain,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -536,6 +539,21 @@ async function loadWall(){
   try{ const d = await api("stwWall", { stage:k }); WL.key = key; WL.items = shuffle(d.items); X.n = d.items.length; }catch(err){ toast(err.message); }
   WL.busy = false; if(ST.stage === k) render();
 }
+/* Wonder가 끝난 뒤 See·Think·Wonder 전체를 세 칸으로 나란히 */
+let ALL = null;
+async function loadAll(){
+  try{ const d = await Promise.all(Object.keys(TIMED).map(k => api("stwWall", { stage:k }))); ALL = {}; d.forEach(x => ALL[x.stage] = x.items); }
+  catch(err){ ALL = null; toast(err.message); }
+  render();
+}
+/* 세 칸의 글이 화면에 다 들어오는 가장 큰 글자로. 너무 많으면 칸마다 따로 넘겨 봄 */
+function fitAll(){
+  const box = document.querySelector("#host .hall"); if(!box) return;
+  const cols = [...box.querySelectorAll(".qwgrid")], ok = v => { box.style.setProperty("--fs", v * innerHeight / 100 + "px"); return cols.every(c => c.scrollHeight <= c.clientHeight + 1); };
+  let lo = 1.7, hi = 4; if(ok(hi)) return; if(!ok(lo)){ ok(2.3); return; }
+  for(let i = 0; i < 7; i++){ const m = (lo + hi) / 2; if(ok(m)) lo = m; else hi = m; } ok(lo);
+}
+addEventListener("resize", fitAll);
 const B = (act, label, cls, id) => `<button class="${cls || "primary y"}" data-act="${act}"${id !== undefined ? ` data-id="${id}"` : ""}>${label}</button>`;
 function drawHost(){
   const k = ST.stage, s = ws(), T = TIMED[k], at = STAGES.findIndex(x => x[0] === k), next = STAGES[at + 1], N = Object.values(X.people || {}).reduce((a, b) => a + b, 0);
@@ -547,10 +565,13 @@ function drawHost(){
   }
   if(T){
     const key = `${ST.game}-${k}`, wall = s.phase === "end" || (wallOn && !live(s.phase));
-    if(wall){
+    if(wall && ALL && k === "wonder"){
+      main = `<div class="hall">${Object.keys(TIMED).map(c => `<div class="hwall ${c}"><div class="hh"><div>${TIMED[c].t} <small>${{ see:"본 것", think:"생각한 것", wonder:"궁금한 것" }[c]}</small></div><span>${ALL[c].length}개</span></div><div class="qwgrid">${ALL[c].map(x => `<div class="qw" style="--rot:0deg">${esc(x.t)}</div>`).join("") || '<p class="qwempty">올라온 글이 없어요.</p>'}</div></div>`).join("")}</div>`;
+      foot = B("allX", "◀ Wonder만 보기", "ghost") + B("all", "🔄 새로 모으기", "ghost") + nextB();
+    } else if(wall){
       if(WL.key !== key || !WL.items){ loadWall(); main = '<p class="hn">글을 모으는 중…</p>'; }
       else main = `<div class="hwall ${k}" style="height:100%"><div class="hh" style="padding:1vh 1vw 0">${T.w} <span>${WL.items.length}개</span></div><div class="qwgrid" style="--fs:${qwFs(WL.items.length)}vh">${WL.items.map((x, i) => `<div class="qw" style="--rot:${((i * 37) % 7 - 3) * .7}deg">${esc(x.t)}</div>`).join("") || '<p class="qwempty">아직 올라온 글이 없어요.</p>'}</div></div>`;
-      foot = B("wall", "🔄 새로 모으기", "ghost") + (s.phase === "end" ? B("again", "시간 더 주기", "ghost") : B("wallX", "사진으로 돌아가기", "ghost")) + nextB();
+      foot = B("wall", "🔄 새로 모으기", "ghost") + (s.phase === "end" ? B("again", "시간 더 주기", "ghost") : B("wallX", "사진으로 돌아가기", "ghost")) + (k === "wonder" ? B("all", "See·Think·Wonder 한눈에 보기 ▶") + nextB("ghost") : nextB());
     } else {
       const hide = s.phase === "wait" && k === "see";
       main = `<div class="hmain ${k}"><div class="hpic">${hide ? '<p style="color:#fff;font-size:3vh">시작하면 사진이 나와요</p>' : `<img src="${FOCUS.src}" alt="${FOCUS.alt}" data-act="zoom">`}</div>
@@ -590,6 +611,7 @@ function drawHost(){
     <div style="flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)">${main}</div>
     <div class="hfoot">${B("qrBig", "QR", "s")}<span class="hn" style="font-size:clamp(11px,1.8vh,18px);color:var(--muted)">${me.room}기 · ${N}명</span><span class="sp"></span>${foot}<span class="sp"></span>${B("music", musicOn ? "🔊" : "🔇", "s")}${B("new", "처음부터 새로", "s")}${B("out", "나가기", "s")}</div>`;
   document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb").forEach((e, i) => e.scrollTop = sc[i] || 0);
+  fitAll();
 }
 
 /* ----- QR ----- */
@@ -617,18 +639,20 @@ document.addEventListener("click", async e => {
   /* 진행자 */
   if(act === "qrBig"){ const u = joinUrl(); $("qrBigImg").innerHTML = qrSvg(u); $("qrBigUrl").textContent = u.replace(/&api=.*/, ""); $("qrBigNote").textContent = `${me.room}기 연수 · 모둠과 이름을 넣어요`; $("qrBig").hidden = false; return; }
   if(act === "music"){ musicOn = !musicOn; if(!musicOn) stopMusic(); else if(ws().phase === "run") startMusic(ST); render(); return; }
-  if(act === "go"){ if(id === ST.stage) return; if(live(ws().phase) && !(await ask("아직 시간이 남았어요. 지금 다른 단계로 넘어갈까요?"))) return; stopMusic(); wallOn = false; drawHost.v = 0; X.n = 0; b.disabled = true; if(!(await hostDo("stwGo", { stage:id }))) render(); return; }
+  if(act === "go"){ if(id === ST.stage) return; if(live(ws().phase) && !(await ask("아직 시간이 남았어요. 지금 다른 단계로 넘어갈까요?"))) return; stopMusic(); wallOn = false; ALL = null; drawHost.v = 0; X.n = 0; b.disabled = true; if(!(await hostDo("stwGo", { stage:id }))) render(); return; }
   if(act === "sec"){ const k = ST.stage; secs[k] = Math.max(60, Math.min(1800, secOf(k) + +id)); render(); return; }
-  if(act === "timer"){ acx(); b.disabled = true; wallOn = false; if(id === "start" || id === "end") WL.key = ""; await hostDo("stwTimer", { op:id, sec:id === "start" ? secOf(ST.stage) : 0 }); render(); return; }
-  if(act === "again"){ acx(); b.disabled = true; WL.key = ""; return hostDo("stwTimer", { op:"start", sec:60 }); }
+  if(act === "timer"){ acx(); b.disabled = true; wallOn = false; ALL = null; if(id === "start" || id === "end") WL.key = ""; await hostDo("stwTimer", { op:id, sec:id === "start" ? secOf(ST.stage) : 0 }); render(); return; }
+  if(act === "again"){ ALL = null; acx(); b.disabled = true; WL.key = ""; return hostDo("stwTimer", { op:"start", sec:60 }); }
   if(act === "wall") return loadWall();
+  if(act === "all"){ b.disabled = true; return loadAll(); }
+  if(act === "allX"){ ALL = null; render(); return; }
   if(act === "wallO"){ wallOn = true; WL.key = ""; render(); return; }
   if(act === "wallX"){ wallOn = false; render(); return; }
   if(act === "infoV"){ drawHost.v = +id; render(); return; }
   if(act === "info"){ b.disabled = true; drawHost.v = 0; return hostDo("stwInfo", { n:+id }); }
   if(act === "sortS" || act === "sortNew"){ if(act === "sortNew" && !(await ask("질문을 새로 뽑을까요? 지금까지 나눈 분류는 화면에서 새로 시작해요."))) return; b.disabled = true; SR = null; if(!(await hostDo("stwSortStart"))) render(); return; }
   if(act === "sortT"){ b.disabled = true; try{ await api("stwSortClose", { open:!SM.open }); }catch(err){ toast(err.message); } return loadSortResult(); }
-  if(act === "new"){ if(!(await ask("처음부터 새로 시작할까요? 화면의 글과 모둠 후보가 모두 비워져요. 시트의 기록은 남아요."))) return; stopMusic(); SR = null; WL.key = ""; X = {}; return hostDo("stwNew"); }
+  if(act === "new"){ if(!(await ask("처음부터 새로 시작할까요? 화면의 글과 모둠 후보가 모두 비워져요. 시트의 기록은 남아요."))) return; stopMusic(); SR = null; ALL = null; WL.key = ""; X = {}; return hostDo("stwNew"); }
 });
 document.addEventListener("input", e => { if(e.target.id === "edIn" && ed) ed.text = e.target.value; });
 $("zoom").onclick = () => { $("zoom").hidden = true; };
