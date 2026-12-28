@@ -196,7 +196,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .pic.f{margin-top:16px} .pic.f img{max-width:520px;margin:0 auto}
 .info{margin-top:14px;border:1.5px solid var(--hair);border-radius:14px;overflow:hidden;background:var(--paper)}
 .info img{display:block;width:100%;height:auto;max-height:70vh;object-fit:contain;background:#fff;cursor:zoom-in}
-.info .tx{padding:14px 16px} .info h3{margin:0 0 6px;font-size:19px} .info p{margin:0 0 8px} .info .src{font-size:13px;color:var(--muted);margin:0}
+.info .tx{padding:14px 16px} .info h3{margin:0;padding:8px 16px;background:#FFD02B;color:#16150F;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:34px;line-height:1.25} .info img+img{margin-top:8px} .info p{margin:0 0 8px} .info .src{font-size:13px;color:var(--muted);margin:0}
 .info a{color:inherit}
 .rules{margin:8px 0 0;padding-left:1.3em;text-align:left;font-size:15px}
 .gq{border:1.5px solid var(--hair);border-radius:12px;background:var(--paper);padding:12px 14px;margin-top:10px}
@@ -216,7 +216,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .hbar{display:flex;gap:.5vw;align-items:center}
 .hbar button{flex:1;font-size:clamp(11px,1.9vh,20px);padding:.8vh .4vw;border:1.5px solid var(--hair);background:var(--paper);color:var(--muted);border-radius:999px;white-space:nowrap}
 .hbar button[aria-current=step]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.hmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1.8vw}
+.hmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:1.8vw}
 .hmain.one{grid-template-columns:minmax(0,1fr)}
 .hpic{min-height:0;background:#111;border-radius:1.6vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .hpic img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;display:block}
@@ -238,7 +238,11 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .hwall{min-height:0;display:flex;flex-direction:column;background:#FAF9F5;color:#16150F;border-radius:1.6vh}
 .hwall .qw{background:var(--c)} .hwall .qw:nth-child(3n){filter:brightness(1.05) saturate(.7)}
 .hinfo .hside{text-align:left;justify-content:center;background:var(--paper);border:2px solid var(--hair);border-radius:1.6vh;padding:2.4vh 2vw}
-.hinfo h2{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(26px,6vh,68px)}
+.info .tx img.hd{max-height:none;margin:0 0 8px;cursor:default}
+.hinfo .hside h2{align-self:flex-start;font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(44px,14vh,160px);line-height:1.1;background:#FFD02B;color:#16150F;border-radius:1.4vh;padding:.6vh 1.6vw} .hinfo .hside h2.l{font-size:clamp(28px,7vh,80px)}
+.hinfo img.hd{display:block;width:100%;height:auto;border-radius:1vh;background:#fff}
+.hpic.n2{flex-direction:column;gap:1vh} .hpic.n2 img{flex:var(--r) 1 0;min-height:0;max-height:none;width:100%}
+.hpic.n3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:1vh} .hpic.n3 img{grid-column:span 2;width:100%;height:100%} .hpic.n3 img:last-child{grid-column:2/4}
 .hinfo p{margin:0;font-size:clamp(16px,3.2vh,38px);line-height:1.55} .hinfo .src{font-size:clamp(11px,1.7vh,18px);color:var(--muted)}
 .lob{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3vw;align-items:center;justify-content:center;height:100%}
 .lob .q svg{width:min(58vh,40vw);height:min(58vh,40vw);display:block;background:#fff;border-radius:1.6vh}
@@ -251,7 +255,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .gb p{margin:0;color:var(--muted)}
 .hsort{min-height:0;display:flex;flex-direction:column;gap:1.2vh}
 .hsort .sgrid{color:#16150F}
-@media (max-width:760px){ .hmain,.lob{grid-template-columns:minmax(0,1fr)} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){ .hmain,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -303,10 +307,10 @@ const TIMED = {
 };
 /* 정보 받기: 진행자가 한 장씩 열어요. 글은 출처의 내용을 간추린 것 */
 const INFO = [
-  { t:"고시원에서 보낸 10개월", img:"stw/focus.jpg", dark:1, p:["이 사진은 심규동 작가가 신림동 고시텔에서 열 달을 살며 찍은 것이에요. 보증금은 없고 월세는 22만 원이었어요.","2015년 기준 고시원은 전국에 약 1만 1,700곳. 대학생과 직장인도 이곳에 살아요."], s:"중앙일보 기사에서 간추림", u:"https://www.joongang.co.kr/article/21496926" },
-  { t:"한 칸짜리 방의 역사", p:["구한말·일제강점기: 토막집, 행랑살이","한국전쟁 이후: 변두리의 판잣집","1960년대: 달동네와 옥탑방","산업화 시기: 반지하 셋집과 쪽방촌","그리고 고시원"], list:1, s:"아시아경제 기사에서 간추림", u:"https://www.asiae.co.kr/article/2017081114594270466" },
-  { t:"토막집", img:"stw/i1.jpg", p:["농촌에서 살기 어려워진 사람들이 서울로 와 산비탈 등에 지은 허술한 움막집이에요."], s:"사진 출처", u:"https://blog.naver.com/dove7522/224498827410" },
-  { t:"판잣집", img:"stw/i2.jpg", p:["전쟁 뒤 피난민이 모여 살며 크게 늘었어요. 1960년대에는 해마다 50만~70만 명이 도시로 들어오면서 새로운 판자촌이 생겼어요."], s:"국가기록원에서 간추림", u:"https://theme.archives.go.kr/next/koreaOfRecord/panjaChon.do" },
+  { t:"고시원", img:"stw/focus.jpg", dark:1, head:["stw/head.png","중앙일보 기사 제목: 도시 안의 섬, 고시원에서의 10개월 담은 사진들"], p:["이 사진은 심규동 작가가 신림동 고시텔에서 열 달을 살며 찍은 것이에요. 보증금은 없고 월세는 22만 원이었어요.","2015년 기준 고시원은 전국에 약 1만 1,700곳. 대학생과 직장인도 이곳에 살아요."], s:"중앙일보 기사에서 간추림", u:"https://www.joongang.co.kr/article/21496926" },
+  { t:"한 칸짜리 방의 역사", img:"stw/focus.jpg", dark:1, p:["구한말·일제강점기: 토막집, 행랑살이","한국전쟁 이후: 변두리의 판잣집","1960년대: 달동네와 옥탑방","산업화 시기: 반지하 셋집과 쪽방촌","그리고 고시원"], list:1, s:"아시아경제 기사에서 간추림", u:"https://www.asiae.co.kr/article/2017081114594270466" },
+  { t:"토막집", img:[["stw/i1a.jpg",559,412],["stw/i1b.jpg",863,403]], p:["농촌에서 살기 어려워진 사람들이 서울로 와 산비탈 등에 지은 허술한 움막집이에요."], s:"사진 출처", u:"https://blog.naver.com/dove7522/224498827410" },
+  { t:"판잣집", img:[["stw/i2a.jpg",384,334],["stw/i2b.jpg",384,334],["stw/i2c.jpg",384,334]], p:["전쟁 뒤 피난민이 모여 살며 크게 늘었어요. 1960년대에는 해마다 50만~70만 명이 도시로 들어오면서 새로운 판자촌이 생겼어요."], s:"국가기록원에서 간추림", u:"https://theme.archives.go.kr/next/koreaOfRecord/panjaChon.do" },
   { t:"달동네", img:"stw/i3.jpg", p:["높은 곳이라 달이 잘 보인다는 뜻의 이름이에요. 서울의 달동네 불량주택은 1961년 8만 4,440동에서 1970년 18만 7,500동으로 늘었어요."], s:"한국민족문화대백과사전에서 간추림", u:"https://encykorea.aks.ac.kr/Article/E0067942" },
   { t:"옥탑방", img:"stw/i4.jpg", p:["건물 옥상의 남는 공간에 만든 집이에요. 도시에 집이 모자라던 1980년대 중반부터 다세대·다가구주택과 함께 퍼졌어요."], s:"한국민속대백과사전에서 간추림", u:"https://folkency.nfm.go.kr/topic/detail/12090" },
   { t:"쪽방", img:"stw/i5.jpg", p:["방을 여러 칸으로 잘게 나눈 6㎡ 안팎의 작은 방이에요. 보통 보증금 없이 월세를 내요."], s:"나무위키에서 간추림", u:"https://namu.wiki/w/%EC%AA%BD%EB%B0%A9" }
@@ -402,9 +406,12 @@ function render(){
   if(me.host) drawHost(); else drawPlay();
 }
 const focusPic = () => `<div class="pic f"><img src="${FOCUS.src}" alt="${FOCUS.alt}" data-act="zoom"></div>`;
-const infoText = c => c.list ? `<ol style="margin:0;padding-left:1.3em">${c.p.map(x => `<li>${x}</li>`).join("")}</ol>` : c.p.map(x => `<p>${x}</p>`).join("");
+/* 사진이 여러 장이면 휴대폰에서는 위아래로, 앞 화면에서는 두 장은 위아래로, 세 장은 두 줄로 나누어 크게 보여 줌 */
+const picHtml = c => [].concat(c.img[0].length > 1 ? c.img : [[c.img, 1, 1]]).map((m, i) => `<img src="${m[0]}" alt="${c.t}${c.img[0].length > 1 ? " " + (i + 1) : ""}" data-act="zoom" style="--r:${m[2] / m[1]}${c.dark ? ";background:#111" : ""}">`).join("");
+const picCls = c => c.img[0].length > 1 ? " n" + c.img.length : "";
+const infoText = c => (c.head ? `<img class="hd" src="${c.head[0]}" alt="${c.head[1]}">` : "") + (c.list ? `<ol style="margin:0;padding-left:1.3em">${c.p.map(x => `<li>${x}</li>`).join("")}</ol>` : c.p.map(x => `<p>${x}</p>`).join(""));
 const srcLine = c => `<p class="src"><a href="${c.u}" target="_blank" rel="noopener">${c.s}: ${decodeURI(c.u).replace(/^https?:\/\//, "")}</a></p>`;
-const infoCards = n => INFO.slice(0, n).map((c, i) => ({ c, i })).reverse().map(({ c, i }) => `<div class="info">${c.img ? `<img src="${c.img}" alt="${c.t}" data-act="zoom"${c.dark ? ' style="background:#111"' : ""}>` : ""}<div class="tx"><h3>${i + 1}. ${c.t}</h3>${infoText(c)}${srcLine(c)}</div></div>`).join("");
+const infoCards = n => INFO.slice(0, n).map((c, i) => ({ c, i })).reverse().map(({ c, i }) => `<div class="info"><h3>${c.t}</h3>${picHtml(c)}<div class="tx">${infoText(c)}${srcLine(c)}</div></div>`).join("");
 const mineHtml = () => MY.list.slice().reverse().map(t => `<li>${esc(t)}</li>`).join("");
 
 function drawPlay(){
@@ -556,7 +563,7 @@ function drawHost(){
   }
   if(k === "info"){
     const n = Math.min(ST.info || 1, INFO.length), v = Math.min(drawHost.v || n, n), c = INFO[v - 1];
-    main = `<div class="hmain hinfo${c.img ? "" : " one"}">${c.img ? `<div class="hpic${c.dark ? "" : " w"}"><img src="${c.img}" alt="${c.t}" data-act="zoom"></div>` : ""}<div class="hside"><h2>${c.t}</h2>${infoText(c).replace("<ol style=\"", "<ol style=\"font-size:clamp(18px,4vh,46px);line-height:1.7;")}${srcLine(c)}</div></div>`;
+    main = `<div class="hmain hinfo"><div class="hpic${c.dark ? "" : " w"}${picCls(c)}">${picHtml(c)}</div><div class="hside"><h2${c.t.length > 4 ? ' class="l"' : ""}>${c.t}</h2>${infoText(c).replace("<ol style=\"", "<ol style=\"font-size:clamp(16px,3.4vh,40px);line-height:1.6;")}${srcLine(c)}</div></div>`;
     foot = `<span class="hn">${v} / ${INFO.length}</span>` + (v > 1 ? B("infoV", "◀ 이전", "ghost", v - 1) : "") + (v < n ? B("infoV", "다음 자료 ▶", "primary y", v + 1) : n < INFO.length ? B("info", "다음 자료 열기 ▶", "primary y", n + 1) : "") + nextB(v < INFO.length ? "ghost" : "");
   }
   if(k === "sort"){
