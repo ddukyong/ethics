@@ -809,7 +809,7 @@ document.addEventListener("click", async e => {
   if(act === "info"){ b.disabled = true; drawHost.v = 0; return hostDo("stwInfo", { n:+id }); }
   if(act === "sortS" || act === "sortNew"){ if(act === "sortNew" && !(await ask("질문을 새로 뽑을까요? 지금까지 나눈 분류는 화면에서 새로 시작해요."))) return; b.disabled = true; SR = null; if(!(await hostDo("stwSortStart"))) render(); return; }
   if(act === "sortT"){ b.disabled = true; try{ await api("stwSortClose", { open:!SM.open }); }catch(err){ toast(err.message); } return loadSortResult(); }
-  if(act === "new"){ if(!(await ask("처음부터 새로 시작할까요? 들어온 사람 명단과 글, 분류, 모둠 후보가 화면에서 모두 비워져요. 참가자는 모둠과 이름을 다시 넣고 들어와요. 시트의 기록은 남아요."))) return; stopMusic(); SR = null; ALL = null; WL.key = ""; X = {}; if(!ST.game) await hostDo("stwNew"); /* 0번 다음의 1번은 같은 게임으로 치므로 한 번 더 넘김 */ return hostDo("stwNew"); }
+  if(act === "new"){ if(!(await ask("처음부터 새로 시작할까요? 들어온 사람 명단과 글, 분류, 모둠 후보가 화면에서 모두 비워져요. 참가자는 모둠과 이름을 다시 넣고 들어와요. 시트의 기록은 남아요."))) return; stopMusic(); SR = null; ALL = null; WL.key = ""; X = {}; return hostDo("stwNew"); }
 });
 document.addEventListener("input", e => { if(e.target.id === "edIn" && ed) ed.text = e.target.value; });
 $("zoom").onclick = () => { $("zoom").hidden = true; };

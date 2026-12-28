@@ -297,7 +297,7 @@ function stw_(p, room){
     case "stwNew": {
       need();
       return reply(locked(() => {
-        const st = put({ game:(st0.game || 0) + 1, stage:"lobby", start:0, sec:0, info:0, kit:st0.kit || "" });
+        const st = put({ game:(st0.game || 1) + 1, stage:"lobby", start:0, sec:0, info:0, kit:st0.kit || "" });
         stwOpen_(room, st.game); return st;
       }));
     }
