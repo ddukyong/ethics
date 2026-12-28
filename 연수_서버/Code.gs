@@ -354,6 +354,9 @@ function stw_(p, room){
       return reply(st0, { stage:p.stage, items:stwItems_(room, st0.game, p.stage).map(x => ({ t:x.t, m:x.m })) });
     }
 
+    /* 진행자: 글을 많이 쓴 사람 3위까지 (단계마다, 세 단계 합계) */
+    case "stwTop": need(); return reply(st0, { top:stwTop_(room, st0.game) });
+
     /* 분류하기 — Wonder 질문 가운데 10개를 뽑음 */
     case "stwSortStart": {
       need();
@@ -504,6 +507,24 @@ function stwLoad_(room, game, stage, moums){
 }
 const stwOf_ = (room, game, stage, m) => stwLoad_(room, game, stage, [m])[m];
 function stwItems_(room, game, stage){ const o = stwLoad_(room, game, stage, stwRange_()); return stwRange_().reduce((a, m) => a.concat(o[m]), []); }
+/* 글을 많이 쓴 사람 — 같은 사람이 똑같은 글을 되풀이한 것은 한 번만 셈. 나갔다 들어온 사람은 모둠과 이름이 같으면 합침. 글 수가 같으면 같은 순위 */
+function stwTop_(room, game){
+  const all = {}, keys = Object.keys(STW_SEC), top = {};
+  keys.forEach((k, i) => {
+    const seen = {};
+    stwItems_(room, game, k).forEach(x => {
+      const who = x.m + "|" + x.nm, t = who + "|" + x.t.replace(/[\s?？.!~…]+/g, ""); if(seen[t]) return; seen[t] = 1;
+      const o = all[who] = all[who] || { nm:x.nm, m:x.m, by:keys.map(() => 0) }; o.by[i]++;
+    });
+  });
+  const rank = (num, more) => {
+    const L = Object.keys(all).map(w => all[w]).filter(o => num(o)).sort((a, b) => num(b) - num(a) || a.m - b.m || (a.nm < b.nm ? -1 : 1));
+    return L.map(o => Object.assign({ nm:o.nm, m:o.m, n:num(o), r:1 + L.filter(z => num(z) > num(o)).length }, more ? { by:o.by } : {})).filter(o => o.r <= 3).slice(0, 30);
+  };
+  keys.forEach((k, i) => { top[k] = rank(o => o.by[i]); });
+  top.total = rank(o => o.by.reduce((a, b) => a + b, 0), true);
+  return top;
+}
 /* 모둠별 들어온 인원과 이름 (진행자 화면에만 보냄) */
 function stwPeople_(room, game){
   const all = JSON.parse(CacheService.getScriptCache().get("ywp:" + room + ":" + game) || "{}"), people = {}, names = {};

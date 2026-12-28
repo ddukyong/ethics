@@ -251,7 +251,11 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 /* 진행자 */
 .hrow{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)} .hrow.qr{grid-template-columns:minmax(0,1fr) min(31vh,21vw);gap:1.4vw}
 .hcol{min-width:0;min-height:0;display:flex;flex-direction:column;gap:1.4vh} .hcol>.hview{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
-.hqr{text-align:center} .hqr button{width:100%;margin:0;padding:1vh;background:#fff;border:1.5px solid var(--hair);border-radius:1.2vh;display:block} .hqr svg{display:block;width:100%;height:auto} .hqr p{margin:.6vh 0 0;font-size:clamp(13px,2.6vh,28px);line-height:1.35;font-weight:700}
+.hqr{text-align:center;min-height:0;overflow:auto} .hqr button{width:100%;margin:0;padding:1vh;background:#fff;border:1.5px solid var(--hair);border-radius:1.2vh;display:block} .hqr svg{display:block;width:100%;height:auto} .tops{margin-top:1.6vh;text-align:left;background:var(--paper);border:2px solid var(--c,#BFE4FF);border-radius:1.2vh;overflow:hidden;--c:#BFE4FF} .tops.see{--c:#FFDF4A} .tops.think{--c:#A9EBC3} .tops.wonder{--c:#FFB3DA}
+.tops>b{display:block;background:var(--c);color:#0B2A6B;padding:.8vh .8vw;font-weight:800;font-size:clamp(14px,2.5vh,26px);line-height:1.25} .tops>b span{font-weight:700;font-size:.8em;white-space:nowrap} .tops ol{margin:0;padding:.4vh .8vw .8vh;list-style:none}
+.tops li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 .6em;align-items:center;padding:.7vh 0;font-size:clamp(14px,2.5vh,26px);line-height:1.25} .tops li+li{border-top:1px solid var(--hair)} .tops li span{font-weight:700;overflow-wrap:anywhere} .tops li small{margin-left:.4em;font-size:.72em;font-weight:500;color:var(--muted);white-space:nowrap}
+.tops i{font-style:normal;font-weight:800;width:1.6em;height:1.6em;border-radius:50%;display:grid;place-items:center;font-size:.85em;color:#0B2A6B;background:#FFD02B} .tops i.r2{background:#D9DEE6} .tops i.r3{background:#EBC09A} .tops em{grid-column:2/4;font-style:normal;font-size:.66em;color:var(--muted)} .hqr .tops p{padding:0 .8vw .8vh;margin:0;font-weight:500;font-size:clamp(12px,1.9vh,18px);color:var(--muted)}
+.hqr p{margin:.6vh 0 0;font-size:clamp(13px,2.6vh,28px);line-height:1.35;font-weight:700}
 @media (min-width:761px){ .hrow.qr~.hfoot .qs{display:none} }
 #host{display:flex;flex-direction:column;gap:1.4vh;padding:1.6vh 1.8vw}
 .hbar{display:flex;gap:.5vw;align-items:center}
@@ -301,7 +305,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .gb p{margin:0;color:var(--muted)}
 .hsort{min-height:0;display:flex;flex-direction:column;gap:1.2vh}
 .hsort .sgrid{color:#0B2A6B}
-@media (max-width:760px){ .hall{grid-template-columns:minmax(0,1fr)} .hmain,.hmain.wide,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .hrow.qr{grid-template-columns:minmax(0,1fr)} .hqr{display:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){ .hall{grid-template-columns:minmax(0,1fr)} .hmain,.hmain.wide,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .hrow.qr{grid-template-columns:minmax(0,1fr)} .hqr>button,.hqr>.rn{display:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -743,13 +747,20 @@ const qwFs = n => n <= 12 ? 3.3 : n <= 24 ? 2.7 : n <= 48 ? 2.2 : n <= 90 ? 1.8 
 let wallOn = false;                                      /* 시작 전·진행 중에도 [글 모아 보기]로 열 수 있음, 끝나면 저절로 열림 */
 async function loadWall(){
   if(WL.busy) return; WL.busy = true; const k = ST.stage, key = `${ST.game}-${k}`;
-  try{ const d = await api("stwWall", { stage:k }); WL.key = key; WL.items = shuffle(d.items); X.n = d.items.length; }catch(err){ toast(err.message); }
+  try{ const [d] = await Promise.all([api("stwWall", { stage:k }), loadTop()]); WL.key = key; WL.items = shuffle(d.items); X.n = d.items.length; }catch(err){ toast(err.message); }
   WL.busy = false; if(ST.stage === k) render();
+}
+/* 글을 많이 쓴 사람 3위까지 — 포스트잇을 볼 때 QR 아래에. 글이 같으면 같은 순위 */
+let TOP = null;
+async function loadTop(){ try{ const d = await api("stwTop"); TOP = { game:d.st.game, ...d.top }; }catch(e){ TOP = null; } }
+function topHtml(k){
+  const L = TOP && TOP.game === ST.game ? TOP[k] || [] : [], max = 6; if(!L.length) return "";
+  return `<div class="tops ${k}"><b>${k === "total" ? "세 단계 합계" : TIMED[k].t} <span>많이 쓴 사람</span></b><ol>${L.slice(0, max).map(x => `<li><i class="r${x.r}">${x.r}</i><span>${esc(x.nm)}<small>${x.m}모둠</small></span><b>${x.n}개</b>${x.by ? `<em>See ${x.by[0]} · Think ${x.by[1]} · Wonder ${x.by[2]}</em>` : ""}</li>`).join("")}</ol>${L.length > max ? `<p>같은 순위 ${L.length - max}명 더 있어요</p>` : ""}</div>`;
 }
 /* Wonder가 끝난 뒤 See·Think·Wonder 전체를 세 칸으로 나란히 */
 let ALL = null;
 async function loadAll(){
-  try{ const d = await Promise.all(Object.keys(TIMED).map(k => api("stwWall", { stage:k }))); ALL = {}; d.forEach(x => ALL[x.stage] = x.items); }
+  try{ const [d] = await Promise.all([Promise.all(Object.keys(TIMED).map(k => api("stwWall", { stage:k }))), loadTop()]); ALL = {}; d.forEach(x => ALL[x.stage] = x.items); }
   catch(err){ ALL = null; toast(err.message); }
   render();
 }
@@ -765,7 +776,7 @@ const B = (act, label, cls, id) => `<button class="${cls || "primary y"}" data-a
 function drawHost(){
   const k = ST.stage, s = ws(), T = TIMED[k], L = stages(), at = L.findIndex(x => x[0] === k), next = L[at + 1], N = Object.values(X.people || {}).reduce((a, b) => a + b, 0);
   const nextB = cls => next ? B("go", `다음: ${next[1]} ▶`, cls || "primary y", next[0]) : "";
-  let main = "", foot = "";
+  let main = "", foot = "", tops = "";
   if(k === "lobby"){
     main = `<div class="lob"><div class="q">${qrSvg(joinUrl())}</div><div><div class="hh">See · Think · Wonder <span>${me.room}기</span></div><p style="font-size:clamp(15px,3vh,34px);margin:1vh 0 0">QR을 찍고 우리 모둠과 이름을 넣어 주세요.<br><small style="color:var(--muted)">${esc(joinUrl().replace(/^https?:\/\//, "").replace(/&api=.*/, ""))}</small></p>
       <div class="ms">${Array.from({ length:MOUMS }, (_, i) => `<div><b>${i + 1}모둠 <small>${(X.people || {})[i + 1] || 0}명</small></b><p>${((X.names || {})[i + 1] || []).filter(Boolean).map(n => `<span>${esc(n)}</span>`).join("")}</p></div>`).join("")}</div></div></div>`; foot = nextB();
@@ -774,10 +785,11 @@ function drawHost(){
     const key = `${ST.game}-${k}`, wall = s.phase === "end" || (wallOn && !live(s.phase));
     if(wall && ALL && k === "wonder"){
       main = `<div class="hall">${Object.keys(TIMED).map(c => `<div class="hwall ${c}"><div class="hh"><div>${TIMED[c].t} <small>${{ see:"본 것", think:"생각한 것", wonder:"궁금한 것" }[c]}</small></div><span>${ALL[c].length}개</span></div><div class="qwgrid">${ALL[c].map(x => `<div class="qw" style="--rot:0deg">${esc(x.t)}</div>`).join("") || '<p class="qwempty">올라온 글이 없어요.</p>'}</div></div>`).join("")}</div>`;
-      foot = B("allX", "◀ Wonder만 보기", "ghost") + B("all", "🔄 새로 모으기", "ghost") + nextB();
+      tops = topHtml("total"); foot = B("allX", "◀ Wonder만 보기", "ghost") + B("all", "🔄 새로 모으기", "ghost") + nextB();
     } else if(wall){
       if(WL.key !== key || !WL.items){ loadWall(); main = '<p class="hn">글을 모으는 중…</p>'; }
       else main = `<div class="hwall ${k}" style="height:100%"><div class="hh" style="padding:1vh 1vw 0">${T.w} <span>${WL.items.length}개</span></div><div class="qwgrid" style="--fs:${qwFs(WL.items.length)}vh">${WL.items.map((x, i) => `<div class="qw" style="--rot:${((i * 37) % 7 - 3) * .7}deg">${esc(x.t)}</div>`).join("") || '<p class="qwempty">아직 올라온 글이 없어요.</p>'}</div></div>`;
+      if(WL.key === key && WL.items) tops = topHtml(k);
       foot = B("wall", "🔄 새로 모으기", "ghost") + (s.phase === "end" ? B("again", "시간 더 주기", "ghost") : B("wallX", "사진으로 돌아가기", "ghost")) + (k === "wonder" ? B("all", "See·Think·Wonder 한눈에 보기 ▶") + nextB("ghost") : nextB());
     } else {
       const hide = s.phase === "wait" && k === "see";
@@ -817,7 +829,7 @@ function drawHost(){
   const sc = [...document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb")].map(e => e.scrollTop);
   const qr = k !== "lobby";
   $("host").innerHTML = `<div class="hrow${qr ? " qr" : ""}"><div class="hcol">${qr ? "" : B("kit", "⚙ 설정: 질문 초점 바꾸기", "hset")}<div class="hbar">${L.map((x, i) => `<button data-act="go" data-id="${x[0]}"${i === at ? ' aria-current="step"' : ""}>${i ? i + ". " : ""}${x[1]}</button>`).join("")}</div>
-    <div class="hview">${main}</div></div>${qr ? `<div class="hqr"><button data-act="qrBig" aria-label="QR 크게 보기">${qrSvg(joinUrl())}</button><p>${me.room}기 · ${N}명</p></div>` : ""}</div>
+    <div class="hview">${main}</div></div>${qr ? `<div class="hqr"><button data-act="qrBig" aria-label="QR 크게 보기">${qrSvg(joinUrl())}</button><p class="rn">${me.room}기 · ${N}명</p>${tops}</div>` : ""}</div>
     <div class="hfoot">${B("qrBig", "QR", "s qs")}<span class="hn qs" style="font-size:clamp(11px,1.8vh,18px);color:var(--muted)">${me.room}기 · ${N}명</span><span class="sp"></span>${foot}<span class="sp"></span>${B("music", musicOn ? "🔊" : "🔇", "s")}${B("new", "처음부터 새로", "s")}${B("out", "나가기", "s")}</div>`;
   document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb").forEach((e, i) => e.scrollTop = sc[i] || 0);
   fitFocus(); fitAll();
