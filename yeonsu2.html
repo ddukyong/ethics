@@ -256,7 +256,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 #host{display:flex;flex-direction:column;gap:1.4vh;padding:1.6vh 1.8vw}
 .hbar{display:flex;gap:.5vw;align-items:center}
 .hbar button{flex:1;font-size:clamp(11px,1.9vh,20px);padding:.8vh .4vw;border:1.5px solid var(--hair);background:var(--paper);color:var(--muted);border-radius:999px;white-space:nowrap}
-.hbar .hset{flex:none;margin-right:1vw;border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:.8vh .6vw}
+.hset{align-self:flex-start;width:auto;margin:0;padding:1.3vh 1.6vw;border:0;border-radius:1.2vh;background:#0B2A6B;color:#fff;font-weight:700;font-size:clamp(17px,3vh,32px);box-shadow:0 3px 10px rgba(11,42,107,.28)}
 .hbar button[aria-current=step]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .hmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:1.8vw}
 .hmain.one,.hmain.t{grid-template-columns:minmax(0,1fr)}
@@ -792,7 +792,7 @@ function drawHost(){
   }
   const sc = [...document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb")].map(e => e.scrollTop);
   const qr = k !== "lobby";
-  $("host").innerHTML = `<div class="hrow${qr ? " qr" : ""}"><div class="hcol"><div class="hbar">${qr ? "" : B("kit", "⚙ 설정: 활동 자료 바꾸기", "hset")}${L.map((x, i) => `<button data-act="go" data-id="${x[0]}"${i === at ? ' aria-current="step"' : ""}>${i ? i + ". " : ""}${x[1]}</button>`).join("")}</div>
+  $("host").innerHTML = `<div class="hrow${qr ? " qr" : ""}"><div class="hcol">${qr ? "" : B("kit", "⚙ 설정: 활동 자료 바꾸기", "hset")}<div class="hbar">${L.map((x, i) => `<button data-act="go" data-id="${x[0]}"${i === at ? ' aria-current="step"' : ""}>${i ? i + ". " : ""}${x[1]}</button>`).join("")}</div>
     <div class="hview">${main}</div></div>${qr ? `<div class="hqr"><button data-act="qrBig" aria-label="QR 크게 보기">${qrSvg(joinUrl())}</button><p>${me.room}기 · ${N}명</p></div>` : ""}</div>
     <div class="hfoot">${B("qrBig", "QR", "s qs")}<span class="hn qs" style="font-size:clamp(11px,1.8vh,18px);color:var(--muted)">${me.room}기 · ${N}명</span><span class="sp"></span>${foot}<span class="sp"></span>${B("music", musicOn ? "🔊" : "🔇", "s")}${B("new", "처음부터 새로", "s")}${B("out", "나가기", "s")}</div>`;
   document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb").forEach((e, i) => e.scrollTop = sc[i] || 0);
