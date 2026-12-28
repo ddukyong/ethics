@@ -230,8 +230,8 @@ function sortAns_(room, id){
  * 그림 보고 질문 쏟아내기(yeonsu.html)와 저장하는 곳이 달라서 서로 섞이지 않아요.
  * 글은 ‘STW 글’ 시트에, 모둠이 바꾸고 고른 질문은 ‘STW 모둠’ 시트에 쌓여요.
  * ===================================================================== */
-const STW_HEAD = ["시각", "기수", "게임", "단계", "모둠", "이름", "참가자ID", "글번호", "글"];
-const STW_GHEAD = ["시각", "기수", "게임", "모둠", "후보 1", "후보 2", "후보 3", "확정", "기록(JSON)"];
+const STW_HEAD = ["시각", "기수", "게임", "단계", "모둠", "이름", "참가자ID", "글번호", "글", "활동"];
+const STW_GHEAD = ["시각", "기수", "게임", "모둠", "후보 1", "후보 2", "후보 3", "확정", "기록(JSON)", "활동"];
 
 function stw_(p, room){
   const props = PropertiesService.getScriptProperties(), cache = CacheService.getScriptCache();
@@ -272,7 +272,7 @@ function stw_(p, room){
     /* 진행자: 단계 옮기기 */
     case "stwGo": {
       need(); if(STW_STAGES.indexOf(p.stage) < 0) throw new Error("없는 단계예요.");
-      return reply(locked(() => { const st = stwState_(room); if(!st.game){ st.game = 1; stwOpen_(room, 1); } return put({ game:st.game, stage:p.stage, start:0, sec:STW_SEC[p.stage] || 0, info:p.stage === "info" ? Math.max(1, st.info || 0) : st.info || 0 }); }));
+      return reply(locked(() => { const st = stwState_(room); if(!st.game){ st.game = 1; stwOpen_(room, 1); } return put({ game:st.game, stage:p.stage, start:0, sec:STW_SEC[p.stage] || 0, info:p.stage === "info" ? Math.max(1, st.info || 0) : st.info || 0, act:st.act || "" }); }));
     }
     case "stwInfo": {
       need();
@@ -285,7 +285,7 @@ function stw_(p, room){
         const st = stwState_(room), now = Date.now(), end = st.start + st.sec * 1000;
         if(!STW_SEC[st.stage]) throw new Error("타이머를 쓰는 단계가 아니에요.");
         const on = st.start && (st.pausedAt || now < end);
-        if(p.op === "start"){ st.start = now + 3000; st.sec = Math.max(30, Math.min(1800, +p.sec || STW_SEC[st.stage])); delete st.pausedAt; }
+        if(p.op === "start"){ if(!st.act) st.act = stwAct_(room, st.game); st.start = now + 3000; st.sec = Math.max(30, Math.min(1800, +p.sec || STW_SEC[st.stage])); delete st.pausedAt; }
         else if(!on) throw new Error("진행 중이 아니에요.");
         else if(p.op === "more") st.sec += 60;
         else if(p.op === "pause"){ if(!st.pausedAt) st.pausedAt = Math.max(now, st.start); }
@@ -317,7 +317,7 @@ function stw_(p, room){
         return { ok:true, n:list.filter(x => x.u === who.uid).length };
       });
       /* 시트에는 잠금을 푼 뒤에 적음 — 여러 명이 한꺼번에 올려도 밀리지 않게 */
-      if(!out.dup) sheet_("STW 글", STW_HEAD).appendRow([new Date(), room + "기", st.game, st.stage, who.moum, stwCell_(who.name), who.uid, it.id, stwCell_(text)]);
+      if(!out.dup) sheet_("STW 글", STW_HEAD).appendRow([new Date(), room + "기", st.game, st.stage, who.moum, stwCell_(who.name), who.uid, it.id, stwCell_(text), st.act || ""]);
       return out;
     }
     /* 내가 올린 글 (다시 들어왔을 때) */
@@ -406,6 +406,16 @@ const stwKey_ = (room, game, stage, m) => ["yw", room, game, stage, m].join(":")
 const stwGKey_ = (room, game, m) => ["ywg", room, game, m].join(":");
 const stwRange_ = () => Array.from({ length:STW_MOUMS }, (_, i) => i + 1);
 
+/* 시트에서 활동별로 나누어 볼 이름 — 예: 2번째 활동 (2026-12-28 10:30 시작). 순서는 글이 남은 활동만 기수별로 셈 */
+function stwAct_(room, game){
+  const sh = book_().getSheetByName("STW 글"), seen = {};
+  const rows = sh && sh.getLastRow() >= 2 ? sh.getRange(2, 1, sh.getLastRow() - 1, 10).getValues().filter(r => String(r[1]) === room + "기") : [];
+  const same = rows.filter(r => String(r[2]) === String(game) && r[9])[0];
+  if(same) return String(same[9]);
+  rows.forEach(r => { if(String(r[2]) !== String(game)) seen[r[2]] = 1; });
+  return (Object.keys(seen).length + 1) + "번째 활동 (" + Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm") + " 시작)";
+}
+
 /* 새로 시작할 때 빈 칸을 미리 만들어 두어 시트를 다시 읽는 일을 줄임 */
 function stwOpen_(room, game){
   const o = {}; stwRange_().forEach(m => { Object.keys(STW_SEC).forEach(s => { o[stwKey_(room, game, s, m)] = "[]"; }); o[stwGKey_(room, game, m)] = JSON.stringify({ edit:{}, pick:[], done:false }); });
@@ -451,6 +461,7 @@ function stwG_(room, game, m){
 function stwGSave_(room, game, m, g, items){
   const sh = sheet_("STW 모둠", STW_GHEAD), pk = stwPicks_(g, items);
   const row = [new Date(), room + "기", game, m].concat([0, 1, 2].map(i => pk[i] ? stwCell_(pk[i].t) : ""), g.done ? "확정" : "", JSON.stringify(g)), r = stwGRow_(sh, room, game, m);
+  row.push(stwState_(room).act || (r ? sh.getRange(r, row.length + 1).getValue() : ""));
   if(r) sh.getRange(r, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
   CacheService.getScriptCache().put(stwGKey_(room, game, m), JSON.stringify(g), CACHE_SEC);
 }
