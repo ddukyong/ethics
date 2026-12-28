@@ -272,7 +272,7 @@ function stw_(p, room){
     /* 진행자: 단계 옮기기 */
     case "stwGo": {
       need(); if(STW_STAGES.indexOf(p.stage) < 0) throw new Error("없는 단계예요.");
-      return reply(locked(() => { const st = stwState_(room); if(!st.game){ st.game = 1; stwOpen_(room, 1); } return put({ game:st.game, stage:p.stage, start:0, sec:STW_SEC[p.stage] || 0, info:p.stage === "info" ? Math.max(1, st.info || 0) : st.info || 0, act:st.act || "" }); }));
+      return reply(locked(() => { const st = stwState_(room); if(!st.game){ st.game = 1; stwOpen_(room, 1); } return put({ game:st.game, stage:p.stage, start:0, sec:STW_SEC[p.stage] || 0, info:p.stage === "info" ? Math.max(1, st.info || 0) : st.info || 0, act:st.act || "", kit:st.kit || "" }); }));
     }
     case "stwInfo": {
       need();
@@ -297,10 +297,31 @@ function stw_(p, room){
     case "stwNew": {
       need();
       return reply(locked(() => {
-        const st = put({ game:(st0.game || 0) + 1, stage:"lobby", start:0, sec:0, info:0 });
+        const st = put({ game:(st0.game || 0) + 1, stage:"lobby", start:0, sec:0, info:0, kit:st0.kit || "" });
         stwOpen_(room, st.game); return st;
       }));
     }
+
+    /* 진행자: 질문 초점 사진과 ‘정보 받기’ 자료 바꾸기. 이 기수에만 쓰이고, 시작한 뒤에는 바꾸지 못함 (kit가 비어 있으면 기본 자료로) */
+    case "stwKitSet": {
+      need();
+      const kit = p.kit ? JSON.stringify({ pic:String(p.kit.pic || ""), info:Array.isArray(p.kit.info) ? p.kit.info.slice(0, 12) : null }) : "";
+      if(kit.length > 30000) throw new Error("글이 너무 길어요. 설명을 줄여 주세요.");
+      return reply(locked(() => {
+        const st = stwState_(room);
+        if(st.stage !== "lobby" || st.act) throw new Error("활동을 시작한 뒤에는 자료를 바꿀 수 없어요. [처음부터 새로]를 누른 뒤 바꿔 주세요.");
+        st.kit = kit ? stwKitSave_(room, kit) : ""; st.info = 0;
+        return put(st);
+      }));
+    }
+    case "stwKitGet": return { ok:true, id:st0.kit || "", kit:st0.kit ? stwKitLoad_(st0.kit) : null };
+    case "stwPicPut": {
+      need();
+      const img = String(p.img || "");
+      if(img.length > 500000 || !/^\/9j\/[A-Za-z0-9+\/]+=*$/.test(img)) throw new Error("쓸 수 없는 사진이에요.");
+      return { ok:true, id:stwPicSave_(room, img) };
+    }
+    case "stwPicGet": return { ok:true, img:/^p[0-9a-f]{8}$/.test(p.id) ? stwPicLoad_(p.id) : "" };
 
     /* 참가자: 글 올리기 */
     case "stwAdd": {
@@ -405,6 +426,51 @@ const stwCell_ = t => /^[=+\-@']/.test(t) ? "'" + t : t;
 const stwKey_ = (room, game, stage, m) => ["yw", room, game, stage, m].join(":");
 const stwGKey_ = (room, game, m) => ["ywg", room, game, m].join(":");
 const stwRange_ = () => Array.from({ length:STW_MOUMS }, (_, i) => i + 1);
+
+/* 진행자가 바꾼 자료 — ‘STW 자료’ 시트에 바꿀 때마다 한 줄씩 */
+function stwKitSave_(room, kit){
+  const id = "k" + Utilities.getUuid().slice(0, 8);
+  sheet_("STW 자료", ["시각", "기수", "자료번호", "자료(JSON)"]).appendRow([new Date(), room + "기", id, kit]);
+  CacheService.getScriptCache().put("ywkit:" + id, kit, CACHE_SEC);
+  return id;
+}
+function stwKitLoad_(id){
+  const cache = CacheService.getScriptCache(); let kit = cache.get("ywkit:" + id);
+  if(!kit){
+    const sh = book_().getSheetByName("STW 자료"), at = stwIdRow_(sh, id); if(!at) return null;
+    kit = String(sh.getRange(at, 4).getValue()); cache.put("ywkit:" + id, kit, CACHE_SEC);
+  }
+  return JSON.parse(kit);
+}
+function stwIdRow_(sh, id){
+  if(!sh || sh.getLastRow() < 2) return 0;
+  const i = sh.getRange(2, 3, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0])).lastIndexOf(id);
+  return i < 0 ? 0 : i + 2;
+}
+/* 사진 — 한 칸에 5만 자까지만 들어가서 ‘STW 사진’ 시트의 여러 칸에 나누어 둠. 수식이 되지 않게 칸마다 앞에 x를 붙임 */
+const STW_PIC_CUT = 45000;
+function stwPicSave_(room, img){
+  const id = "p" + Utilities.getUuid().slice(0, 8), cut = [];
+  for(let i = 0; i < img.length; i += STW_PIC_CUT) cut.push("x" + img.slice(i, i + STW_PIC_CUT));
+  sheet_("STW 사진", ["시각", "기수", "사진번호", "사진(앱이 쓰는 글자)"]).appendRow([new Date(), room + "기", id].concat(cut));
+  stwPicCache_(id, cut);
+  return id;
+}
+function stwPicCache_(id, cut){
+  const o = {}; cut.forEach((c, i) => { o["ywpic:" + id + ":" + i] = c; }); o["ywpic:" + id] = String(cut.length);
+  CacheService.getScriptCache().putAll(o, CACHE_SEC);
+}
+function stwPicLoad_(id){
+  const cache = CacheService.getScriptCache(), n = +cache.get("ywpic:" + id) || 0;
+  if(n){
+    const keys = Array.from({ length:n }, (_, i) => "ywpic:" + id + ":" + i), hit = cache.getAll(keys);
+    if(keys.every(k => hit[k])) return keys.map(k => hit[k].slice(1)).join("");
+  }
+  const sh = book_().getSheetByName("STW 사진"), at = stwIdRow_(sh, id); if(!at) return "";
+  const cut = sh.getRange(at, 4, 1, sh.getLastColumn() - 3).getValues()[0].map(String).filter(Boolean);
+  stwPicCache_(id, cut);
+  return cut.map(c => c.slice(1)).join("");
+}
 
 /* 시트에서 활동별로 나누어 볼 이름 — 예: 2번째 활동 (2026-12-28 10:30 시작). 순서는 글이 남은 활동만 기수별로 셈 */
 function stwAct_(room, game){

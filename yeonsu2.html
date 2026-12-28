@@ -203,6 +203,16 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 #qrBig p{margin:.6vh 0 0;font-size:clamp(15px,2.4vh,24px)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:var(--warn);color:#fff;padding:10px 18px;border-radius:10px;font-weight:700;max-width:92vw}
 #toast.info{background:var(--ink);color:var(--paper)}
+#kitBox{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.5);overflow:auto;padding:20px 16px 0}
+.kb{max-width:820px;margin:0 auto;background:var(--paper);border:2px solid var(--ink);border-radius:18px;padding:22px 22px 0}
+.kb section{margin-top:20px} .kb h2{font-size:20px} .kb small{font-weight:500;color:var(--muted);font-size:13px}
+.kb details{border:1.5px solid var(--hair);border-radius:12px;padding:0 14px;margin-top:8px} .kb details[open]{padding-bottom:14px;border-color:var(--ink)} .kb summary{padding:11px 0;font-weight:700;cursor:pointer}
+.kb textarea{width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1.5px solid var(--field);border-radius:8px;padding:10px 12px;display:block} .kb label input[type=text],.kb label textarea{margin-top:6px;font-weight:400}
+.kb .kchk{font-weight:500;margin-top:8px} .krow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.kfocus img{max-width:100%;max-height:300px;border-radius:12px;display:block;margin-top:10px}
+.kpics{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:6px} .kpics figure{margin:0;display:grid;gap:6px} .kpics img{height:110px;max-width:220px;object-fit:contain;background:var(--docbg);border-radius:8px;display:block}
+.knote{background:var(--soft);border-radius:10px;padding:10px 12px;margin:10px 0 0}
+.kfoot{position:sticky;bottom:0;background:var(--paper);display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap;border-top:1.5px solid var(--hair);margin:20px -22px 0;padding:12px 22px;border-radius:0 0 16px 16px} .kfoot .primary{width:auto;margin:0;padding:10px 26px} #kitMsg{margin-right:auto;color:var(--muted)}
 #modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px}
 #modal .mb{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:22px;max-width:420px}
 #modal .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
@@ -242,7 +252,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .hbar button{flex:1;font-size:clamp(11px,1.9vh,20px);padding:.8vh .4vw;border:1.5px solid var(--hair);background:var(--paper);color:var(--muted);border-radius:999px;white-space:nowrap}
 .hbar button[aria-current=step]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .hmain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:1.8vw}
-.hmain.one{grid-template-columns:minmax(0,1fr)}
+.hmain.one,.hmain.t{grid-template-columns:minmax(0,1fr)}
 .hpic{min-height:0;background:#111;border-radius:1.6vh;overflow:hidden;display:flex;align-items:center;justify-content:center}
 .hpic img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;display:block}
 .hpic.w{background:#fff}
@@ -319,6 +329,9 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 <div id="host" hidden></div>
 <footer id="foot">의견 보내기: <a href="mailto:26su92@gmail.com">26su92@gmail.com</a></footer>
 <div id="zoom" hidden><img src="stw/focus.jpg" alt="크게 보기"></div>
+<div id="kitBox" hidden><div class="kb" role="dialog" aria-label="활동 자료 바꾸기"><h1 class="bh">활동 자료 바꾸기</h1><p class="hint">이 기수에만 쓰여요. 활동을 시작하기 전에 바꿔 주세요. 앞 화면에 비치고 있으면 참가자에게 사진이 미리 보여요.</p>
+  <div id="kitBody"></div><input type="file" id="kitFile" accept="image/*" hidden>
+  <div class="kfoot"><span id="kitMsg" role="status"></span><button type="button" class="ghost" data-k="reset">모두 기본 자료로</button><button type="button" class="ghost" data-k="close">닫기</button><button type="button" class="primary" data-k="save">저장하기</button></div></div></div>
 <div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#46597A" id="qrBigNote"></p></div></div>
 <div id="toast" hidden></div>
 <div id="modal" hidden><div class="mb"><p id="modalMsg" style="margin:0"></p><div class="acts"><button class="ghost" id="modalNo">아니요</button><button class="ghost" id="modalYes" style="background:var(--ink);color:var(--paper)">네</button></div></div></div>
@@ -447,13 +460,116 @@ function render(){
   if(!me) return drawJoin(); if(!ST) return;
   if(me.host) drawHost(); else drawPlay();
 }
-const focusPic = () => `<div class="pic f"><img src="${FOCUS.src}" alt="${FOCUS.alt}" data-act="zoom"></div>`;
+
+/* ----- 활동 자료(질문 초점 사진, 정보 받기) — 진행자가 이 기수의 자료를 바꾸면 서버에서 받아 씀 ----- */
+const KIT0 = { id:"", pic:"", info:INFO.map(c => ({ ...c, img:c.img[0].length > 1 ? c.img : [[c.img, 1, 1]] })) };
+let KIT = KIT0;
+const PICS = {};                                         /* 서버에서 받은 사진 { 번호: 주소 } */
+const isPid = r => /^p[0-9a-f]{8}$/.test(r);
+const kit = () => !ST || !ST.kit ? KIT0 : KIT.id === ST.kit ? KIT : null;
+const stages = () => { const K = kit(); return K && !K.info.length ? STAGES.filter(x => x[0] !== "info") : STAGES; };   /* 자료를 모두 빼면 ‘정보 받기’는 건너뜀 */
+/* 아직 받지 못한 사진은 자리만 두었다가 받으면 그 자리에 채움 (쓰던 글이 끊기지 않게 화면을 다시 그리지 않음) */
+const pimg = (ref, alt, more) => `<img${isPid(ref) ? ` data-pic="${ref}"` : ""} src="${esc(isPid(ref) ? PICS[ref] || NOPIC : ref)}" alt="${esc(alt)}"${more || ""}>`;
+const NOPIC = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420"><rect width="640" height="420" fill="#E1F0FB"/><text x="320" y="218" font-size="24" font-family="sans-serif" text-anchor="middle" fill="#46597A">사진을 불러오고 있어요</text></svg>');
+let kitBusy = false;
+async function loadKit(){
+  if(kitBusy || !ST || !ST.kit) return; kitBusy = true;
+  try{
+    if(KIT.id !== ST.kit){ const d = await api("stwKitGet"); if(d.kit) KIT = { id:d.id, pic:d.kit.pic, info:d.kit.info || KIT0.info }; else await wait(3000); }
+    else {
+      const open = KIT.info.slice(0, ST.info || 0).flatMap(c => c.img), all = [KIT.pic, ...open.map(m => m[0]), ...KIT.info.flatMap(c => c.img.map(m => m[0]))];
+      const r = all.find(x => isPid(x) && !PICS[x]);
+      if(r){
+        /* 급한 사진은 바로, 뒤에 쓸 사진은 여러 명이 몰리지 않게 사이를 두고 받음 */
+        if(r !== KIT.pic && !open.some(m => m[0] === r) && !me.host) await wait(1500 + Math.random() * 4000);
+        const d = await api("stwPicGet", { id:r }); if(d.img) gotPic(r, "data:image/jpeg;base64," + d.img); else await wait(3000);
+      }
+    }
+  }catch(e){ await wait(3000); }
+  kitBusy = false;
+}
+function gotPic(id, src){ PICS[id] = src; document.querySelectorAll(`img[data-pic="${id}"]`).forEach(x => x.src = src); }
+
+const focusImg = K => K ? K.pic ? pimg(K.pic, "진행자가 고른 질문 초점 사진", ' data-act="zoom"') : `<img src="${FOCUS.src}" alt="${FOCUS.alt}" data-act="zoom">` : `<img src="${NOPIC}" alt="">`;
+const focusPic = () => `<div class="pic f">${focusImg(kit())}</div>`;
 /* 사진이 여러 장이면 휴대폰에서는 위아래로, 앞 화면에서는 두 장은 위아래로, 세 장은 두 줄로 나누어 크게 보여 줌 */
-const picHtml = c => [].concat(c.img[0].length > 1 ? c.img : [[c.img, 1, 1]]).map((m, i) => `<img src="${m[0]}" alt="${c.t}${c.img[0].length > 1 ? " " + (i + 1) : ""}" data-act="zoom" style="--r:${m[2] / m[1]}${c.dark ? ";background:#111" : ""}">`).join("");
-const picCls = c => c.img[0].length > 1 ? " n" + c.img.length : "";
-const infoText = c => (c.head ? `<img class="hd" src="${c.head[0]}" alt="${c.head[1]}">` : "") + (c.list ? `<ol style="margin:0;padding-left:1.3em">${c.p.map(x => `<li>${x}</li>`).join("")}</ol>` : c.p.map(x => `<p>${x}</p>`).join(""));
-const srcLine = c => `<p class="src"><a href="${c.u}" target="_blank" rel="noopener">${c.s}<br>${decodeURI(c.u).replace(/^https?:\/\//, "")}</a></p>`;
-const infoCards = n => INFO.slice(0, n).map((c, i) => ({ c, i })).reverse().map(({ c, i }) => `<div class="info"><h3>${c.t}</h3>${picHtml(c)}<div class="tx">${infoText(c)}${srcLine(c)}</div></div>`).join("");
+const picHtml = c => c.img.map((m, i) => pimg(m[0], c.t + (c.img.length > 1 ? " " + (i + 1) : ""), ` data-act="zoom" style="--r:${+(m[2] / m[1]) || 1}${c.dark ? ";background:#111" : ""}"`)).join("");
+const picCls = c => c.img.length > 1 ? " n" + c.img.length : "";
+const infoText = c => (c.head ? `<img class="hd" src="${esc(c.head[0])}" alt="${esc(c.head[1])}">` : "") + (c.list ? `<ol style="margin:0;padding-left:1.3em">${c.p.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` : c.p.map(x => `<p>${esc(x)}</p>`).join(""));
+const niceUrl = u => { try{ u = decodeURI(u); }catch(e){} return esc(u.replace(/^https?:\/\//, "")); };
+const srcLine = c => { const web = /^https?:\/\//.test(c.u), tx = [esc(c.s), c.u ? niceUrl(c.u) : ""].filter(Boolean).join("<br>"); return tx ? `<p class="src">${web ? `<a href="${esc(c.u)}" target="_blank" rel="noopener">${tx}</a>` : tx}</p>` : ""; };
+const infoCards = n => ((kit() || {}).info || []).slice(0, n).reverse().map(c => `<div class="info"><h3>${esc(c.t)}</h3>${picHtml(c)}<div class="tx">${infoText(c)}${srcLine(c)}</div></div>`).join("");
+
+/* ----- 진행자: 활동 자료 바꾸기 ----- */
+let KD = null;                                           /* 고치고 있는 자료. 새로 고른 사진은 저장할 때 서버에 올림 */
+/* 긴 쪽 1280px 이하의 JPEG로 줄임 → [주소, 너비, 높이] */
+async function shrinkPic(file){
+  const url = URL.createObjectURL(file), im = new Image();
+  try{ im.src = url; await im.decode(); }catch(e){ throw new Error("이 파일은 열 수 없어요. JPG나 PNG 사진을 골라 주세요."); }finally{ URL.revokeObjectURL(url); }
+  for(let side = 1280, q = 0.82; ; side *= 0.85, q = 0.76){
+    const r = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas"), x = c.getContext("2d");
+    c.width = Math.max(1, Math.round(im.naturalWidth * r)); c.height = Math.max(1, Math.round(im.naturalHeight * r));
+    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height);
+    const s = c.toDataURL("image/jpeg", q); if(s.length <= 360000) return [s, c.width, c.height];
+  }
+}
+const kitJson = () => JSON.stringify({ pic:KD.pic, info:KD.info.map(({ open, ...c }) => c) });
+function openKit(){
+  const K = kit(); if(!K) return toast("자료를 불러오고 있어요. 잠시 뒤 다시 눌러 주세요.");
+  KD = JSON.parse(JSON.stringify({ pic:K.pic, info:K.info })); KD.from = kitJson(); drawKit(); $("kitBox").hidden = false; $("kitBox").scrollTop = 0;
+}
+function drawKit(){
+  const btn = (k, i, t, off, j) => `<button type="button" class="ghost" data-k="${k}" data-i="${i}"${j === undefined ? "" : ` data-j="${j}"`}${off ? " disabled" : ""}>${t}</button>`;
+  const stale = KD.pic && KD.info.length && JSON.stringify(KD.info.map(({ open, ...c }) => c)) === JSON.stringify(KIT0.info);
+  $("kitBody").innerHTML = `<section><h2>질문 초점 사진</h2><div class="kfocus">${focusImg(KD).replace(' data-act="zoom"', "")}</div><div class="krow">${btn("pic", "", "다른 사진 고르기")}${KD.pic ? btn("pic0", "", "기본 사진으로") : ""}</div></section>
+    <section><h2>정보 받기 자료 <small>${KD.info.length}장</small></h2>
+    ${stale ? '<p class="knote">아래 자료는 고시원 사진과 이어진 내용이에요. 새 사진에 맞게 고치거나 모두 빼 주세요.</p>' : ""}
+    ${KD.info.length ? "" : '<p class="knote">자료가 없으면 ‘정보 받기’ 단계는 건너뛰어요.</p>'}
+    ${KD.info.map((c, i) => `<details data-i="${i}"${c.open ? " open" : ""}><summary>${i + 1}. <span>${esc(c.t) || "새 자료"}</span></summary>
+      <label>키워드<input type="text" data-f="t" data-i="${i}" maxlength="30" value="${esc(c.t)}"></label>
+      <b class="rlab">사진 <small>3장까지</small></b><div class="kpics">${c.img.map((m, j) => `<figure>${pimg(m[0], "사진 " + (j + 1))}${btn("img0", i, "빼기", false, j)}</figure>`).join("")}${c.head ? `<figure><img src="${esc(c.head[0])}" alt="${esc(c.head[1])}">${btn("head0", i, "빼기")}</figure>` : ""}${c.img.length < 3 ? btn("img", i, "+ 사진 더하기") : ""}</div>
+      <label>설명 <small>줄을 바꾸면 문단이 나뉘어요</small><textarea data-f="p" data-i="${i}" maxlength="1200" rows="4">${esc(c.p.join("\n"))}</textarea></label>
+      <label class="kchk"><input type="checkbox" data-f="list" data-i="${i}"${c.list ? " checked" : ""}> 줄마다 번호 붙이기</label>
+      <label>출처<input type="text" data-f="s" data-i="${i}" maxlength="300" value="${esc(c.s)}"></label>
+      <label>출처 주소<input type="text" data-f="u" data-i="${i}" maxlength="500" placeholder="https://" value="${esc(c.u)}"></label>
+      <div class="krow">${btn("up", i, "▲ 위로", !i)}${btn("down", i, "▼ 아래로", i === KD.info.length - 1)}${btn("del", i, "이 자료 빼기")}</div></details>`).join("")}
+    <div class="krow">${btn("add", "", "+ 자료 더하기", KD.info.length >= 12)}${KD.info.length ? btn("clear", "", "모두 빼기") : ""}</div></section>`;
+}
+function pickPic(done){ $("kitFile").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if(!f || !KD) return; try{ done(await shrinkPic(f)); drawKit(); }catch(err){ toast(err.message); } }; $("kitFile").click(); }
+async function kitClick(b){
+  const i = +b.dataset.i, L = KD.info, c = L[i], k = b.dataset.k;
+  if(k === "pic") return pickPic(m => KD.pic = m[0]);
+  if(k === "pic0") KD.pic = "";
+  if(k === "img") return pickPic(m => { delete c.dark; c.img.push(m); });
+  if(k === "img0") c.img.splice(+b.dataset.j, 1);
+  if(k === "head0") delete c.head;
+  if(k === "up" || k === "down"){ const j = i + (k === "up" ? -1 : 1); L[i] = L[j]; L[j] = c; }
+  if(k === "del") L.splice(i, 1);
+  if(k === "clear"){ if(!(await ask("정보 받기 자료를 모두 뺄까요? 그러면 이 단계는 건너뛰어요."))) return; KD.info = []; }
+  if(k === "add") L.push({ t:"", img:[], p:[], s:"", u:"", open:true });
+  if(k === "close"){ if(kitJson() !== KD.from && !(await ask("저장하지 않은 내용이 있어요. 그냥 닫을까요?"))) return; $("kitBox").hidden = true; KD = null; return; }
+  if(k === "reset"){ if(!(await ask("사진과 정보 받기 자료를 모두 기본 자료로 되돌릴까요?"))) return; return saveKit(true); }
+  if(k === "save") return saveKit();
+  drawKit();
+}
+async function saveKit(reset){
+  const bad = reset ? -1 : KD.info.findIndex(c => !c.t.trim());
+  if(bad >= 0){ KD.info[bad].open = true; drawKit(); return toast(`${bad + 1}번 자료의 키워드를 써 주세요`); }
+  $("kitBox").inert = true; $("kitMsg").textContent = "저장하고 있어요…";
+  try{
+    let send = null;
+    if(!reset){
+      const up = async src => { if(!src.startsWith("data:")) return src; const d = await api("stwPicPut", { img:src.split(",")[1] }); PICS[d.id] = src; return d.id; };
+      KD.pic = await up(KD.pic); for(const c of KD.info) for(const m of c.img) m[0] = await up(m[0]);
+      const d = JSON.parse(kitJson()), same = JSON.stringify(d.info) === JSON.stringify(KIT0.info);
+      if(d.pic || !same) send = { pic:d.pic, info:same ? null : d.info };
+    }
+    await api("stwKitSet", { kit:send });
+    if(ST.kit) KIT = { id:ST.kit, pic:send.pic, info:send.info || KIT0.info };
+    $("kitBox").hidden = true; KD = null; toast(ST.kit ? `저장했어요. ${me.room}기 참가자 화면에 이 자료가 나와요.` : "기본 자료로 되돌렸어요.", true); render();
+  }catch(err){ toast(err.message); }
+  $("kitBox").inert = false; $("kitMsg").textContent = "";
+}
 const mineHtml = () => MY.list.slice().reverse().map(t => `<li>${esc(t)}</li>`).join("");
 
 function drawPlay(){
@@ -595,12 +711,12 @@ function fitAll(){
 addEventListener("resize", fitAll);
 const B = (act, label, cls, id) => `<button class="${cls || "primary y"}" data-act="${act}"${id !== undefined ? ` data-id="${id}"` : ""}>${label}</button>`;
 function drawHost(){
-  const k = ST.stage, s = ws(), T = TIMED[k], at = STAGES.findIndex(x => x[0] === k), next = STAGES[at + 1], N = Object.values(X.people || {}).reduce((a, b) => a + b, 0);
+  const k = ST.stage, s = ws(), T = TIMED[k], L = stages(), at = L.findIndex(x => x[0] === k), next = L[at + 1], N = Object.values(X.people || {}).reduce((a, b) => a + b, 0);
   const nextB = cls => next ? B("go", `다음: ${next[1]} ▶`, cls || "primary y", next[0]) : "";
   let main = "", foot = "";
   if(k === "lobby"){
     main = `<div class="lob"><div class="q">${qrSvg(joinUrl())}</div><div><div class="hh">See · Think · Wonder <span>${me.room}기</span></div><p style="font-size:clamp(15px,3vh,34px);margin:1vh 0 0">QR을 찍고 우리 모둠과 이름을 넣어 주세요.<br><small style="color:var(--muted)">${esc(joinUrl().replace(/^https?:\/\//, "").replace(/&api=.*/, ""))}</small></p>
-      <div class="ms">${Array.from({ length:MOUMS }, (_, i) => `<div><b>${i + 1}모둠 <small>${(X.people || {})[i + 1] || 0}명</small></b><p>${((X.names || {})[i + 1] || []).filter(Boolean).map(n => `<span>${esc(n)}</span>`).join("")}</p></div>`).join("")}</div></div></div>`; foot = nextB();
+      <div class="ms">${Array.from({ length:MOUMS }, (_, i) => `<div><b>${i + 1}모둠 <small>${(X.people || {})[i + 1] || 0}명</small></b><p>${((X.names || {})[i + 1] || []).filter(Boolean).map(n => `<span>${esc(n)}</span>`).join("")}</p></div>`).join("")}</div></div></div>`; foot = B("kit", "활동 자료 바꾸기", "ghost") + nextB();
   }
   if(T){
     const key = `${ST.game}-${k}`, wall = s.phase === "end" || (wallOn && !live(s.phase));
@@ -613,7 +729,7 @@ function drawHost(){
       foot = B("wall", "🔄 새로 모으기", "ghost") + (s.phase === "end" ? B("again", "시간 더 주기", "ghost") : B("wallX", "사진으로 돌아가기", "ghost")) + (k === "wonder" ? B("all", "See·Think·Wonder 한눈에 보기 ▶") + nextB("ghost") : nextB());
     } else {
       const hide = s.phase === "wait" && k === "see";
-      main = `<div class="hmain ${k}"><div class="hpic">${hide ? '<p style="color:#fff;font-size:3vh">시작하면 사진이 나와요</p>' : `<img src="${FOCUS.src}" alt="${FOCUS.alt}" data-act="zoom">`}</div>
+      main = `<div class="hmain ${k}"><div class="hpic">${hide ? '<p style="color:#fff;font-size:3vh">시작하면 사진이 나와요</p>' : focusImg(kit())}</div>
         <div class="hside"><div class="hcard"><h2>${T.t}</h2><p>${T.g}</p>${T.rules ? `<ol>${T.rules.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}</div>
         <div class="num${s.phase === "run" && s.left <= 10 ? " hurry" : ""}" id="pNum">${timerText(s)}</div>
         ${s.phase === "wait" ? `<div><span class="adj">${B("sec", "− 1분", "", -60)}${B("sec", "+ 1분", "", 60)}</span></div>` : `<div class="hn">지금까지 <span id="pCnt">${X.n || 0}</span>개${s.phase === "pause" ? " · ⏸ 잠깐 멈춤" : ""}</div>`}</div></div>`;
@@ -621,10 +737,10 @@ function drawHost(){
         : B("timer", "▶ 시작", "primary y", "start") + (X.n ? B("wallO", "글 모아 보기", "ghost") : "");
     }
   }
-  if(k === "info"){
-    const n = Math.min(ST.info || 1, INFO.length), v = Math.min(drawHost.v || n, n), c = INFO[v - 1];
-    main = `<div class="hmain hinfo"><div class="hpic${c.dark ? "" : " w"}${picCls(c)}">${picHtml(c)}</div><div class="hside"><h2${c.t.length > 4 ? ' class="l"' : ""}>${c.t}</h2>${infoText(c).replace("<ol style=\"", "<ol style=\"font-size:clamp(16px,3.4vh,40px);line-height:1.6;")}${srcLine(c)}</div></div>`;
-    foot = `<span class="hn">${v} / ${INFO.length}</span>` + (v > 1 ? B("infoV", "◀ 이전", "ghost", v - 1) : "") + (v < n ? B("infoV", "다음 자료 ▶", "primary y", v + 1) : n < INFO.length ? B("info", "다음 자료 열기 ▶", "primary y", n + 1) : "") + nextB(v < INFO.length ? "ghost" : "");
+  if(k === "info" && kit() && kit().info.length){
+    const I = kit().info, n = Math.min(ST.info || 1, I.length), v = Math.min(drawHost.v || n, n), c = I[v - 1];
+    main = `<div class="hmain hinfo${c.img.length ? "" : " t"}">${c.img.length ? `<div class="hpic${c.dark ? "" : " w"}${picCls(c)}">${picHtml(c)}</div>` : ""}<div class="hside"><h2${c.t.length > 4 ? ' class="l"' : ""}>${esc(c.t)}</h2>${infoText(c).replace("<ol style=\"", "<ol style=\"font-size:clamp(16px,3.4vh,40px);line-height:1.6;")}${srcLine(c)}</div></div>`;
+    foot = `<span class="hn">${v} / ${I.length}</span>` + (v > 1 ? B("infoV", "◀ 이전", "ghost", v - 1) : "") + (v < n ? B("infoV", "다음 자료 ▶", "primary y", v + 1) : n < I.length ? B("info", "다음 자료 열기 ▶", "primary y", n + 1) : "") + nextB(v < I.length ? "ghost" : "");
   }
   if(k === "sort"){
     const ok = SR && SR.sort && SM && SR.sort.id === SM.id, open = SM && SM.open, items = ok ? SR.items : [], order = items.map((_, i) => i);
@@ -646,7 +762,7 @@ function drawHost(){
     main = `<div class="hsort" style="height:100%"><div class="hh">모둠별 탐구 질문 후보</div><div class="gb${g.length > 4 ? " c3" : g.length < 2 ? " c1" : ""}">${g.map(x => `<section><h3>${x.m}모둠 ${x.done ? "" : "<small>아직 확정 전</small>"}</h3><ol>${x.picks.map(q => `<li>${esc(q.t)}</li>`).join("")}</ol></section>`).join("") || "<p>아직 고른 질문이 없어요.</p>"}</div></div>`;
   }
   const sc = [...document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb")].map(e => e.scrollTop);
-  $("host").innerHTML = `<div class="hbar">${STAGES.map((x, i) => `<button data-act="go" data-id="${x[0]}"${i === at ? ' aria-current="step"' : ""}>${i ? i + ". " : ""}${x[1]}</button>`).join("")}</div>
+  $("host").innerHTML = `<div class="hbar">${L.map((x, i) => `<button data-act="go" data-id="${x[0]}"${i === at ? ' aria-current="step"' : ""}>${i ? i + ". " : ""}${x[1]}</button>`).join("")}</div>
     <div style="flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)">${main}</div>
     <div class="hfoot">${B("qrBig", "QR", "s")}<span class="hn" style="font-size:clamp(11px,1.8vh,18px);color:var(--muted)">${me.room}기 · ${N}명</span><span class="sp"></span>${foot}<span class="sp"></span>${B("music", musicOn ? "🔊" : "🔇", "s")}${B("new", "처음부터 새로", "s")}${B("out", "나가기", "s")}</div>`;
   document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb").forEach((e, i) => e.scrollTop = sc[i] || 0);
@@ -677,6 +793,7 @@ document.addEventListener("click", async e => {
   if(act === "done"){ b.disabled = true; ed = null; return moumDo("done", { on:!!b.dataset.on }); }
   if(!me || !me.host) return;
   /* 진행자 */
+  if(act === "kit") return ST.act ? toast("활동을 시작한 뒤에는 자료를 바꿀 수 없어요. [처음부터 새로]를 누른 뒤 바꿔 주세요.") : openKit();
   if(act === "qrBig"){ const u = joinUrl(); $("qrBigImg").innerHTML = qrSvg(u); $("qrBigUrl").textContent = u.replace(/&api=.*/, ""); $("qrBigNote").textContent = `${me.room}기 연수 · 모둠과 이름을 넣어요`; $("qrBig").hidden = false; return; }
   if(act === "music"){ musicOn = !musicOn; if(!musicOn) stopMusic(); else if(ws().phase === "run") startMusic(ST); render(); return; }
   if(act === "go"){ if(id === ST.stage) return; if(live(ws().phase) && !(await ask("아직 시간이 남았어요. 지금 다른 단계로 넘어갈까요?"))) return; stopMusic(); wallOn = false; ALL = null; drawHost.v = 0; X.n = 0; b.disabled = true; if(!(await hostDo("stwGo", { stage:id }))) render(); return; }
@@ -696,6 +813,11 @@ document.addEventListener("click", async e => {
 });
 document.addEventListener("input", e => { if(e.target.id === "edIn" && ed) ed.text = e.target.value; });
 $("zoom").onclick = () => { $("zoom").hidden = true; };
+$("kitBox").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(b && KD) kitClick(b); });
+$("kitBox").addEventListener("input", e => { const f = e.target.dataset.f, c = KD && KD.info[+e.target.dataset.i]; if(!f || !c) return; const v = e.target.value;
+  if(f === "p") c.p = v.split("\n").map(x => x.trim()).filter(Boolean); else if(f === "list"){ if(e.target.checked) c.list = 1; else delete c.list; } else c[f] = v.trim();
+  if(f === "t") e.target.closest("details").querySelector("summary span").textContent = v.trim() || "새 자료"; });
+$("kitBox").addEventListener("toggle", e => { const c = KD && KD.info[+e.target.dataset.i]; if(c) c.open = e.target.open; }, true);
 $("qrBig").onclick = () => { $("qrBig").hidden = true; };
 $("jGo").onclick = joinPlay; $("hGo").onclick = joinHost;
 document.addEventListener("keydown", e => {
@@ -745,11 +867,12 @@ async function poll(force){
 }
 /* 화면에 보이는 것이 달라졌을 때만 다시 그림 */
 const sig = () => { const s = ws(), k = ST.stage, h = me.host;
-  return JSON.stringify([ST.game, k, ST.start, ST.pausedAt, ST.info, s.phase, SM && [SM.id, SM.open], h && k === "lobby" ? [X.people, X.names] : 0, k === "moum" ? (h ? [X.groups, X.people] : X.g) : 0, k === "final" ? X.groups : 0, h ? Object.values(X.people || {}) : 0]); };
+  return JSON.stringify([ST.game, k, ST.kit, !!kit(), ST.start, ST.pausedAt, ST.info, s.phase, SM && [SM.id, SM.open], h && k === "lobby" ? [X.people, X.names] : 0, k === "moum" ? (h ? [X.groups, X.people] : X.g) : 0, k === "final" ? X.groups : 0, h ? Object.values(X.people || {}) : 0]); };
 setInterval(() => {
   if(!me){ stopMusic(); return; }
   if(!document.hidden && Date.now() >= nextAt && !polling) poll();
   if(!ST) return;
+  if(ST.kit) loadKit();
   const s = ws(), g = sig();
   /* 질문을 고쳐 쓰는 동안에는 다시 그리지 않음 (한글 입력이 끊기지 않게) */
   if(g !== seen && ed && ST.stage === "moum" && document.activeElement && document.activeElement.id === "edIn") return;
