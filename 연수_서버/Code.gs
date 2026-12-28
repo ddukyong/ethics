@@ -278,7 +278,7 @@ function stw_(p, room){
       need();
       return reply(locked(() => { const st = stwState_(room); st.info = Math.max(1, Math.min(20, +p.n || 1)); return put(st); }));
     }
-    /* 진행자: 타이머 시작 · 1분 더 · 멈춤 · 계속 · 끝내기 */
+    /* 진행자: 타이머 시작 · 1분 더 · 1분 빼기 · 멈춤 · 계속 · 끝내기 */
     case "stwTimer": {
       need();
       return reply(locked(() => {
@@ -288,6 +288,8 @@ function stw_(p, room){
         if(p.op === "start"){ if(!st.act) st.act = stwAct_(room, st.game); st.start = now + 3000; st.sec = Math.max(30, Math.min(1800, +p.sec || STW_SEC[st.stage])); delete st.pausedAt; }
         else if(!on) throw new Error("진행 중이 아니에요.");
         else if(p.op === "more") st.sec += 60;
+        /* 1분 줄이기 — 갑자기 끝나지 않게 10초는 남김 */
+        else if(p.op === "less") st.sec -= Math.min(60, Math.max(0, (end - (st.pausedAt || now)) / 1000 - 10));
         else if(p.op === "pause"){ if(!st.pausedAt) st.pausedAt = Math.max(now, st.start); }
         else if(p.op === "resume"){ if(st.pausedAt){ st.start += now - st.pausedAt; delete st.pausedAt; } }
         else if(p.op === "end"){ const at = st.pausedAt || now; if(at < st.start) st.start = at; st.sec = (at - st.start) / 1000; delete st.pausedAt; }

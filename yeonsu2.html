@@ -195,8 +195,10 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .talk div{background:#fff;border:2px solid #0B2A6B;border-radius:2vh;padding:2.4vh 2vw;font-size:clamp(15px,3vh,34px);line-height:1.45}
 .talk div b{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:#BFE4FF;margin-right:.4em;font-weight:800;letter-spacing:-.02em}
 .talk div small{display:block;color:#46597A;font-size:.72em;margin-top:.8vh}
-#zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:8px;cursor:zoom-out}
-#zoom img{max-width:100%;max-height:100%;object-fit:contain}
+#zoom{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#zoom img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;cursor:zoom-in;-webkit-user-drag:none;-webkit-touch-callout:none} #zoom.in img{cursor:grab} #zoom.mv img{transition:transform .22s ease}
+#zoom p{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);margin:0;padding:8px 16px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;font-size:clamp(13px,min(2.4vh,4vw),22px);white-space:nowrap;pointer-events:none}
+#zoom button{position:absolute;right:12px;top:12px;width:auto;margin:0;padding:10px 18px;border-radius:999px;background:#fff;color:#0B2A6B;font-weight:700;font-size:clamp(15px,2.4vh,22px)}
 #qrBig{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
 #qrBig .qb{background:#fff;color:#0B2A6B;border-radius:18px;padding:3vh 3vw;text-align:center;max-width:94vw;max-height:94vh;overflow:auto}
 #qrBigImg svg{width:min(62vh,80vw);height:min(62vh,80vw);display:block;margin:0 auto}
@@ -247,6 +249,10 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .fin.me{background:var(--soft)}
 #foot{text-align:center;font-size:14px;color:var(--muted);padding:4px 16px 28px} #foot a{color:inherit}
 /* 진행자 */
+.hrow{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)} .hrow.qr{grid-template-columns:minmax(0,1fr) 19vh;gap:1.4vw}
+.hcol{min-width:0;min-height:0;display:flex;flex-direction:column;gap:1.4vh} .hcol>.hview{flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
+.hqr{text-align:center} .hqr button{width:100%;margin:0;padding:.8vh;background:#fff;border:1.5px solid var(--hair);border-radius:1.2vh;display:block} .hqr svg{display:block;width:100%;height:auto} .hqr p{margin:.6vh 0 0;font-size:clamp(12px,2.1vh,20px);line-height:1.35;font-weight:700}
+@media (min-width:761px){ .hrow.qr~.hfoot .qs{display:none} }
 #host{display:flex;flex-direction:column;gap:1.4vh;padding:1.6vh 1.8vw}
 .hbar{display:flex;gap:.5vw;align-items:center}
 .hbar button{flex:1;font-size:clamp(11px,1.9vh,20px);padding:.8vh .4vw;border:1.5px solid var(--hair);background:var(--paper);color:var(--muted);border-radius:999px;white-space:nowrap}
@@ -293,7 +299,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .gb p{margin:0;color:var(--muted)}
 .hsort{min-height:0;display:flex;flex-direction:column;gap:1.2vh}
 .hsort .sgrid{color:#0B2A6B}
-@media (max-width:760px){ .hall{grid-template-columns:minmax(0,1fr)} .hmain,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){ .hall{grid-template-columns:minmax(0,1fr)} .hmain,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .hrow.qr{grid-template-columns:minmax(0,1fr)} .hqr{display:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -328,13 +334,13 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 <div id="play" class="wrap" hidden></div>
 <div id="host" hidden></div>
 <footer id="foot">의견 보내기: <a href="mailto:26su92@gmail.com">26su92@gmail.com</a></footer>
-<div id="zoom" hidden><img src="stw/focus.jpg" alt="크게 보기"></div>
+<div id="zoom" role="dialog" aria-label="사진 크게 보기" hidden><img src="stw/focus.jpg" alt="크게 보기" draggable="false"><p id="zoomTip"></p><button type="button" id="zoomX">닫기</button></div>
 <div id="kitBox" hidden><div class="kb" role="dialog" aria-label="활동 자료 바꾸기"><h1 class="bh">활동 자료 바꾸기</h1><p class="hint">이 기수에만 쓰여요. 활동을 시작하기 전에 바꿔 주세요. 앞 화면에 비치고 있으면 참가자에게 사진이 미리 보여요.</p>
   <div id="kitBody"></div><input type="file" id="kitFile" accept="image/*" hidden>
   <div class="kfoot"><span id="kitMsg" role="status"></span><button type="button" class="ghost" data-k="reset">모두 기본 자료로</button><button type="button" class="ghost" data-k="close">닫기</button><button type="button" class="primary" data-k="save">저장하기</button></div></div></div>
 <div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#46597A" id="qrBigNote"></p></div></div>
 <div id="toast" hidden></div>
-<div id="modal" hidden><div class="mb"><p id="modalMsg" style="margin:0"></p><div class="acts"><button class="ghost" id="modalNo">아니요</button><button class="ghost" id="modalYes" style="background:var(--ink);color:var(--paper)">네</button></div></div></div>
+<div id="modal" hidden><div class="mb"><p id="modalMsg" style="margin:0;white-space:pre-line"></p><div class="acts"><button class="ghost" id="modalNo">아니요</button><button class="ghost" id="modalYes" style="background:var(--ink);color:var(--paper)">네</button></div></div></div>
 
 <script src="qrcode.js"></script>
 <script>
@@ -409,6 +415,8 @@ async function api(action, payload, tries){
 function toast(msg, info){ const t = $("toast"); t.textContent = msg; t.className = info ? "info" : ""; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 3800); }
 function ask(msg){ return new Promise(r => { $("modalMsg").textContent = msg; $("modal").hidden = false;
   $("modalYes").onclick = () => { $("modal").hidden = true; r(true); }; $("modalNo").onclick = () => { $("modal").hidden = true; r(false); }; }); }
+
+function tell(msg){ const y = $("modalYes"), n = $("modalNo"), t = y.textContent; y.textContent = "고쳐 쓰기"; n.hidden = true; const p = ask(msg); y.focus(); return p.then(() => { y.textContent = t; n.hidden = false; }); }
 
 /* ----- 타이머 상태: wait · ready(3초 준비) · run · pause · end ----- */
 function ws(){ const s = ST; if(!s || !s.start) return { phase:"wait" };
@@ -601,10 +609,30 @@ async function loadMine(k){
   try{ const d = await api("stwMine", { stage:k }); if(MY.key === key){ MY.list = d.mine.concat(MY.list.filter(t => !d.mine.includes(t))); drawMine(); } }catch(e){}
 }
 function drawMine(){ if(!$("wCount") || me.host) return; $("wCount").innerHTML = `내가 쓴 글 <b>${MY.list.length}</b>개`; $("mine").innerHTML = mineHtml(); $("mineBox").hidden = !MY.list.length; }
+/* 뜻 없는 글: ‘모르겠다’만 있는 글, 자음·모음만 있는 글, 같은 글자만 되풀이한 글. ‘왜 여기 사는지 모르겠다’처럼 내용이 있으면 거르지 않음 */
+const EMPTY_TX = /^(잘|아직|전혀|저는|전|나는|난|나도|저도|정말|진짜|그냥|음+|아+|글쎄요?|뭔지|무엇인지|뭘쓸지|뭐라고쓸지|하나도|아무것도)*((모르|무르|몰르)(겠\S*|지\S*|네\S*|는데\S*)|모른다|몰라\S*|몰겠\S*|모름|몰루|없음|없다|없어요?|없습니다|패스|글쎄요?|아무거나|할말없\S*|쓸(말|게|것)(이)?없\S*|생각(이)?안(나|남)\S*)$/;
+const isEmptyTx = t => { const n = t.replace(/[^\p{L}\p{N}]/gu, "").replace(/[ㄱ-ㅎㅏ-ㅣ]/g, ""); return !n || /^(.)\1{2,}$/u.test(n) || EMPTY_TX.test(n); };
+/* 질문인지: 물음표가 있거나, 묻는 끝말로 끝나거나, 묻는 말이 들어 있으면 질문으로 봄 (‘~다’, ‘궁금…’으로 끝나면 아님) */
+const jong = c => (c.charCodeAt(0) - 0xAC00) % 28;
+function isQuestion(t){
+  if(/[?？]/.test(t)) return true;
+  return t.split(/[.!~…\n]+/).map(x => x.replace(/[^\p{L}\p{N}\s]|[ㄱ-ㅎㅏ-ㅣ]/gu, "").trim()).filter(Boolean).some(x => {
+    if([...x.matchAll(/([가-힣])까요?(?=\s|$)/g)].some(m => jong(m[1]) === 8 || m[1] === "니")) return true;
+    if(/(다|궁금\S*|알고\s*싶\S*)$/.test(x)) return false;
+    if(/(하나|머니|언니|먼지|편지|반지|단지)$/.test(x)) return false;
+    const g = x.match(/([가-힣])(가|지)요?$/); if(g && (jong(g[1]) === 4 || g[2] === "지" && jong(g[1]) === 8)) return true;
+    return /(나요?|냐|니|죠|대요|래요)$/.test(x) || /(왜|어떻|어떤|어떠|어째|어찌|무엇|무슨|뭐|뭘|뭔|누가|누구|누굴|언제|어디|어느|얼마|몇)/.test(x);
+  });
+}
 async function add(){
-  const el = $("wIn"); if(!el) return; const text = el.value.trim(), stage = ST.stage, box = MY; if(text.length < 2) return;
+  const el = $("wIn"); if(!el) return; const text = el.value.trim(), stage = ST.stage, box = MY; if(!text) return;
   if(ws().phase !== "run") return toast("지금은 글을 올리는 시간이 아니에요");
   if(box.list.includes(text)){ el.value = ""; return toast("이미 쓴 글이에요"); }
+  /* 쓴 글은 지우지 않고 고쳐서 다시 올리게 함 */
+  const fix = isEmptyTx(text) ? stage === "wonder" ? "조금 더 생각해서 궁금한 것을 질문으로 써 주세요." : stage === "see" ? "사진을 다시 보고, 보이는 것을 하나 써 주세요." : "조금 더 생각해서, 떠오른 생각을 하나 써 주세요."
+    : stage === "wonder" && !isQuestion(text) ? "질문의 형태로 입력해 주세요. (~?)\n예: 왜 ~할까? ~은 어떻게 달라졌을까?" : "";
+  if(fix){ await tell(fix); if($("wIn") && !$("wIn").disabled) $("wIn").focus(); return; }
+  if(text.length < 2) return;
   el.value = ""; el.focus(); box.list.push(text); drawMine();
   try{ await api("stwAdd", { text, stage }, 6); }catch(err){ box.list.splice(box.list.lastIndexOf(text), 1); if($("wIn") && !$("wIn").value) $("wIn").value = text; toast(err.message); drawMine(); }
 }
@@ -733,14 +761,14 @@ function drawHost(){
         <div class="hside"><div class="hcard"><h2>${T.t}</h2><p>${T.g}</p>${T.rules ? `<ol>${T.rules.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}</div>
         <div class="num${s.phase === "run" && s.left <= 10 ? " hurry" : ""}" id="pNum">${timerText(s)}</div>
         ${s.phase === "wait" ? `<div><span class="adj">${B("sec", "− 1분", "", -60)}${B("sec", "+ 1분", "", 60)}</span></div>` : `<div class="hn">지금까지 <span id="pCnt">${X.n || 0}</span>개${s.phase === "pause" ? " · ⏸ 잠깐 멈춤" : ""}</div>`}</div></div>`;
-      foot = live(s.phase) ? (s.phase === "pause" ? B("timer", "▶ 계속", "primary y", "resume") : B("timer", "⏸ 일시정지", "ghost", "pause")) + B("timer", "+ 1분", "ghost", "more") + B("timer", "⏹ 끝내고 모두의 글 보기", "ghost", "end")
+      foot = live(s.phase) ? (s.phase === "pause" ? B("timer", "▶ 계속", "primary y", "resume") : B("timer", "⏸ 일시정지", "ghost", "pause")) + B("timer", "− 1분", "ghost", "less") + B("timer", "+ 1분", "ghost", "more") + B("timer", "⏹ 끝내고 모두의 글 보기", "ghost", "end")
         : B("timer", "▶ 시작", "primary y", "start") + (X.n ? B("wallO", "글 모아 보기", "ghost") : "");
     }
   }
   if(k === "info" && kit() && kit().info.length){
     const I = kit().info, n = Math.min(ST.info || 1, I.length), v = Math.min(drawHost.v || n, n), c = I[v - 1];
     main = `<div class="hmain hinfo${c.img.length ? "" : " t"}">${c.img.length ? `<div class="hpic${c.dark ? "" : " w"}${picCls(c)}">${picHtml(c)}</div>` : ""}<div class="hside"><h2${c.t.length > 4 ? ' class="l"' : ""}>${esc(c.t)}</h2>${infoText(c).replace("<ol style=\"", "<ol style=\"font-size:clamp(16px,3.4vh,40px);line-height:1.6;")}${srcLine(c)}</div></div>`;
-    foot = `<span class="hn">${v} / ${I.length}</span>` + (v > 1 ? B("infoV", "◀ 이전", "ghost", v - 1) : "") + (v < n ? B("infoV", "다음 자료 ▶", "primary y", v + 1) : n < I.length ? B("info", "다음 자료 열기 ▶", "primary y", n + 1) : "") + nextB(v < I.length ? "ghost" : "");
+    foot = `<span class="hn">${v} / ${I.length}</span>` + (v > 1 ? B("infoV", "◀ 이전", "ghost", v - 1) : "") + (v < n ? B("infoV", "다음 자료 ▶", "primary y", v + 1) : n < I.length ? B("info", "다음 자료 열기 ▶", "primary y", n + 1) : "") + (v < I.length ? "" : nextB()); /* 마지막 자료까지 열어야 다음 단계 단추가 나옴. 건너뛰려면 위쪽 단계 단추로 */
   }
   if(k === "sort"){
     const ok = SR && SR.sort && SM && SR.sort.id === SM.id, open = SM && SM.open, items = ok ? SR.items : [], order = items.map((_, i) => i);
@@ -762,12 +790,44 @@ function drawHost(){
     main = `<div class="hsort" style="height:100%"><div class="hh">모둠별 탐구 질문 후보</div><div class="gb${g.length > 4 ? " c3" : g.length < 2 ? " c1" : ""}">${g.map(x => `<section><h3>${x.m}모둠 ${x.done ? "" : "<small>아직 확정 전</small>"}</h3><ol>${x.picks.map(q => `<li>${esc(q.t)}</li>`).join("")}</ol></section>`).join("") || "<p>아직 고른 질문이 없어요.</p>"}</div></div>`;
   }
   const sc = [...document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb")].map(e => e.scrollTop);
-  $("host").innerHTML = `<div class="hbar">${L.map((x, i) => `<button data-act="go" data-id="${x[0]}"${i === at ? ' aria-current="step"' : ""}>${i ? i + ". " : ""}${x[1]}</button>`).join("")}</div>
-    <div style="flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)">${main}</div>
-    <div class="hfoot">${B("qrBig", "QR", "s")}<span class="hn" style="font-size:clamp(11px,1.8vh,18px);color:var(--muted)">${me.room}기 · ${N}명</span><span class="sp"></span>${foot}<span class="sp"></span>${B("music", musicOn ? "🔊" : "🔇", "s")}${B("new", "처음부터 새로", "s")}${B("out", "나가기", "s")}</div>`;
+  const qr = k !== "lobby";
+  $("host").innerHTML = `<div class="hrow${qr ? " qr" : ""}"><div class="hcol"><div class="hbar">${L.map((x, i) => `<button data-act="go" data-id="${x[0]}"${i === at ? ' aria-current="step"' : ""}>${i ? i + ". " : ""}${x[1]}</button>`).join("")}</div>
+    <div class="hview">${main}</div></div>${qr ? `<div class="hqr"><button data-act="qrBig" aria-label="QR 크게 보기">${qrSvg(joinUrl())}</button><p>${me.room}기 · ${N}명</p></div>` : ""}</div>
+    <div class="hfoot">${B("qrBig", "QR", "s qs")}<span class="hn qs" style="font-size:clamp(11px,1.8vh,18px);color:var(--muted)">${me.room}기 · ${N}명</span><span class="sp"></span>${foot}<span class="sp"></span>${B("music", musicOn ? "🔊" : "🔇", "s")}${B("new", "처음부터 새로", "s")}${B("out", "나가기", "s")}</div>`;
   document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb").forEach((e, i) => e.scrollTop = sc[i] || 0);
   fitAll();
 }
+
+/* ----- 사진 크게 보기: 누른 곳을 가운데로 키움. 끌면 옮기고, 휠이나 두 손가락으로도 키우고 줄임 ----- */
+const Z = { s:1, x:0, y:0, w:1, h:1, p:new Map(), moved:false }, zBox = $("zoom"), zImg = zBox.querySelector("img");
+function zDraw(smooth){
+  const W = innerWidth, H = innerHeight, w = Z.w * Z.s, h = Z.h * Z.s, fit = (v, size, view) => size <= view ? (view - size) / 2 : Math.min(0, Math.max(view - size, v));
+  Z.x = fit(Z.x, w, W); Z.y = fit(Z.y, h, H);
+  zBox.classList.toggle("mv", !!smooth); zBox.classList.toggle("in", Z.s > 1.01);
+  zImg.style.width = Z.w + "px"; zImg.style.height = Z.h + "px"; zImg.style.transform = `translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;
+  $("zoomTip").textContent = Z.s > 1.01 ? "끌어서 옮기고, 다시 누르면 전체가 보여요" : "보고 싶은 곳을 누르면 그곳이 커져요";
+}
+/* 화면의 (cx, cy)에 있는 사진 속 점을 (tx, ty)로 옮기며 s배로 */
+function zTo(s, cx, cy, tx, ty, smooth){ s = Math.max(1, Math.min(8, s)); const px = (cx - Z.x) / Z.s, py = (cy - Z.y) / Z.s; Z.s = s; Z.x = tx - px * s; Z.y = ty - py * s; zDraw(smooth); }
+function zFit(){ const k = Math.min(innerWidth / (zImg.naturalWidth || 1), innerHeight / (zImg.naturalHeight || 1)); Z.w = (zImg.naturalWidth || 1) * k; Z.h = (zImg.naturalHeight || 1) * k; Z.s = 1; zDraw(); }
+function openZoom(el){ zImg.onload = zFit; zImg.src = el.getAttribute("src"); zImg.alt = el.alt; Z.p.clear(); zBox.hidden = false; zFit(); }
+const closeZoom = () => { zBox.hidden = true; Z.p.clear(); };
+$("zoomX").onclick = closeZoom;
+zBox.addEventListener("pointerdown", e => { if(e.target.id === "zoomX") return; try{ zBox.setPointerCapture(e.pointerId); }catch(x){} if(!Z.p.size) Z.moved = false; Z.p.set(e.pointerId, { x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY }); if(Z.p.size > 1) Z.moved = true; });
+zBox.addEventListener("pointermove", e => {
+  const a = Z.p.get(e.pointerId); if(!a) return; const o = [...Z.p].find(([id]) => id !== e.pointerId), nx = e.clientX, ny = e.clientY;
+  if(o){ const q = o[1], d0 = Math.hypot(a.x - q.x, a.y - q.y) || 1, d1 = Math.hypot(nx - q.x, ny - q.y); zTo(Z.s * d1 / d0, (a.x + q.x) / 2, (a.y + q.y) / 2, (nx + q.x) / 2, (ny + q.y) / 2); }
+  else { if(!Z.moved && Math.hypot(nx - a.x0, ny - a.y0) < 8) return; Z.moved = true; Z.x += nx - a.x; Z.y += ny - a.y; zDraw(); }
+  a.x = nx; a.y = ny;
+});
+zBox.addEventListener("pointerup", e => {
+  if(!Z.p.delete(e.pointerId) || Z.p.size || Z.moved) return;
+  const x = e.clientX, y = e.clientY; if(x < Z.x || y < Z.y || x > Z.x + Z.w * Z.s || y > Z.y + Z.h * Z.s) return closeZoom();
+  if(Z.s > 1.01){ Z.s = 1; zDraw(true); } else zTo(3, x, y, innerWidth / 2, innerHeight / 2, true);
+});
+zBox.addEventListener("pointercancel", e => Z.p.delete(e.pointerId));
+zBox.addEventListener("wheel", e => { e.preventDefault(); zTo(Z.s * Math.exp(-Math.max(-120, Math.min(120, e.deltaY)) / 400), e.clientX, e.clientY, e.clientX, e.clientY); }, { passive:false });
+addEventListener("resize", () => { if(!zBox.hidden) zFit(); });
 
 /* ----- QR ----- */
 const joinUrl = () => location.origin + location.pathname + "?g=" + me.room + (!API_Q || API_Q === API_URL ? "" : "&api=" + encodeURIComponent(API_Q));
@@ -781,7 +841,7 @@ document.addEventListener("click", async e => {
   const b = e.target.closest("[data-act]"); if(!b || b.disabled) return;
   const act = b.dataset.act, id = b.dataset.id;
   if(act === "add") return add();
-  if(act === "zoom"){ const im = $("zoom").querySelector("img"); im.src = b.getAttribute("src"); im.alt = b.alt; $("zoom").hidden = false; return; }
+  if(act === "zoom")return openZoom(b);
   if(act === "out"){ if(!(await ask(me.host ? "진행자 화면을 닫을까요?" : "나갈까요? 다시 들어오면 이어서 할 수 있어요."))) return;
     if(!me.host) leaving = api("stwLeave", null, 2).catch(() => {});
     leave(me.host ? { room:me.room } : me); return; }
@@ -812,7 +872,6 @@ document.addEventListener("click", async e => {
   if(act === "new"){ if(!(await ask("처음부터 새로 시작할까요? 들어온 사람 명단과 글, 분류, 모둠 후보가 화면에서 모두 비워져요. 참가자는 모둠과 이름을 다시 넣고 들어와요. 시트의 기록은 남아요."))) return; stopMusic(); SR = null; ALL = null; WL.key = ""; X = {}; return hostDo("stwNew"); }
 });
 document.addEventListener("input", e => { if(e.target.id === "edIn" && ed) ed.text = e.target.value; });
-$("zoom").onclick = () => { $("zoom").hidden = true; };
 $("kitBox").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(b && KD) kitClick(b); });
 $("kitBox").addEventListener("input", e => { const f = e.target.dataset.f, c = KD && KD.info[+e.target.dataset.i]; if(!f || !c) return; const v = e.target.value;
   if(f === "p") c.p = v.split("\n").map(x => x.trim()).filter(Boolean); else if(f === "list"){ if(e.target.checked) c.list = 1; else delete c.list; } else c[f] = v.trim();
@@ -825,7 +884,7 @@ document.addEventListener("keydown", e => {
   if(e.target.id === "wIn" && e.key === "Enter"){ e.preventDefault(); add(); }
   if(e.target.id === "jName" && e.key === "Enter"){ e.preventDefault(); joinPlay(); }
   if(e.target.id === "jKey" && e.key === "Enter"){ e.preventDefault(); joinHost(); }
-  if(e.key === "Escape"){ $("zoom").hidden = true; $("qrBig").hidden = true; }
+  if(e.key === "Escape"){ closeZoom(); $("qrBig").hidden = true; }
 });
 
 /* ----- 긴박감 음악 — 음원 없이 브라우저에서 만든 소리 (진행자 화면만) ----- */
@@ -838,9 +897,9 @@ function kick(t){ const a = acx(); if(!a) return; const o = a.createOscillator()
   g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22); o.connect(g).connect(a.destination); o.start(t); o.stop(t + 0.25); }
 function startMusic(w){
   stopMusic(); if(!musicOn || !acx()) return;
-  const end = w.start + w.sec * 1000; let beat = 0, next = AC.currentTime + 0.05;
+  let beat = 0, next = AC.currentTime + 0.05;
   musicTimer = setInterval(() => {
-    const left = (end - srvNow()) / 1000; if(left <= 0){ stopMusic(); tone(220, 0.9, "sawtooth", 0.18); tone(330, 0.9, "square", 0.08); return; }
+    const t = ST && ST.start === w.start ? ST : w, left = (t.start + t.sec * 1000 - srvNow()) / 1000; /* 시간을 늘리거나 줄이면 음악도 따라감 */ if(left <= 0){ stopMusic(); tone(220, 0.9, "sawtooth", 0.18); tone(330, 0.9, "square", 0.08); return; }
     const spb = left <= 10 ? 0.25 : left <= 30 ? 0.36 : 0.45;
     while(next < AC.currentTime + 0.2){
       if(beat % 2 === 0) kick(next);
