@@ -211,6 +211,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .pk li.e{color:var(--muted)}
 .fin{margin-top:14px;border:2px solid var(--ink);border-radius:14px;background:var(--paper);padding:12px 16px} .fin h3{margin:0 0 4px}.fin ol{margin:0;padding-left:1.4em}.fin li{margin:5px 0;overflow-wrap:anywhere}
 .fin.me{background:var(--soft)}
+#foot{text-align:center;font-size:14px;color:var(--muted);padding:4px 16px 28px} #foot a{color:inherit}
 /* 진행자 */
 #host{display:flex;flex-direction:column;gap:1.4vh;padding:1.6vh 1.8vw}
 .hbar{display:flex;gap:.5vw;align-items:center}
@@ -285,6 +286,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 </div>
 <div id="play" class="wrap" hidden></div>
 <div id="host" hidden></div>
+<footer id="foot">의견 보내기: <a href="mailto:26su92@gmail.com">26su92@gmail.com</a></footer>
 <div id="zoom" hidden><img src="stw/focus.jpg" alt="크게 보기"></div>
 <div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#5F5C54" id="qrBigNote"></p></div></div>
 <div id="toast" hidden></div>
@@ -404,7 +406,7 @@ async function joinHost(){
 
 /* ----- 화면 그리기 ----- */
 function render(){
-  $("join").hidden = !!me; $("play").hidden = !me || !!me.host; $("host").hidden = !me || !me.host;
+  $("join").hidden = !!me; $("play").hidden = !me || !!me.host; $("host").hidden = !me || !me.host; $("foot").hidden = !!me && !!me.host;
   if(!me) return drawJoin(); if(!ST) return;
   if(me.host) drawHost(); else drawPlay();
 }
