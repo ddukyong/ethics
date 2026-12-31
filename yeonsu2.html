@@ -337,6 +337,9 @@ mark{background:#FFE66B;color:#0B2A6B;border-radius:.3em;padding:0 .3em}
 #big .bin{background:#fff;color:#0B2A6B;border-radius:2.4vh;width:min(86vw,1500px);max-height:90vh;overflow:auto;padding:4vh 3vw 2.6vh;display:flex;flex-direction:column;gap:3vh;text-align:center;border-top:2.4vh solid #FFD6EA} #big.see .bin{border-color:#FFF1A8} #big.think .bin{border-color:#C9F2D6} #big.sq .bin{border-color:#BFE4FF}
 #big .bt{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.3;font-size:clamp(24px,min(calc(var(--b) * 1vh),calc(var(--b) * .62vw)),150px);overflow-wrap:anywhere;word-break:keep-all}
 #big .bw{display:flex;flex-wrap:wrap;gap:.3em .8em;justify-content:center;align-items:baseline;font-size:clamp(17px,3.2vh,38px);font-weight:700} #big .bw b{background:#0B2A6B;color:#fff;border-radius:999px;padding:.1em .8em;font-size:.8em} #big .bw small{font-weight:500;color:#46597A;font-size:.75em}
+.hh .tip{font-size:.45em;font-weight:500;color:#46597A;letter-spacing:0}
+#big.word .bin{overflow:hidden;gap:2vh} #big .bt small{font-size:.4em;color:#46597A} #big .bl2{list-style:none;margin:0;padding:0;overflow:auto;text-align:left;min-height:0;font-size:clamp(17px,calc(var(--b) * 1vh),56px);font-weight:700;line-height:1.35}
+#big .bl2 li{display:flex;gap:1em;justify-content:space-between;align-items:baseline;padding:.45em .7em;margin-top:.35em;background:#EAFAF0;border-radius:.5em} #big .bl2 li span{overflow-wrap:anywhere;min-width:0} #big .bl2 em{font-style:normal;white-space:nowrap;font-size:.75em} #big .bl2 em small{font-weight:500;color:#46597A}
 #big .bf{display:flex;gap:.8vw;justify-content:center} #big .bf button{font-size:clamp(14px,2.2vh,24px);padding:.9vh 1.6vw} #big .bf .sm{font-size:clamp(12px,1.8vh,19px);margin-right:auto}
 #big .bc2{display:grid;grid-template-columns:1fr 1fr;gap:1.4vw} #big .bc2>div{border-radius:1.8vh;padding:1.8vh 1vw;background:#D7F5E3} #big .bc2>.c{background:#D7E9FF} #big .bc2 b{display:block;font-size:clamp(16px,3vh,36px)} #big .bc2 strong{display:block;font-size:clamp(34px,9vh,110px);line-height:1.15} #big .bc2 .bw{font-size:clamp(14px,2.5vh,28px);margin-top:1vh}
 .mch{display:grid;grid-template-columns:1fr 1fr;gap:1.4vw;font-size:clamp(15px,2.9vh,34px);line-height:1.45;font-weight:700} .mch ol{margin:0;padding-left:1.4em;align-self:center} .mch small{font-weight:500;color:var(--muted)}
@@ -838,10 +841,77 @@ const qw = (s, t, ids, style) => `<div class="qw" role="button" data-act="big" d
 /* See: 같은 단어끼리 모아 많이 나온 차례로. k는 글자 크기 배수 */
 function words(L){
   const o = {}; L.forEach(x => { const w = x.t.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase() || x.t; (o[w] = o[w] || { t:x.t.replace(/[\s.,!~]+$/, "") || x.t, ids:[] }).ids.push(x.id); });
-  const G = Object.values(o).sort((a, b) => b.ids.length - a.ids.length || a.t.length - b.t.length), max = G.length ? G[0].ids.length : 1, span = Math.min(7, (max - 1) * .9);   /* 가장 많이 나온 단어는 한 번 나온 단어의 8배까지 */
+  return grow(Object.values(o));
+}
+function grow(G){
+  G.sort((a, b) => b.ids.length - a.ids.length || a.t.length - b.t.length), max = G.length ? G[0].ids.length : 1, span = Math.min(7, (max - 1) * .9);   /* 가장 많이 나온 단어는 한 번 나온 단어의 8배까지 */
   G.forEach(g => { g.k = 1 + (max > 1 ? span * (g.ids.length - 1) / (max - 1) : 0); }); return G;
 }
-const cloudHtml = () => `<div class="cloud">${words(WL.items).map((g, i) => `<span role="button" class="c${i % 5}" data-act="big" data-s="see" data-id="${g.ids.join(",")}" data-k="${g.k.toFixed(2)}">${esc(g.t)}</span>`).join("")}</div>`;
+const thinkQw = L => thinkWords(L).map(g => `<div class="qw" role="button" data-act="word" data-id="${esc(g.t)}" style="--rot:0deg;--k:${1 + (g.k - 1) * .2}">${esc(g.t)}</div>`);
+const cloudHtml = k => `<div class="cloud">${k === "think" ? thinkWords(WL.items).map((g, i) => `<span role="button" class="c${i % 5}" data-act="word" data-id="${esc(g.t)}" data-k="${g.k.toFixed(2)}">${esc(g.t)}</span>`).join("") : words(WL.items).map((g, i) => `<span role="button" class="c${i % 5}" data-act="big" data-s="see" data-id="${g.ids.join(",")}" data-k="${g.k.toFixed(2)}">${esc(g.t)}</span>`).join("")}</div>`;
+/* ----- Think: 문장에서 단어 뽑기 — 조사와 어미를 떼어 ‘집이, 집은, 집에서’는 ‘집’, ‘좁아서, 좁은’은 ‘좁다’로 묶음 ----- */
+const W_SET = s => new Set(s.split(" "));
+const W_STOP = W_SET("것 거 게 건 걸 수 때 때문 이 그 저 이것 그것 저것 여기 거기 생각 모습 느낌 정도 사진 보니 보면 보아 봐서 보아서 보니까 보고 아마 아마도 왠지 뭔가 너무 매우 아주 정말 진짜 많이 조금 좀 더 잘 못 안 다 또 꼭 참 막 그냥 그리고 그래서 하지만 그런데 근데 그러나 왜 같이 거의 매일 항상 자주 계속 모두 전부 별로 굉장히 엄청 가장 제일 이런 저런 그런 어떤 여러 하나 자기 자신 본인 누군가 무언가 없이 이렇게 그렇게 저렇게 대한 대해 위해 위한 통해 듯 듯하다 점 편 중 등 곳 못하다 보다 살이 여기서 및 있다 없다 같다 않다 싶다 보이다 나는 내가 나도 제가 저는");
+const W_ONE = W_SET("집 방 돈 옷 책 잠 꿈 삶 일 밥 술 몸 병 침 짐 물 불 빛 벽 문 창 땀 땅 손 발 눈 숨 힘 낮 밤 차 컵 끝 비 쌀 약 돌 강 밖 안 옆 위 밑");
+/* 끝 글자가 조사처럼 보이지만 떼면 안 되는 말 */
+const W_KEEP = W_SET("종이 고양이 놀이 먹이 어린이 젊은이 늙은이 떨이 살림살이 집놀이 깊이 높이 길이 넓이 곰팡이 옷걸이 책꽂이 떡볶이 휴가 작가 물가 국가 평가 요가 전문가 대가 여가 온도 정도 속도 태도 제도 지도 습도 의도 시도 각도 인도 진로 도로 피로 통로 스스로 서로 홀로 새로 따로 위로 결과 효과 학과 성과 사과 회의 주의 거의 합의 여의 불만 가만 마을 가을 노을 겨를 비만 낭만 아들 버들 냄새 세로 가로 해로 과로 미로 경로 하로 무의미 마음 처음 얼음 모음 울음 웃음 죽음 믿음 걸음 젊음 남자 여자 노인 주인 개인 외국인 연예인 직장인 타인 군인 성인 애인 상인 부인 확인 원인 생일 휴일 평일 내일 과일 요일 종일 하루종일 시인 할인 라이프스타일 스타일 자리 자전거 자동차 자유 자취 자식 자녀 자존감 자본 크기 쓰레기 쓰임 살림 길거리 길가 울타리 고독사 이불 이사 이웃 이유 이야기 의자 노숙자 피해자 환자 혼자 기숙사 도시락 놀이터 모서리 물건 물가 참가 보호 보증금 배달음식 라디오 에어컨");
+const W_ADJ = W_SET("답답 불편 편안 편 행복 피곤 우울 심심 조용 깨끗 지저분 불쌍 따뜻 복잡 위험 가난 건강 필요 익숙 부족 간단 단순 비슷 이상 허전 쓸쓸 막막 불안 불행 불리 초라 궁핍 빈곤 허름 비참 열악 협소 난감 당황 억울 속상 소중 간절 절박 절실 성실 부지런 자유 평범 평화 여유 외로 힘겨 안락 아늑 포근 산만 어수선 갑갑 나른 창피 미안 솔직 특이 독특 신기 심각 씁쓸 처량 척박 안전 저렴 만족 충분 갑작 끔찍 암울 황당 고독 유용 불쾌 고단 깔끔 한심 궁상 암담 캄캄 깜깜 컴컴 빡빡 빽빽 팍팍 홀가분 무료 무기력 무력 눅눅 축축 습 비좁");
+/* 풀이말: ㅂ 불규칙은 ‘우/워’, 으 탈락은 ‘커, 슬퍼’처럼 바뀌는 꼴까지 */
+const W_VERBS = (() => {
+  const J = s => s.normalize("NFD"), out = [], add = (d, p, r) => out.push([d, J(p), r]);
+  const V = "^(?:[ᆫᆯᆷᆻᆸ]|" + "고 다 지 게 기 거 겠 구 네 는 던 든 니 냐 나 며 면 려 러 도 자 잖 서 시 세 요 어 여 았 었 였 셔 신".split(" ").map(J).join("|") + "|$)", C = "^(?:" + "고 다 지 게 기 거 겠 구 네 는 은 을 음 으 던 든 니 냐 나 도 자 잖 습 아 어 았 었 소".split(" ").map(J).join("|") + "|$)";
+  const rv = new RegExp(V), rc = new RegExp(C), rl = new RegExp("^(?:ᆫ|ᆸ|" + ["는", "니", "시", "네"].map(J).join("|") + ")"), r1 = new RegExp(V.replace("|$)", ")"));
+  "좁다 비좁다 넓다 작다 많다 적다 좋다 싫다 낮다 높다 깊다 얇다 밝다 늙다 젊다 같다 없다 있다 않다 싶다 먹다 입다 벗다 씻다 앉다 괜찮다 귀찮다 참다 찾다 남다 받다 얻다 잃다 잊다 낡다 짧다 굶다 죽다 묶다 맞다 닫다 갇히다 막히다 쌓다 놓다".split(" ").forEach(d => add(d, d.slice(0, -1), /[히]$/.test(d.slice(0, -1)) ? rv : rc));
+  "외롭다 덥다 춥다 어둡다 무섭다 어렵다 쉽다 괴롭다 지겹다 귀엽다 아깝다 가깝다 부럽다 더럽다 시끄럽다 안타깝다 고맙다 무겁다 가볍다 눕다 자유롭다 여유롭다 해롭다 새롭다 그립다 두렵다 서럽다 버겁다 즐겁다 힘겹다 답답스럽다 아름답다 맵다 가렵다 어지럽다 서글프다".split(" ").forEach(d => { const s = d.slice(0, -1), n = J(s); if(!n.endsWith("ᆸ")) return; add(d, s, rc); const b = n.slice(0, -1); ["우", "워", "웠"].forEach(x => out.push([d, b + J(x), /^/])); });
+  "슬프다 서글프다 아프다 바쁘다 나쁘다 기쁘다 고프다 배고프다 크다 쓰다 모으다 예쁘다".split(" ").forEach(d => { const s = J(d.slice(0, -1)); out.push([d, s, s.length < 3 ? r1 : rv]); const b = s.slice(0, -1); ["ᅡ", "ᅥ"].forEach(v => { if((v === "ᅡ") === /^(아프|바쁘|나쁘|고프|배고프|모으)/.test(d)) out.push([d, b + v, d.length < 3 ? r1 : rv]); }); });
+  "모르다 고르다 게으르다 다르다 빠르다 흐르다 부르다".split(" ").forEach(d => { add(d, d.slice(0, -1), rv); const s = J(d.slice(0, -2)); ["라", "러"].forEach(x => out.push([d, s + "ᆯ" + J(x), /^/])); });
+  "살다 힘들다 놀다 만들다 울다 길다 멀다 벌다 졸다 팔다 떠들다 잠들다 머물다".split(" ").forEach(d => { const s = d.slice(0, -1); add(d, s, /^(길|울)다/.test(d) ? new RegExp(C.replace("|$)", ")")) : rc); out.push([d, J(s).slice(0, -1), /^(살|졸|팔|울|벌|놀)다/.test(d) ? new RegExp("^(?:ᆫ" + J("다") + "|ᆸ|" + J("는") + "|" + J("니") + ")") : rl]); });
+  "지내다 보내다 버티다 견디다 지치다 떠나다 나오다 들어오다 올라오다 들리다 들어가다 돌아가다 아끼다 기다리다 쌓이다 버리다 자다 쉬다 즐기다 꿈꾸다 마시다 누리다 숨막히다 질리다 외치다 움직이다 돌아오다 일어나다 그리워하다 살아가다 살아남다 밀려나다 쫓겨나다 줄이다 늘리다 겹치다 어울리다 끝나다 떨어지다 키우다 달래다 싸다 비싸다 구하다 못하다 헤어지다 태어나다 잠기다 숨기다 남기다 나가다 다니다 이사하다 치우다 채우다 비우다 배우다 싸우다 피우다 꾸미다 가지다 사라지다 답답해지다".split(" ").forEach(d => { const s = J(d.slice(0, -1)); out.push([d, s, d.length < 3 ? r1 : rv]); if(/오다$/.test(d)) ["와", "왔"].forEach(x => out.push([d, J(d.slice(0, -2) + x), /^/])); if(s.endsWith("ᅵ")) out.push([d, s.slice(0, -1) + "ᅧ", /^/]); });
+  return out.sort((a, b) => b[1].length - a[1].length);
+})();
+const W_JOSA = "에서부터 에서는 에서도 에서만 에서의 에게는 에게도 으로는 으로도 으로서 으로써 까지도 까지는 이라도 이라는 이라고 이라면 이라서 이라 라서 라는 라고 이어서 이었다 이었을 였을 였다 이니까 이지만 이겠다 이다 이고 이며 이면 이네 입니다 이에요 예요 인데 인지 인가 일까 인 일 일지도 일수도 에서 에게 한테 으로 까지 부터 보다 처럼 마다 조차 밖에 마저 이나 이랑 하고 에는 에도 에만 에요 만의 만이 만을 만은 들이 들은 들을 들의 들도 들과 들에게 은 는 이 가 을 를 에 의 와 과 도 로 만 랑 들".split(" ").sort((a, b) => b.length - a.length);
+const wJong = c => { const n = c.charCodeAt(0) - 0xAC00; return n >= 0 && n < 11172 ? n % 28 : -1; };
+function wVerb(t){
+  const n = t.normalize("NFD"); for(const [d, p, r] of W_VERBS) if(n.startsWith(p) && r.test(n.slice(p.length))) return d;
+  let m = t.match(/^(.{1,5}스)(럽|러우|러운|러울|러움|러워|러웠)/); if(m) return m[1] + "럽다";
+  m = t.match(/^(.{1,6}?)(?:하(?:다|고|게|지|기|는|며|면|여|였|던|니|려|도|거|겠|네|시|세|자|러|구|신|셨|죠)\S*|한(?:다\S*|데\S*|지\S*|가\S*)?|할(?:까|지|수록|)?|함\S{0,2}|해(?:서|요|도|야|지|졌|진|질|져|보)?\S*|했\S*|합니\S*)$/);
+  if(m && (m[1].length > 1 && !W_STOP.has(m[1]) || m[1] === "편")) return W_ADJ.has(m[1]) ? m[1] + "하다" : m[1];
+  m = t.match(/^(.{2,6}?)(?:되(?:다|고|는|어|지|면|었)\S*|된\S*|될\S*|됨|돼\S*|됐\S*)$/); return m ? m[1] : "";
+}
+/* 한 어절 → 묶을 말. 뜻이 없는 말이면 빈 글자 */
+function wKey(raw){
+  let t = raw; if(W_STOP.has(t) || /^(하(다|고|는|게|지|며|면|기|여|니|려고)|한다?|할|해(서|요|야|도)?|했(다|을|던)?|된다?|되(다|고|는|어)|될|돼서?|같\S*|있\S*|없\S*|않\S*|싶\S*|보이\S*|보인\S*|보여\S*|보임|보[는며던면]\S{0,2}|본|볼|봤\S*|하느라\S*|느[끼꼈낀낌]\S*|못하\S*|못한\S*|못해\S*|[ㄱ-ㅎㅏ-ㅣ]+|생각\S*|듯\S*|때문\S*|모르\S*)$/.test(t)) return "";
+  if(/^혼자/.test(t)) return "혼자"; if(W_KEEP.has(t) || W_ONE.has(t)) return t;
+  /* 명사로 알고 있는 말은 풀이말보다 먼저 */
+  for(const x of W_JOSA) if(t.endsWith(x)){ const s = t.slice(0, -x.length); if(W_KEEP.has(s) || W_ONE.has(s) && x !== "들") return s; if(W_STOP.has(s)) return ""; }
+  const done = v => W_STOP.has(v) ? "" : v;
+  for(let i = 0; i < 3; i++){
+    const v = wVerb(t); if(v) return done(v);
+    const j = W_JOSA.find(x => { if(!t.endsWith(x) || t.length <= x.length) return false; const s = t.slice(0, -x.length), g = wJong(s.slice(-1));
+      if(s.length === 1 && !W_ONE.has(s)) return false; if(g < 0) return true;
+      if(/^(은|이|을|과)$/.test(x) || /^(으로|이[^었])/.test(x) && x.length > 1) return g > 0; if(/^(는|가|를|와|랑|라서|라는|라고|였|예)/.test(x)) return g === 0; if(x === "로") return g === 0 || g === 8; if(x === "들") return s.length > 1; return true; });
+    if(!j) break; t = t.slice(0, -j.length); if(W_STOP.has(t)) return ""; if(W_KEEP.has(t) || W_ONE.has(t)) return t;
+  }
+  return t.length > 1 ? t : "";
+}
+/* 붙여 쓴 ‘외로울것같다, 돈이없어서’도 나눔 */
+const wSplit = t => t.replace(/(것|거|게|껏)\s*같\S*/g, " ").replace(/([가-힣][이가은는도을를])(없|있|많)(?=[가-힣])/g, "$1 $2").replace(/(^|\s)(안|못)(좋|행복|편하|편한|먹|자[고는]|씻)/g, "$1$2 $3").split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+/* ‘안 좋다, 행복하지 않다’가 반대 뜻인 ‘좋다, 행복하다’로 묶이지 않게 함 */
+function wPick(T){
+  const W = new Map(); T.forEach((r, i) => { let k = wKey(r); if(!k) return; let s = r;
+    if(/다$/.test(k) && /^(안|못)$/.test(T[i - 1])){ k = T[i - 1] + " " + k; s = T[i - 1] + " " + r; }
+    else if(/지[는도]?$/.test(r) && /^(않|못)/.test(T[i + 1] || "")){ k = (/다$/.test(k) ? k.slice(0, -1) : k + (/되지/.test(r) ? "되" : "하")) + "지 " + (T[i + 1][0] === "않" ? "않다" : "못하다"); s = r + " " + T[i + 1]; }
+    if(!W.has(k)) W.set(k, s); });
+  return W;
+}
+/* 문장들 → 단어 묶음. 단어가 많으면 자주 나온 40개쯤만 남기되, 문장마다 적어도 한 단어는 남겨서 사라지는 문장이 없게 함 */
+function thinkWords(L){
+  const o = {}, by = L.map(x => { const T = wSplit(x.t), W = wPick(T); if(!W.size){ const r = x.t.length <= 12 ? x.t : T.sort((a, b) => b.length - a.length)[0] || x.t; W.set(r, r); } return W; });
+  by.forEach((W, i) => W.forEach((r, k) => { const g = o[k] = o[k] || { t:k, ids:[], at:{} }; g.ids.push(L[i].id); g.at[L[i].id] = r; }));
+  let G = Object.values(o);
+  if(G.length > 45){ const keep = new Set(G.sort((a, b) => b.ids.length - a.ids.length).slice(0, 40).filter(g => g.ids.length > 1).map(g => g.t)); by.forEach(W => { const K = [...W.keys()]; if(!K.some(k => keep.has(k))) keep.add(K.sort((a, b) => a.length - b.length)[0]); }); G = G.filter(g => keep.has(g.t)); }
+  return grow(G);
+}
 /* 워드클라우드: 많이 나온 단어부터 가운데에서 바깥으로 돌며 빈자리에 놓음. 모두 들어가는 가장 큰 글자를 찾음 */
 let CL = { key:"" };
 function fitCloud(){
@@ -880,6 +950,12 @@ function openBig(s, ids){
   const L = (bigList(s) || []).filter(x => ids.includes(x.id)); if(!L.length) return;
   BIG = { s, ids, at:ST.stage + ST.start };
   showBig(s, `<p class="bt" style="--b:${bigFs(L[0].t)}">${esc(L[0].t)}</p><div class="bw"><b>쓴 사람${L.length > 1 ? ` ${L.length}명` : ""}</b>${people(L)}</div>`, s === "wonder" ? '<button type="button" class="ghost" data-act="bigDel">지우기</button>' : "");
+}
+/* Think 단어를 누르면 그 단어가 든 원래 문장과 쓴 사람 */
+function openWord(w){
+  const L = bigList("think") || [], g = thinkWords(L).find(x => x.t === w); if(!g) return; BIG = { w, at:ST.stage + ST.start };
+  const line = x => { const i = x.t.indexOf(g.at[x.id]), n = g.at[x.id].length; return i < 0 ? esc(x.t) : esc(x.t.slice(0, i)) + "<mark>" + esc(x.t.slice(i, i + n)) + "</mark>" + esc(x.t.slice(i + n)); };
+  const S = L.filter(x => g.ids.includes(x.id)); showBig("think word", `<p class="bt" style="--b:9">${esc(w)} <small>${S.length}개</small></p><ul class="bl2" style="--b:${S.length <= 4 ? 5 : S.length <= 8 ? 4 : 3.2}">${S.map(x => `<li><span>${line(x)}</span><em>${esc(x.nm)} <small>${x.m}모둠</small></em></li>`).join("")}</ul>`, "");
 }
 async function delBig(){
   const d = BIG; if(!d || !(await ask(`이 글을 화면에서 지울까요? 시트에는 ‘지움’ 표시로 남아요.`)) || BIG !== d) return;
@@ -929,11 +1005,11 @@ function drawHost(){
   if(T){
     const key = `${ST.game}-${k}`, wall = s.phase === "end" || (wallOn && !live(s.phase));
     if(wall && ALL && k === "wonder"){
-      main = `<div class="hall">${Object.keys(TIMED).map(c => `<div class="hwall ${c}"><div class="hh"><div>${TIMED[c].t} <small>${{ see:"본 것", think:"생각한 것", wonder:"궁금한 것" }[c]}</small></div><span>${ALL[c].length}개</span></div><div class="qwgrid">${(c === "see" ? words(ALL[c]).map(g => qw(c, g.t, g.ids, `--rot:0deg;--k:${1 + (g.k - 1) * .2}`)) : ALL[c].map(x => qw(c, x.t, [x.id], "--rot:0deg"))).join("") || '<p class="qwempty">올라온 글이 없어요.</p>'}</div></div>`).join("")}</div>`;
+      main = `<div class="hall">${Object.keys(TIMED).map(c => `<div class="hwall ${c}"><div class="hh"><div>${TIMED[c].t} <small>${{ see:"본 것", think:"생각한 것", wonder:"궁금한 것" }[c]}</small></div><span>${ALL[c].length}개</span></div><div class="qwgrid">${(c === "see" ? words(ALL[c]).map(g => qw(c, g.t, g.ids, `--rot:0deg;--k:${1 + (g.k - 1) * .2}`)) : c === "think" ? thinkQw(ALL[c]) : ALL[c].map(x => qw(c, x.t, [x.id], "--rot:0deg"))).join("") || '<p class="qwempty">올라온 글이 없어요.</p>'}</div></div>`).join("")}</div>`;
       tops = topHtml("total"); foot = B("allX", "◀ Wonder만 보기", "ghost") + B("all", "🔄 새로 모으기", "ghost") + nextB();
     } else if(wall){
       if(WL.key !== key || !WL.items){ loadWall(); main = '<p class="hn">글을 모으는 중…</p>'; }
-      else main = `<div class="hwall ${k}" style="height:100%"><div class="hh" style="padding:1vh 1vw 0">${T.w} <span>${WL.items.length}개</span></div>${k === "see" && WL.items.length ? cloudHtml() : `<div class="qwgrid" style="--fs:${qwFs(WL.items.length)}vh">${WL.items.map((x, i) => qw(k, x.t, [x.id], `--rot:${((i * 37) % 7 - 3) * .7}deg`)).join("") || '<p class="qwempty">아직 올라온 글이 없어요.</p>'}</div>`}</div>`;
+      else main = `<div class="hwall ${k}" style="height:100%"><div class="hh" style="padding:1vh 1vw 0">${T.w} <span>${WL.items.length}개</span>${k === "think" && WL.items.length ? '<small class="tip">단어를 누르면 문장이 나와요</small>' : ""}</div>${k !== "wonder" && WL.items.length ? cloudHtml(k) : `<div class="qwgrid" style="--fs:${qwFs(WL.items.length)}vh">${WL.items.map((x, i) => qw(k, x.t, [x.id], `--rot:${((i * 37) % 7 - 3) * .7}deg`)).join("") || '<p class="qwempty">아직 올라온 글이 없어요.</p>'}</div>`}</div>`;
       if(WL.key === key && WL.items) tops = topHtml(k);
       foot = B("wall", "🔄 새로 모으기", "ghost") + (s.phase === "end" ? B("again", "시간 더 주기", "ghost") : B("wallX", "사진으로 돌아가기", "ghost")) + (k === "wonder" ? B("all", "See·Think·Wonder 한눈에 보기 ▶") + nextB("ghost") : nextB());
     } else {
@@ -1054,6 +1130,7 @@ document.addEventListener("click", async e => {
   if(act === "infoV"){ drawHost.v = +id; render(); return; }
   if(act === "info"){ b.disabled = true; drawHost.v = 0; return hostDo("stwInfo", { n:+id }); }
   if(act === "big") return openBig(b.dataset.s, id.split(","));
+  if(act === "word") return openWord(id);
   if(act === "bigDel") return delBig();
   if(act === "sq") return openSq(+id);
   if(act === "sqWho") return whoSq(b);
