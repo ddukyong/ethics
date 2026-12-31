@@ -838,20 +838,21 @@ const qw = (s, t, ids, style) => `<div class="qw" role="button" data-act="big" d
 /* See: 같은 단어끼리 모아 많이 나온 차례로. k는 글자 크기 배수 */
 function words(L){
   const o = {}; L.forEach(x => { const w = x.t.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase() || x.t; (o[w] = o[w] || { t:x.t.replace(/[\s.,!~]+$/, "") || x.t, ids:[] }).ids.push(x.id); });
-  const G = Object.values(o).sort((a, b) => b.ids.length - a.ids.length || a.t.length - b.t.length), max = G.length ? G[0].ids.length : 1, span = Math.min(2.4, .3 + (max - 1) * .5);
-  G.forEach(g => { g.k = 1 + (max > 1 ? span * Math.sqrt((g.ids.length - 1) / (max - 1)) : 0); }); return G;
+  const G = Object.values(o).sort((a, b) => b.ids.length - a.ids.length || a.t.length - b.t.length), max = G.length ? G[0].ids.length : 1, span = Math.min(7, (max - 1) * .9);   /* 가장 많이 나온 단어는 한 번 나온 단어의 8배까지 */
+  G.forEach(g => { g.k = 1 + (max > 1 ? span * (g.ids.length - 1) / (max - 1) : 0); }); return G;
 }
-const cloudHtml = () => `<div class="cloud">${words(WL.items).map((g, i) => `<span role="button" class="c${i % 5}" data-act="big" data-s="see" data-id="${g.ids.join(",")}" style="font-size:${g.k.toFixed(2)}em">${esc(g.t)}</span>`).join("")}</div>`;
+const cloudHtml = () => `<div class="cloud">${words(WL.items).map((g, i) => `<span role="button" class="c${i % 5}" data-act="big" data-s="see" data-id="${g.ids.join(",")}" data-k="${g.k.toFixed(2)}">${esc(g.t)}</span>`).join("")}</div>`;
 /* 워드클라우드: 많이 나온 단어부터 가운데에서 바깥으로 돌며 빈자리에 놓음. 모두 들어가는 가장 큰 글자를 찾음 */
 let CL = { key:"" };
 function fitCloud(){
   const box = document.querySelector("#host .cloud"); if(!box) return; box.classList.remove("flow");
-  const W = box.clientWidth, H = box.clientHeight, L = [...box.children], key = [W, H, ...L.map(e => e.textContent + e.style.fontSize)].join("|"); if(!W || !H) return;
+  const W = box.clientWidth, H = box.clientHeight, L = [...box.children], key = [W, H, ...L.map(e => e.textContent + e.dataset.k)].join("|"); if(!W || !H) return;
+  const size = c => L.forEach(e => { e.style.fontSize = 1 + (e.dataset.k - 1) * c + "em"; });
   const lay = f => {
     box.style.fontSize = f + "px"; const g = Math.max(4, f * .22), S = L.map(e => [e.offsetWidth + g, e.offsetHeight]), P = []; let last = 0;
     for(const [w, h] of S){
       let hit = null;
-      for(let t = last * .5; t < 420; t += .25 + t * .0006){
+      for(let t = last * .3; t < 420; t += .25 + t * .0006){
         const a = t * .9, r = t / 400, x = W / 2 + r * W * .62 * Math.cos(a) - w / 2, y = H / 2 + r * H * .62 * Math.sin(a) - h / 2;
         if(x < 0 || y < 0 || x + w > W || y + h > H) continue;
         if(!P.some(p => x < p[0] + p[2] && p[0] < x + w && y < p[1] + p[3] && p[1] < y + h)){ hit = [x, y, w, h]; last = t; break; }
@@ -860,7 +861,10 @@ function fitCloud(){
     }
     return P;
   };
-  if(CL.key !== key){ let lo = 13, hi = Math.min(H * .16, 120), P = lay(lo), f = lo; if(P) for(let i = 0; i < 7; i++){ const m = (lo + hi) / 2, q = lay(m); if(q){ lo = f = m; P = q; } else hi = m; } CL = { key, f, P }; }
+  if(CL.key !== key){ /* 단어가 많아 작은 글자가 읽기 어려워지면 크기 차이를 조금씩 줄임 */
+    let P, f, c; for(c of [1, .8, .6, .45, .3]){ size(c); let lo = 13, hi = Math.min(H * .16, 120); P = lay(f = lo); if(P) for(let i = 0; i < 7; i++){ const m = (lo + hi) / 2, q = lay(m); if(q){ lo = f = m; P = q; } else hi = m; } if(P && f >= Math.max(15, H * .026)) break; }
+    CL = { key, f, P, c }; }
+  size(CL.c);
   if(!CL.P){ box.style.fontSize = "15px"; box.classList.add("flow"); return; }
   box.style.fontSize = CL.f + "px"; L.forEach((e, i) => { e.style.left = CL.P[i][0] + "px"; e.style.top = CL.P[i][1] + "px"; });
 }
@@ -925,7 +929,7 @@ function drawHost(){
   if(T){
     const key = `${ST.game}-${k}`, wall = s.phase === "end" || (wallOn && !live(s.phase));
     if(wall && ALL && k === "wonder"){
-      main = `<div class="hall">${Object.keys(TIMED).map(c => `<div class="hwall ${c}"><div class="hh"><div>${TIMED[c].t} <small>${{ see:"본 것", think:"생각한 것", wonder:"궁금한 것" }[c]}</small></div><span>${ALL[c].length}개</span></div><div class="qwgrid">${(c === "see" ? words(ALL[c]).map(g => qw(c, g.t, g.ids, `--rot:0deg;--k:${1 + (g.k - 1) * .4}`)) : ALL[c].map(x => qw(c, x.t, [x.id], "--rot:0deg"))).join("") || '<p class="qwempty">올라온 글이 없어요.</p>'}</div></div>`).join("")}</div>`;
+      main = `<div class="hall">${Object.keys(TIMED).map(c => `<div class="hwall ${c}"><div class="hh"><div>${TIMED[c].t} <small>${{ see:"본 것", think:"생각한 것", wonder:"궁금한 것" }[c]}</small></div><span>${ALL[c].length}개</span></div><div class="qwgrid">${(c === "see" ? words(ALL[c]).map(g => qw(c, g.t, g.ids, `--rot:0deg;--k:${1 + (g.k - 1) * .2}`)) : ALL[c].map(x => qw(c, x.t, [x.id], "--rot:0deg"))).join("") || '<p class="qwempty">올라온 글이 없어요.</p>'}</div></div>`).join("")}</div>`;
       tops = topHtml("total"); foot = B("allX", "◀ Wonder만 보기", "ghost") + B("all", "🔄 새로 모으기", "ghost") + nextB();
     } else if(wall){
       if(WL.key !== key || !WL.items){ loadWall(); main = '<p class="hn">글을 모으는 중…</p>'; }
