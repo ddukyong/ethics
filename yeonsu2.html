@@ -339,6 +339,9 @@ mark{background:#FFE66B;color:#0B2A6B;border-radius:.3em;padding:0 .3em}
 #big .bw{display:flex;flex-wrap:wrap;gap:.3em .8em;justify-content:center;align-items:baseline;font-size:clamp(17px,3.2vh,38px);font-weight:700} #big .bw b{background:#0B2A6B;color:#fff;border-radius:999px;padding:.1em .8em;font-size:.8em} #big .bw small{font-weight:500;color:#46597A;font-size:.75em}
 .qw .by{display:block;text-align:right;font-size:max(12px,.74em);font-weight:600;line-height:1.25;color:#46597A;margin-top:.1em}
 .mo{width:auto;margin:0;border:2px solid #0B2A6B;background:#fff;color:#0B2A6B;border-radius:999px;font-weight:700;letter-spacing:0;font-size:clamp(14px,2.4vh,26px);padding:.5vh 1.2vw} .mo[aria-pressed=true]{background:#0B2A6B;color:#fff} .hall .mo{margin:1vh .8vw 0;align-self:flex-start;font-size:clamp(12px,1.9vh,20px);padding:.4vh 1vw}
+.asks{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1vw;padding:1vh .6vw 0} .asks section{min-height:0;display:flex;flex-direction:column;border:2.5px solid var(--c);border-radius:1.4vh;background:#fff;overflow:hidden}
+.ah{margin:0;font-weight:800;letter-spacing:-.02em;font-size:clamp(15px,min(2.7vh,1.5vw),30px);display:flex;gap:.5em;justify-content:space-between;align-items:center;color:#0B2A6B} .ah span{font-size:.75em;font-weight:700;white-space:nowrap} .asks .ah{background:var(--c);padding:.7vh .8vw} .asks .qwgrid{align-content:flex-start;justify-content:flex-start;gap:.9vh .6vw;padding:1.1vh .7vw} .asks .qw{max-width:100%;padding:.45em .7em;overflow-wrap:anywhere;animation:none}
+.hall .qwgrid .ah{width:100%;margin-top:.5vh;border-bottom:2px solid var(--c);padding-bottom:.2vh}
 .hh .tip{font-size:.45em;font-weight:500;color:#46597A;letter-spacing:0}
 #big.word .bin{overflow:hidden;gap:2vh} #big .bt small{font-size:.4em;color:#46597A} #big .bl2{list-style:none;margin:0;padding:0;overflow:auto;text-align:left;min-height:0;font-size:clamp(17px,calc(var(--b) * 1vh),56px);font-weight:700;line-height:1.35}
 #big .bl2 li{display:flex;gap:1em;justify-content:space-between;align-items:baseline;padding:.45em .7em;margin-top:.35em;background:#EAFAF0;border-radius:.5em} #big .bl2 li span{overflow-wrap:anywhere;min-width:0} #big .bl2 em{font-style:normal;white-space:nowrap;font-size:.75em} #big .bl2 em small{font-weight:500;color:#46597A}
@@ -348,7 +351,7 @@ mark{background:#FFE66B;color:#0B2A6B;border-radius:.3em;padding:0 .3em}
 .chk{background:#FFF6CF;color:#0B2A6B;border-radius:12px;padding:.6em .9em;margin-top:10px;font-weight:500} .mch .chk{margin:0} .chk b{font-weight:800} .chk ul{list-style:none;margin:.2em 0 0;padding:0} .chk li:before{content:"✔ ";color:#C2410C}
 .gq[data-up="0"]{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center} .gq[data-up="0"] .acts{grid-column:2;grid-row:1/3;margin:0}
 .gh{font-size:18px;margin:18px 0 0} .gstep small{color:var(--muted)} .like[aria-pressed=true]{background:#FFE66B;border-color:#0B2A6B;color:#0B2A6B;font-weight:800}
-@media (max-width:760px){ .hall{grid-template-columns:minmax(0,1fr)} .hmain,.hmain.wide,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .hrow.qr{grid-template-columns:minmax(0,1fr)} .hqr>[data-act=qrBig],.hqr>.rn{display:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
+@media (max-width:760px){ .hall,.asks{grid-template-columns:minmax(0,1fr)} .hmain,.hmain.wide,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .hrow.qr{grid-template-columns:minmax(0,1fr)} .hqr>[data-act=qrBig],.hqr>.rn{display:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
 <body>
@@ -843,8 +846,15 @@ const qw = (s, t, ids, style, nm) => `<div class="qw" role="button" data-act="bi
 /* See: 같은 단어끼리 모아 많이 나온 차례로. k는 글자 크기 배수 */
 /* TV, tv, 티비처럼 같은 말은 하나로 */
 const wSame = w => { w = w.toLowerCase(); if(/^(티비|티브이|tv)$/.test(w)) return "TV"; return /^[a-z]{1,3}$/.test(w) ? w.toUpperCase() : w; };
-let MO = {};                                             /* [단어로 모아 보기]를 누른 단계 (see, think) */
-const moBtn = c => c === "wonder" ? "" : `<button type="button" class="mo" data-act="mo" data-id="${c}" aria-pressed="${!!MO[c]}">${MO[c] ? "쓴 글 그대로 보기" : "단어로 모아 보기"}</button>`;
+let MO = {};                                             /* 모아 보기를 누른 단계 (see, think, wonder) */
+const moBtn = c => `<button type="button" class="mo" data-act="mo" data-id="${c}" aria-pressed="${!!MO[c]}">${MO[c] ? "쓴 글 그대로 보기" : c === "wonder" ? "묻는 말로 모아 보기" : "단어로 모아 보기"}</button>`;
+/* Wonder: 묻는 말로 나눔. 여러 개가 있으면 왜 → 어떻게 → 나머지 차례로 봄. ‘뭔가, 누군가’처럼 묻지 않는 말은 뺌 */
+const ASKS = ["왜", "어떻게", "언제, 어디, 누가, 무엇", "그 밖의 질문"];
+const askOf = t => /왜(?![소곡냐])|어째서|이유[가는은]?\s*(뭐|뭘|무엇|무슨)/.test(t) ? 0 : /어떻|어떡|어떨|어떠|어떤가|어찌/.test(t) ? 1
+  : /언제|어디|누가|누구|누굴|무엇|무슨|뭐|뭘|어느|어떤|얼마|몇|누군(?!가(?![요?]|$))|뭔(?!가(?![요?]|$))/.test(t) ? 2 : 3;
+const askGroups = L => ASKS.map((t, i) => ({ t, L:L.filter(x => askOf(x.t) === i) }));
+const askHtml = (L, all) => all ? askGroups(L).map(g => `<h3 class="ah">${g.t} <span>${g.L.length}개</span></h3>${g.L.map(x => qw("wonder", x.t, [x.id], "--rot:0deg", x.nm)).join("")}`).join("")
+  : `<div class="asks">${askGroups(L).map(g => `<section><h3 class="ah">${g.t} <span>${g.L.length}개</span></h3><div class="qwgrid" style="--fs:${Math.min(2.7, qwFs(L.length) + .3)}vh">${g.L.map(x => qw("wonder", x.t, [x.id], "--rot:0deg", x.nm)).join("")}</div></section>`).join("")}</div>`;
 function words(L){
   const o = {}; L.forEach(x => { let w = x.t.replace(/[^\p{L}\p{N}]/gu, "") || x.t; w = wSame(w); (o[w] = o[w] || { t:/^[A-Z]+$/.test(w) ? w : x.t.replace(/[\s.,!~]+$/, "") || x.t, ids:[] }).ids.push(x.id); });
   return grow(Object.values(o));
@@ -1023,11 +1033,11 @@ function drawHost(){
   if(T){
     const key = `${ST.game}-${k}`, wall = s.phase === "end" || (wallOn && !live(s.phase));
     if(wall && ALL && k === "wonder"){
-      main = `<div class="hall">${Object.keys(TIMED).map(c => `<div class="hwall ${c}"><div class="hh"><div>${TIMED[c].t} <small>${{ see:"본 것", think:"생각한 것", wonder:"궁금한 것" }[c]}</small></div><span>${ALL[c].length}개</span></div>${moBtn(c)}<div class="qwgrid">${(MO[c] && c === "see" ? words(ALL[c]).map(g => qw(c, g.t, g.ids, `--rot:0deg;--k:${1 + (g.k - 1) * .2}`)) : MO[c] && c === "think" ? thinkQw(ALL[c]) : ALL[c].map(x => qw(c, x.t, [x.id], "--rot:0deg", x.nm))).join("") || '<p class="qwempty">올라온 글이 없어요.</p>'}</div></div>`).join("")}</div>`;
+      main = `<div class="hall">${Object.keys(TIMED).map(c => `<div class="hwall ${c}"><div class="hh"><div>${TIMED[c].t} <small>${{ see:"본 것", think:"생각한 것", wonder:"궁금한 것" }[c]}</small></div><span>${ALL[c].length}개</span></div>${moBtn(c)}<div class="qwgrid">${(MO[c] && c === "wonder" && ALL[c].length ? [askHtml(ALL[c], true)] : MO[c] && c === "see" ? words(ALL[c]).map(g => qw(c, g.t, g.ids, `--rot:0deg;--k:${1 + (g.k - 1) * .2}`)) : MO[c] && c === "think" ? thinkQw(ALL[c]) : ALL[c].map(x => qw(c, x.t, [x.id], "--rot:0deg", x.nm))).join("") || '<p class="qwempty">올라온 글이 없어요.</p>'}</div></div>`).join("")}</div>`;
       tops = topHtml("total"); foot = B("allX", "◀ Wonder만 보기", "ghost") + B("all", "🔄 새로 모으기", "ghost") + nextB();
     } else if(wall){
       if(WL.key !== key || !WL.items){ loadWall(); main = '<p class="hn">글을 모으는 중…</p>'; }
-      else main = `<div class="hwall ${k}" style="height:100%"><div class="hh" style="padding:1vh 1vw 0">${T.w} <span>${WL.items.length}개</span>${WL.items.length ? moBtn(k) : ""}${k === "think" && MO[k] && WL.items.length ? '<small class="tip">단어를 누르면 문장이 나와요</small>' : ""}</div>${MO[k] && k !== "wonder" && WL.items.length ? cloudHtml(k) : `<div class="qwgrid" style="--fs:${qwFs(WL.items.length)}vh">${WL.items.map((x, i) => qw(k, x.t, [x.id], `--rot:${((i * 37) % 7 - 3) * .7}deg`, x.nm)).join("") || '<p class="qwempty">아직 올라온 글이 없어요.</p>'}</div>`}</div>`;
+      else main = `<div class="hwall ${k}" style="height:100%"><div class="hh" style="padding:1vh 1vw 0">${T.w} <span>${WL.items.length}개</span>${WL.items.length ? moBtn(k) : ""}${k === "think" && MO[k] && WL.items.length ? '<small class="tip">단어를 누르면 문장이 나와요</small>' : ""}</div>${MO[k] && WL.items.length ? k === "wonder" ? askHtml(WL.items) : cloudHtml(k) : `<div class="qwgrid" style="--fs:${qwFs(WL.items.length)}vh">${WL.items.map((x, i) => qw(k, x.t, [x.id], `--rot:${((i * 37) % 7 - 3) * .7}deg`, x.nm)).join("") || '<p class="qwempty">아직 올라온 글이 없어요.</p>'}</div>`}</div>`;
       if(WL.key === key && WL.items) tops = topHtml(k);
       foot = B("wall", "🔄 새로 모으기", "ghost") + (s.phase === "end" ? B("again", "시간 더 주기", "ghost") : B("wallX", "사진으로 돌아가기", "ghost")) + (k === "wonder" ? B("all", "See·Think·Wonder 한눈에 보기 ▶") + nextB("ghost") : nextB());
     } else {
