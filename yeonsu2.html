@@ -849,7 +849,7 @@ const wSame = w => { w = w.toLowerCase(); if(/^(티비|티브이|tv)$/.test(w)) 
 let MO = {};                                             /* 모아 보기를 누른 단계 (see, think, wonder) */
 const moBtn = c => `<button type="button" class="mo" data-act="mo" data-id="${c}" aria-pressed="${!!MO[c]}">${MO[c] ? "쓴 글 그대로 보기" : c === "wonder" ? "묻는 말로 모아 보기" : "단어로 모아 보기"}</button>`;
 /* Wonder: 육하원칙으로 나눔. 묻는 말이 여러 개면 왜 → 어떻게 → 누가 → 언제 → 어디서 → 무엇을 차례로 봄. ‘뭔가, 누군가’처럼 묻지 않는 말은 뺌 */
-const ASKS = ["누가", "언제", "어디서", "무엇을", "어떻게", "왜", "그 밖의 질문"];
+const ASKS = ["누가(Who)", "언제(When)", "어디서(Where)", "무엇을(What)", "어떻게(How)", "왜(Why)", "그 밖의 질문"];
 const ASK_RE = [[5, /왜(?![소곡냐])|어째서|이유[가는은]?\s*(뭐|뭘|무엇|무슨)/], [4, /어떻|어떡|어떨|어떠|어떤가|어찌/], [0, /누가|누구|누굴|누군(?!가(?![요?]|$))/], [1, /언제/], [2, /어디|어딨/], [3, /무엇|무슨|뭐|뭘|어느|어떤|얼마|몇|뭔(?!가(?![요?]|$))/]];
 const askOf = t => (ASK_RE.find(x => x[1].test(t)) || [6])[0];
 const askGroups = L => ASKS.map((t, i) => ({ t, L:L.filter(x => askOf(x.t) === i) }));
