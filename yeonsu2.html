@@ -869,7 +869,7 @@ function fitCloud(){
   box.style.fontSize = CL.f + "px"; L.forEach((e, i) => { e.style.left = CL.P[i][0] + "px"; e.style.top = CL.P[i][1] + "px"; });
 }
 addEventListener("resize", fitCloud);
-/* 글 크게 보기: 쓴 사람과 [지우기]는 이 창에만 있음 */
+/* 글 크게 보기: 쓴 사람은 이 창에만 나오고, [지우기]는 Wonder 글에만 있음 */
 let BIG = null;
 const closeBig = () => { BIG = null; $("big").hidden = true; $("big").innerHTML = ""; };
 const people = L => L.map(x => `<span>${esc(x.nm)}${x.m ? ` <small>${x.m}모둠</small>` : ""}</span>`).join("");
@@ -879,10 +879,10 @@ const bigFs = t => t.length <= 8 ? 15 : t.length <= 20 ? 9.5 : t.length <= 45 ? 
 function openBig(s, ids){
   const L = (bigList(s) || []).filter(x => ids.includes(x.id)); if(!L.length) return;
   BIG = { s, ids, at:ST.stage + ST.start };
-  showBig(s, `<p class="bt" style="--b:${bigFs(L[0].t)}">${esc(L[0].t)}</p><div class="bw"><b>쓴 사람${L.length > 1 ? ` ${L.length}명` : ""}</b>${people(L)}</div>`, '<button type="button" class="ghost" data-act="bigDel">지우기</button>');
+  showBig(s, `<p class="bt" style="--b:${bigFs(L[0].t)}">${esc(L[0].t)}</p><div class="bw"><b>쓴 사람${L.length > 1 ? ` ${L.length}명` : ""}</b>${people(L)}</div>`, s === "wonder" ? '<button type="button" class="ghost" data-act="bigDel">지우기</button>' : "");
 }
 async function delBig(){
-  const d = BIG; if(!d || !(await ask(`이 글${d.ids.length > 1 ? ` ${d.ids.length}개` : ""}을 화면에서 지울까요? 시트에는 ‘지움’ 표시로 남아요.`)) || BIG !== d) return;
+  const d = BIG; if(!d || !(await ask(`이 글을 화면에서 지울까요? 시트에는 ‘지움’ 표시로 남아요.`)) || BIG !== d) return;
   document.querySelectorAll("#big button").forEach(b => b.disabled = true);
   try{ await api("stwDel", { stage:d.s, ids:d.ids }); }catch(err){ toast(err.message); if(BIG === d) openBig(d.s, d.ids); return; }
   const cut = L => L && L.filter(x => !d.ids.includes(x.id)); WL.items = cut(WL.items); if(ALL) ALL[d.s] = cut(ALL[d.s]);
