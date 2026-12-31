@@ -323,6 +323,26 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
 .gb p{margin:0;color:var(--muted)}
 .hsort{min-height:0;display:flex;flex-direction:column;gap:1.2vh}
 .hsort .sgrid{color:#0B2A6B}
+/* 누르면 커지는 글, 워드클라우드, 크게 보기 창 */
+mark{background:#FFE66B;color:#0B2A6B;border-radius:.3em;padding:0 .3em}
+.fnote{margin:.6vh 0 0;background:#FFE66B;color:#0B2A6B;border-radius:.6em;padding:.5em .8em;font-weight:800;font-size:18px;overflow-wrap:anywhere} .hcard .fnote{font-size:clamp(18px,3.6vh,42px);line-height:1.35}
+#host .qw[data-act],.sgrid .sq{cursor:pointer} #host .qw[data-act]:hover,.sgrid .sq:hover{outline:3px solid #0B2A6B}
+.hall .qw{font-size:calc(var(--fs) * var(--k,1))}
+.cloud{flex:1;min-height:0;position:relative;margin:1vh 1vw;font-weight:800;letter-spacing:-.02em;line-height:1.12}
+.cloud span{position:absolute;width:max-content;max-width:12em;text-align:center;word-break:keep-all;overflow-wrap:anywhere;cursor:pointer;border-radius:.2em} .cloud span:hover{background:#FFF1A8}
+.cloud.flow{overflow:auto;display:flex;flex-wrap:wrap;gap:.3em .8em;justify-content:center;align-content:flex-start;align-items:center} .cloud.flow span{position:static}
+.cloud .c0{color:#0B2A6B} .cloud .c1{color:#1D63C4} .cloud .c2{color:#0B7A5E} .cloud .c3{color:#B4480A} .cloud .c4{color:#8A2F86}
+.qwgrid.pick .qw{animation:none} .qwgrid.pick .qw.on{background:#0B2A6B;color:#fff;filter:none} .qwgrid.pick .qw i{display:inline-grid;place-items:center;font-style:normal;background:#FFD02B;color:#0B2A6B;border-radius:50%;width:1.4em;height:1.4em;margin-right:.4em;font-size:.85em}
+#big{position:fixed;inset:0;z-index:60;background:rgba(11,42,107,.55);display:grid;place-items:center;padding:4vh 4vw} #big[hidden]{display:none}
+#big .bin{background:#fff;color:#0B2A6B;border-radius:2.4vh;width:min(86vw,1500px);max-height:90vh;overflow:auto;padding:4vh 3vw 2.6vh;display:flex;flex-direction:column;gap:3vh;text-align:center;border-top:2.4vh solid #FFD6EA} #big.see .bin{border-color:#FFF1A8} #big.think .bin{border-color:#C9F2D6} #big.sq .bin{border-color:#BFE4FF}
+#big .bt{margin:0;font-weight:800;letter-spacing:-.02em;line-height:1.3;font-size:clamp(24px,min(calc(var(--b) * 1vh),calc(var(--b) * .62vw)),150px);overflow-wrap:anywhere;word-break:keep-all}
+#big .bw{display:flex;flex-wrap:wrap;gap:.3em .8em;justify-content:center;align-items:baseline;font-size:clamp(17px,3.2vh,38px);font-weight:700} #big .bw b{background:#0B2A6B;color:#fff;border-radius:999px;padding:.1em .8em;font-size:.8em} #big .bw small{font-weight:500;color:#46597A;font-size:.75em}
+#big .bf{display:flex;gap:.8vw;justify-content:center} #big .bf button{font-size:clamp(14px,2.2vh,24px);padding:.9vh 1.6vw} #big .bf .sm{font-size:clamp(12px,1.8vh,19px);margin-right:auto}
+#big .bc2{display:grid;grid-template-columns:1fr 1fr;gap:1.4vw} #big .bc2>div{border-radius:1.8vh;padding:1.8vh 1vw;background:#D7F5E3} #big .bc2>.c{background:#D7E9FF} #big .bc2 b{display:block;font-size:clamp(16px,3vh,36px)} #big .bc2 strong{display:block;font-size:clamp(34px,9vh,110px);line-height:1.15} #big .bc2 .bw{font-size:clamp(14px,2.5vh,28px);margin-top:1vh}
+.mch{display:grid;grid-template-columns:1fr 1fr;gap:1.4vw;font-size:clamp(15px,2.9vh,34px);line-height:1.45;font-weight:700} .mch ol{margin:0;padding-left:1.4em;align-self:center} .mch small{font-weight:500;color:var(--muted)}
+.chk{background:#FFF6CF;color:#0B2A6B;border-radius:12px;padding:.6em .9em;margin-top:10px;font-weight:500} .mch .chk{margin:0} .chk b{font-weight:800} .chk ul{list-style:none;margin:.2em 0 0;padding:0} .chk li:before{content:"✔ ";color:#C2410C}
+.gq[data-up="0"]{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center} .gq[data-up="0"] .acts{grid-column:2;grid-row:1/3;margin:0}
+.gh{font-size:18px;margin:18px 0 0} .gstep small{color:var(--muted)} .like[aria-pressed=true]{background:#FFE66B;border-color:#0B2A6B;color:#0B2A6B;font-weight:800}
 @media (max-width:760px){ .hall{grid-template-columns:minmax(0,1fr)} .hmain,.hmain.wide,.lob{grid-template-columns:minmax(0,1fr);grid-template-rows:none} #host{position:static;min-height:100vh;overflow:visible} .hbar{flex-wrap:wrap} .hbar button{flex:none} .hrow.qr{grid-template-columns:minmax(0,1fr)} .hqr>[data-act=qrBig],.hqr>.rn{display:none} .gb,.gb.c3,.sgrid{grid-template-columns:minmax(0,1fr)} }
 </style>
 </head>
@@ -363,6 +383,7 @@ code{background:var(--docbg);padding:1px 5px;border-radius:4px;font-size:.92em}
   <div id="kitBody"></div><input type="file" id="kitFile" accept="image/*" hidden>
   <div class="kfoot"><span id="kitMsg" role="status"></span><button type="button" class="ghost" data-k="reset">모두 기본 자료로</button><button type="button" class="ghost" data-k="close">닫기</button><button type="button" class="primary" data-k="save">저장하기</button></div></div></div>
 <div id="pod" role="dialog" aria-label="글을 많이 쓴 사람" hidden></div>
+<div id="big" role="dialog" aria-label="크게 보기" hidden></div>
 <div id="qrBig" hidden><div class="qb"><b class="bh">휴대폰 카메라로 찍고 들어와요</b><div id="qrBigImg"></div><p id="qrBigUrl"></p><p style="color:#46597A" id="qrBigNote"></p></div></div>
 <div id="toast" hidden></div>
 <div id="modal" hidden><div class="mb"><p id="modalMsg" style="margin:0;white-space:pre-line"></p><div class="acts"><button class="ghost" id="modalNo">아니요</button><button class="ghost" id="modalYes" style="background:var(--ink);color:var(--paper)">네</button></div></div></div>
@@ -380,7 +401,7 @@ const FOCUS = { src:"stw/focus.jpg", alt:"위에서 내려다본 좁은 방. 한
 /* 단계: 이름, 화면 문구, 처음 시간(초) */
 const STAGES = [["lobby","들어오기"],["see","See"],["think","Think"],["info","정보 받기"],["wonder","Wonder"],["sort","분류하기"],["moum","모둠 활동"],["final","모둠별 후보"]];
 const TIMED = {
-  see:{ sec:180, t:"See", g:"보이는 것(사실)을 직관적으로 써요", ph:"보이는 것 하나 쓰고 Enter", w:"우리가 본 것" },
+  see:{ sec:180, t:"See", g:"보이는 것(사실)을 직관적으로 써요<br><mark>한 번에 한 단어씩</mark> 써요", ph:"한 단어 쓰고 Enter (예: 책)", w:"우리가 본 것" },
   think:{ sec:180, t:"Think", g:"생각한 것(해석)을 써요<br>예: ~을 보니, ~인 것 같다", ph:"~을 보니, ~인 것 같다", w:"우리가 생각한 것" },
   wonder:{ sec:300, t:"Wonder", g:"궁금한 것을 질문으로 써요", ph:"궁금한 것 하나 쓰고 Enter", w:"우리가 궁금한 것",
     rules:["판단하지 않고 질문을 최대한 많이 만들기","질문에 대해 토의하거나 답하지 않기","질문은 떠오른 그대로 적기","문장은 질문의 형태로 바꾸어 적기"] }
@@ -495,7 +516,7 @@ function render(){
 }
 
 /* ----- 활동 자료(질문 초점 사진, 정보 받기) — 진행자가 이 기수의 자료를 바꾸면 서버에서 받아 씀 ----- */
-const KIT0 = { id:"", pic:"", info:INFO.map(c => ({ ...c, img:c.img[0].length > 1 ? c.img : [[c.img, 1, 1]] })) };
+const KIT0 = { id:"", pic:"", note:"", info:INFO.map(c => ({ ...c, img:c.img[0].length > 1 ? c.img : [[c.img, 1, 1]] })) };
 let KIT = KIT0;
 const PICS = {};                                         /* 서버에서 받은 사진 { 번호: 주소 } */
 const isPid = r => /^p[0-9a-f]{8}$/.test(r);
@@ -508,7 +529,7 @@ let kitBusy = false;
 async function loadKit(){
   if(kitBusy || !ST || !ST.kit) return; kitBusy = true;
   try{
-    if(KIT.id !== ST.kit){ const d = await api("stwKitGet"); if(d.kit) KIT = { id:d.id, pic:d.kit.pic, info:d.kit.info || KIT0.info }; else await wait(3000); }
+    if(KIT.id !== ST.kit){ const d = await api("stwKitGet"); if(d.kit) KIT = { id:d.id, pic:d.kit.pic, note:d.kit.note || "", info:d.kit.info || KIT0.info }; else await wait(3000); }
     else {
       const open = KIT.info.slice(0, ST.info || 0).flatMap(c => c.img), focus = focusList(KIT.pic).map(m => m[0]), all = [...focus, ...open.map(m => m[0]), ...KIT.info.flatMap(c => c.img.map(m => m[0]))];
       const r = all.find(x => isPid(x) && !PICS[x]);
@@ -560,15 +581,17 @@ async function shrinkPic(file){
     const s = c.toDataURL("image/jpeg", q); if(s.length <= 360000) return [s, c.width, c.height];
   }
 }
-const kitJson = () => JSON.stringify({ pic:focusJoin(KD.focus), info:KD.info.map(({ open, ...c }) => c) });
+const noteHtml = k => k === "wonder" && kit() && kit().note ? `<p class="fnote">${esc(kit().note)}</p>` : "";
+const kitJson = () => JSON.stringify({ pic:focusJoin(KD.focus), note:KD.note.trim(), info:KD.info.map(({ open, ...c }) => c) });
 function openKit(){
   const K = kit(); if(!K) return toast("자료를 불러오고 있어요. 잠시 뒤 다시 눌러 주세요.");
-  KD = JSON.parse(JSON.stringify({ focus:focusList(K.pic), info:K.info })); KD.from = kitJson(); drawKit(); $("kitBox").hidden = false; $("kitBox").scrollTop = 0;
+  KD = JSON.parse(JSON.stringify({ focus:focusList(K.pic), note:K.note || "", info:K.info })); KD.from = kitJson(); drawKit(); $("kitBox").hidden = false; $("kitBox").scrollTop = 0;
 }
 function drawKit(){
   const btn = (k, i, t, off, j) => `<button type="button" class="ghost" data-k="${k}" data-i="${i}"${j === undefined ? "" : ` data-j="${j}"`}${off ? " disabled" : ""}>${t}</button>`;
   const F = KD.focus, stale = !F.some(m => m[0] === FOCUS.src) && KD.info.length && JSON.stringify(KD.info.map(({ open, ...c }) => c)) === JSON.stringify(KIT0.info);
   $("kitBody").innerHTML = `<section><h2>질문 초점 사진 <small>${F.length}장 · ${FOCUS_MAX}장까지</small></h2><div class="kfocus">${F.map((m, i) => `<figure>${pimg(m[0], "질문 초점 사진 " + (i + 1))}<div class="krow">${F.length > 1 ? btn("fl", i, "◀ 앞으로", !i) + btn("fr", i, "뒤로 ▶", i === F.length - 1) : ""}${btn("pic", i, "바꾸기")}${F.length > 1 ? btn("fx", i, "빼기") : ""}</div></figure>`).join("")}</div><div class="krow">${btn("fadd", "", "+ 사진 더하기", F.length >= FOCUS_MAX)}${focusJoin(F) ? btn("pic0", "", "기본 사진으로") : ""}</div></section>
+    <section><h2>초점 안내 문구 <small>Wonder 화면에 크게 보여요. 비워 두면 나오지 않아요</small></h2><input type="text" data-f="note" maxlength="80" aria-label="초점 안내 문구" placeholder="예: 가옥 형태에 집중해 질문하기" value="${esc(KD.note)}"></section>
     <section><h2>정보 받기 자료 <small>${KD.info.length}장</small></h2>
     ${stale ? '<p class="knote">아래 자료는 고시원 사진과 이어진 내용이에요. 새 사진에 맞게 고치거나 모두 빼 주세요.</p>' : ""}
     ${KD.info.length ? "" : '<p class="knote">자료가 없으면 ‘정보 받기’ 단계는 건너뛰어요.</p>'}
@@ -617,10 +640,10 @@ async function saveKit(reset){
       }
       for(const c of KD.info) for(const m of c.img) m[0] = await up(m[0]);
       const d = JSON.parse(kitJson()), same = JSON.stringify(d.info) === JSON.stringify(KIT0.info);
-      if(d.pic || !same) send = { pic:d.pic, info:same ? null : d.info };
+      if(d.pic || d.note || !same) send = { pic:d.pic, note:d.note, info:same ? null : d.info };
     }
     await api("stwKitSet", { kit:send });
-    if(ST.kit) KIT = { id:ST.kit, pic:send.pic, info:send.info || KIT0.info };
+    if(ST.kit) KIT = { id:ST.kit, pic:send.pic, note:send.note, info:send.info || KIT0.info };
     $("kitBox").hidden = true; KD = null; toast(ST.kit ? `저장했어요. ${me.room}기 참가자 화면에 이 자료가 나와요.` : "기본 자료로 되돌렸어요.", true); render();
   }catch(err){ toast(err.message); }
   $("kitBox").inert = false; $("kitMsg").textContent = "";
@@ -634,7 +657,7 @@ function drawPlay(){
   if(T){
     loadMine(k); const run = s.phase === "run", typed = $("wIn") ? $("wIn").value : "";
     h = `<div class="warm ${k}"><div class="sttl">${T.t}</div>
-      <p class="wguide" style="font-weight:700;font-size:17px">${T.g}</p>
+      <p class="wguide" style="font-weight:700;font-size:17px">${T.g}</p>${noteHtml(k)}
       ${T.rules ? `<ol class="rules">${T.rules.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}
       <div class="fbin"><input type="text" id="wIn" maxlength="200" enterkeyhint="send" autocomplete="off" placeholder="${run ? T.ph : s.phase === "end" ? "시간이 끝났어요" : s.phase === "pause" ? "잠깐 멈췄어요" : "시작하면 여기에 써요"}" value="${esc(typed)}" ${run ? "" : "disabled"}><button class="primary" data-act="add" ${run ? "" : "disabled"}>올리기</button></div>
       <p class="wcount" id="wCount">내가 쓴 글 <b>${MY.list.length}</b>개</p>${s.phase === "end" ? '<p class="hint">모두의 글을 앞 화면에서 함께 봐요.</p>' : ""}</div>
@@ -647,7 +670,9 @@ function drawPlay(){
   if(k === "moum") h = moumPanel();
   if(k === "final") h = `<h1 class="bh" style="font-size:26px">모둠별 탐구 질문 후보</h1>${(X.groups || []).filter(g => g.picks.length).sort((a, b) => (b.m === me.moum) - (a.m === me.moum) || a.m - b.m).map(g => `<div class="fin${g.m === me.moum ? " me" : ""}"><h3>${g.m}모둠${g.m === me.moum ? " (우리 모둠)" : ""}</h3><ol>${g.picks.map(q => `<li>${esc(q.t)}</li>`).join("")}</ol></div>`).join("") || '<p class="empty">아직 고른 질문이 없어요.</p>'}`;
   const open = document.querySelector("#play details.sec[open]"), focus = document.activeElement && document.activeElement.id;
+  const keep = k === "moum" ? gqAt() : null;
   $("play").innerHTML = top + h;
+  if(keep) gqKeep(keep);
   if(open && $("play").querySelector("details.sec")) $("play").querySelector("details.sec").open = true;
   if(T && s.phase === "run") $("wIn").focus({ preventScroll:true }); else if(focus === "edIn" && $("edIn")){ $("edIn").focus(); }
 }
@@ -679,25 +704,35 @@ async function add(){
   const fix = isEmptyTx(text) ? stage === "wonder" ? "조금 더 생각해서 궁금한 것을 질문으로 써 주세요." : stage === "see" ? "사진을 다시 보고, 보이는 것을 하나 써 주세요." : "조금 더 생각해서, 떠오른 생각을 하나 써 주세요."
     : stage === "wonder" && !isQuestion(text) ? "질문의 형태로 입력해 주세요. (~?)\n예: 왜 ~할까? ~은 어떻게 달라졌을까?" : "";
   if(fix){ await tell(fix); if($("wIn") && !$("wIn").disabled) $("wIn").focus(); return; }
-  if(text.length < 2) return;
+  if(text.length < 2 && stage !== "see") return;
   el.value = ""; el.focus(); box.list.push(text); drawMine();
   try{ await api("stwAdd", { text, stage }, 6); }catch(err){ box.list.splice(box.list.lastIndexOf(text), 1); if($("wIn") && !$("wIn").value) $("wIn").value = text; toast(err.message); drawMine(); }
 }
 
-/* ----- 모둠 활동 ----- */
+/* ----- 모둠 활동: 체크리스트를 보며 👍 → 👍 받은 질문을 다듬기 → 후보 3개 확정 ----- */
+const STEPS = ["탐구하고 싶은 질문에 👍 누르기 <small>몇 개든 괜찮아요</small>", "👍를 받은 질문을 함께 다듬기", "후보 3개를 골라 확정하기"];
+const CHECKS = ["답이 여러 가지로 나올 수 있나요?", "자료를 찾거나 조사해서 답할 수 있나요?", "우리 사회의 모습과 이어지나요?", "우리 모둠이 정말 궁금한가요?"];
+const checkHtml = () => `<div class="chk"><b>좋은 탐구 질문일까요?</b><ul>${CHECKS.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+const LK = {};                                           /* 방금 누른 👍 — 서버의 답이 올 때까지 화면에 먼저 보여 줌 */
+const likeOf = id => { const g = X.g, was = (g.my || []).includes(id), on = id in LK ? LK[id] : was; return { on, n:((g.lk || {})[id] || 0) + on - was }; };
 function moumPanel(){
   const g = X.g; if(!g) return '<p class="empty">불러오는 중…</p>';
   const txt = id => g.edit[id] || (g.items.find(x => x.id === id) || {}).t || "", full = g.pick.length >= 3;
-  const card = x => { const e = g.edit[x.id], n = g.pick.indexOf(x.id), on = n >= 0;
-    return `<div class="gq${on ? " on" : ""}"><div class="t">${on ? `<span style="color:var(--q)">후보 ${n + 1}.</span> ` : ""}${esc(e || x.t)}</div>${e ? `<div class="o">처음 질문: ${esc(x.t)}</div>` : ""}<div class="by">${esc(x.nm)}</div>
-      ${ed && ed.id === x.id ? `<textarea id="edIn" maxlength="200" aria-label="바꾼 질문">${esc(ed.text)}</textarea><div class="acts"><button class="ghost" style="background:var(--ink);color:var(--paper)" data-act="edSave">저장</button><button class="ghost" data-act="edX">취소</button></div>`
-      : g.done ? "" : `<div class="acts"><button class="ghost" data-act="ed" data-id="${x.id}">열린 질문으로 바꾸기</button><button class="ghost"${on ? ' style="background:#C2410C;color:#fff;border-color:#C2410C"' : full ? " disabled" : ""} data-act="pick" data-id="${x.id}" data-on="${on ? "" : 1}">${on ? "후보에서 빼기" : "후보로 고르기"}</button></div>`}</div>`; };
+  const up = x => likeOf(x.id).n > 0 || g.edit[x.id] || g.pick.includes(x.id), top = g.items.filter(up).sort((a, b) => likeOf(b.id).n - likeOf(a.id).n), rest = g.items.filter(x => !up(x));
+  const card = x => { const e = g.edit[x.id], n = g.pick.indexOf(x.id), on = n >= 0, l = likeOf(x.id), like = `<button class="ghost like" data-act="like" data-id="${x.id}" aria-pressed="${l.on}"${g.done ? " disabled" : ""}>👍 ${l.n || ""}</button>`;
+    return `<div class="gq${on ? " on" : ""}" data-q="${x.id}" data-up="${up(x) ? 1 : 0}"><div class="t">${on ? `<span style="color:var(--q)">후보 ${n + 1}.</span> ` : ""}${esc(e || x.t)}</div>${e ? `<div class="o">처음 질문: ${esc(x.t)}</div>` : ""}<div class="by">${esc(x.nm)}</div>
+      ${ed && ed.id === x.id ? `<textarea id="edIn" maxlength="200" aria-label="다듬은 질문">${esc(ed.text)}</textarea><div class="acts"><button class="ghost" style="background:var(--ink);color:var(--paper)" data-act="edSave">저장</button><button class="ghost" data-act="edX">취소</button></div>`
+      : `<div class="acts">${like}${g.done || !up(x) ? "" : `<button class="ghost" data-act="ed" data-id="${x.id}">다듬기</button><button class="ghost"${on ? ' style="background:#C2410C;color:#fff;border-color:#C2410C"' : full ? " disabled" : ""} data-act="pick" data-id="${x.id}" data-on="${on ? "" : 1}">${on ? "후보에서 빼기" : "후보로 고르기"}</button>`}</div>`}</div>`; };
   return `<h1 class="bh" style="font-size:26px">${me.moum}모둠 탐구 질문 고르기</h1>
-    ${g.done ? '<p class="hint">확정했어요. 다른 모둠이 끝날 때까지 기다려 주세요.</p>' : `<ol class="gstep"><li><b>①</b> 우리 모둠이 쓴 질문을 함께 읽기</li><li><b>②</b> 닫힌 질문은 열린 질문으로 바꾸기 <small style="color:var(--muted)">예: 고시원은 언제 생겼을까? → 도시에는 왜 고시원이 늘어났을까?</small></li><li><b>③</b> 가장 탐구하고 싶은 질문 3개 고르기</li></ol>`}
+    ${g.done ? '<p class="hint">확정했어요. 다른 모둠이 끝날 때까지 기다려 주세요.</p>' : `<ol class="gstep">${STEPS.map((x, i) => `<li><b>${"①②③"[i]}</b> ${x}</li>`).join("")}</ol>${checkHtml()}`}
     <div class="pk"><div class="in"><b>우리 모둠의 후보 ${g.pick.length}/3</b><ol>${[0, 1, 2].map(i => g.pick[i] ? `<li>${esc(txt(g.pick[i]))}</li>` : '<li class="e">아직 고르지 않음</li>').join("")}</ol>
       ${g.done ? '<button class="ghost" style="margin-top:8px" data-act="done" data-on="">다시 고치기</button>' : full || (g.pick.length && g.pick.length === g.items.length) ? '<button class="primary y" style="margin-top:8px;padding:9px" data-act="done" data-on="1">이대로 확정하기</button>' : ""}</div></div>
-    ${g.items.map(card).join("") || '<p class="empty">우리 모둠이 Wonder에서 쓴 질문이 없어요.</p>'}`;
+    ${!g.items.length ? '<p class="empty">우리 모둠이 Wonder에서 쓴 질문이 없어요.</p>' : (top.length ? `<h2 class="gh">👍 받은 질문 ${top.length}개</h2>${top.map(card).join("")}` : "") + (rest.length ? `<h2 class="gh">${top.length ? "나머지 질문" : "우리 모둠의 질문"} ${rest.length}개</h2>${rest.map(card).join("")}` : "")}`;
 }
+/* 👍로 순서가 바뀌어도 보고 있던 질문이 화면에서 밀려나지 않게 함 */
+const gqAll = () => [...document.querySelectorAll("#play .gq")].map(e => [e.dataset.q + e.dataset.up, e.getBoundingClientRect().top]);
+const gqAt = () => scrollY > 0 ? gqAll().filter(x => x[1] > 60) : null;
+function gqKeep(L){ const now = new Map(gqAll()), a = L.find(x => now.has(x[0])); if(a) scrollBy(0, now.get(a[0]) - a[1]); }
 async function moumDo(op, more){
   try{ await api("stwMoum", { op, ...more }); return true; }catch(err){ toast(err.message); return false; } finally{ render(); }
 }
@@ -729,7 +764,7 @@ function sortPanel(){
   return `<div class="sortp" style="margin-top:0"><h2>질문 분류하기</h2>
     <p class="hint" style="margin:2px 0 0">Wonder에서 나온 질문 ${items.length}개예요. 카드를 끌어서 <b>개방형</b>과 <b>폐쇄형</b> 칸에 놓아요. 카드를 누른 뒤 칸을 눌러도 돼요.</p>
     ${critHtml()}
-    <div class="sbar"><div data-zone="o">⬇ 개방형 (${zone("o").length})</div><div data-zone="c">⬇ 폐쇄형 (${zone("c").length})</div></div>
+    <div class="sbar"><div data-zone="o">개방형 (${zone("o").length})</div><div data-zone="c">폐쇄형 (${zone("c").length})</div></div>
     <div class="szone" data-zone=""><h3>아직 나누지 않은 질문 (${zone("").length})</h3>${zone("").map(card).join("") || '<p class="hint" style="margin:0">다 나눴어요! 👏</p>'}</div>
     <div class="szone" data-zone="o"><h3>개방형 질문</h3>${zone("o").map(card).join("")}</div>
     <div class="szone" data-zone="c"><h3>폐쇄형 질문</h3>${zone("c").map(card).join("")}</div>
@@ -794,10 +829,75 @@ function openPod(k){
   const bits = total ? Array.from({ length:90 }, (_, i) => `<i class="cf" style="left:${Math.random() * 100}%;background:${["#FFD02B","#FF7DB8","#7ED8A6","#6CC4FF","#FFFFFF"][i % 5]};width:${8 + Math.random() * 8}px;height:${10 + Math.random() * 12}px;animation-duration:${3.2 + Math.random() * 3}s;animation-delay:${-Math.random() * 6}s;--dx:${(Math.random() * 24 - 12).toFixed(1)}vw"></i>`).join("")
     : Array.from({ length:16 }, (_, i) => `<i class="st" style="left:${4 + Math.random() * 92}%;top:${4 + Math.random() * 70}%;font-size:${(1.6 + Math.random() * 3.2).toFixed(1)}vh;animation-delay:${(-Math.random() * 2.4).toFixed(2)}s">✦</i>`).join("");
   $("pod").className = k; $("pod").dataset.at = ST.stage + ST.start;
-  $("pod").innerHTML = `<div class="ray"></div>${bits}<div class="pin"><h2>${total ? "See · Think · Wonder<br>" : `<mark>${topName(k)}</mark> `}가장 많이 쓴 사람</h2><div class="pds">${step(2)}${step(1)}${step(3)}</div><button type="button" class="px">닫고 포스트잇 보기</button></div>`;
+  $("pod").innerHTML = `<div class="ray"></div>${bits}<div class="pin"><h2>${total ? "See · Think · Wonder<br>" : `<mark>${topName(k)}</mark> `}가장 많이 쓴 사람</h2><div class="pds">${step(2)}${step(1)}${step(3)}</div><button type="button" class="px">닫고 모두의 글 보기</button></div>`;
   $("pod").hidden = false;
 }
 const closePod = () => { $("pod").hidden = true; $("pod").innerHTML = ""; };
+/* 누르면 크게 뜨는 글 하나 */
+const qw = (s, t, ids, style) => `<div class="qw" role="button" data-act="big" data-s="${s}" data-id="${ids.join(",")}" style="${style}">${esc(t)}</div>`;
+/* See: 같은 단어끼리 모아 많이 나온 차례로. k는 글자 크기 배수 */
+function words(L){
+  const o = {}; L.forEach(x => { const w = x.t.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase() || x.t; (o[w] = o[w] || { t:x.t.replace(/[\s.,!~]+$/, "") || x.t, ids:[] }).ids.push(x.id); });
+  const G = Object.values(o).sort((a, b) => b.ids.length - a.ids.length || a.t.length - b.t.length), max = G.length ? G[0].ids.length : 1, span = Math.min(2.4, .3 + (max - 1) * .5);
+  G.forEach(g => { g.k = 1 + (max > 1 ? span * Math.sqrt((g.ids.length - 1) / (max - 1)) : 0); }); return G;
+}
+const cloudHtml = () => `<div class="cloud">${words(WL.items).map((g, i) => `<span role="button" class="c${i % 5}" data-act="big" data-s="see" data-id="${g.ids.join(",")}" style="font-size:${g.k.toFixed(2)}em">${esc(g.t)}</span>`).join("")}</div>`;
+/* 워드클라우드: 많이 나온 단어부터 가운데에서 바깥으로 돌며 빈자리에 놓음. 모두 들어가는 가장 큰 글자를 찾음 */
+let CL = { key:"" };
+function fitCloud(){
+  const box = document.querySelector("#host .cloud"); if(!box) return; box.classList.remove("flow");
+  const W = box.clientWidth, H = box.clientHeight, L = [...box.children], key = [W, H, ...L.map(e => e.textContent + e.style.fontSize)].join("|"); if(!W || !H) return;
+  const lay = f => {
+    box.style.fontSize = f + "px"; const g = Math.max(4, f * .22), S = L.map(e => [e.offsetWidth + g, e.offsetHeight]), P = []; let last = 0;
+    for(const [w, h] of S){
+      let hit = null;
+      for(let t = last * .5; t < 420; t += .25 + t * .0006){
+        const a = t * .9, r = t / 400, x = W / 2 + r * W * .62 * Math.cos(a) - w / 2, y = H / 2 + r * H * .62 * Math.sin(a) - h / 2;
+        if(x < 0 || y < 0 || x + w > W || y + h > H) continue;
+        if(!P.some(p => x < p[0] + p[2] && p[0] < x + w && y < p[1] + p[3] && p[1] < y + h)){ hit = [x, y, w, h]; last = t; break; }
+      }
+      if(!hit) return null; P.push(hit);
+    }
+    return P;
+  };
+  if(CL.key !== key){ let lo = 13, hi = Math.min(H * .16, 120), P = lay(lo), f = lo; if(P) for(let i = 0; i < 7; i++){ const m = (lo + hi) / 2, q = lay(m); if(q){ lo = f = m; P = q; } else hi = m; } CL = { key, f, P }; }
+  if(!CL.P){ box.style.fontSize = "15px"; box.classList.add("flow"); return; }
+  box.style.fontSize = CL.f + "px"; L.forEach((e, i) => { e.style.left = CL.P[i][0] + "px"; e.style.top = CL.P[i][1] + "px"; });
+}
+addEventListener("resize", fitCloud);
+/* 글 크게 보기: 쓴 사람과 [지우기]는 이 창에만 있음 */
+let BIG = null;
+const closeBig = () => { BIG = null; $("big").hidden = true; $("big").innerHTML = ""; };
+const people = L => L.map(x => `<span>${esc(x.nm)}${x.m ? ` <small>${x.m}모둠</small>` : ""}</span>`).join("");
+function showBig(cls, body, foot){ $("big").className = cls; $("big").innerHTML = `<div class="bin">${body}<div class="bf">${foot}<button type="button" class="ghost bx">닫기</button></div></div>`; $("big").hidden = false; }
+const bigList = s => ALL ? ALL[s] : WL.items;
+const bigFs = t => t.length <= 8 ? 15 : t.length <= 20 ? 9.5 : t.length <= 45 ? 7 : t.length <= 90 ? 5.2 : 4;
+function openBig(s, ids){
+  const L = (bigList(s) || []).filter(x => ids.includes(x.id)); if(!L.length) return;
+  BIG = { s, ids, at:ST.stage + ST.start };
+  showBig(s, `<p class="bt" style="--b:${bigFs(L[0].t)}">${esc(L[0].t)}</p><div class="bw"><b>쓴 사람${L.length > 1 ? ` ${L.length}명` : ""}</b>${people(L)}</div>`, '<button type="button" class="ghost" data-act="bigDel">지우기</button>');
+}
+async function delBig(){
+  const d = BIG; if(!d || !(await ask(`이 글${d.ids.length > 1 ? ` ${d.ids.length}개` : ""}을 화면에서 지울까요? 시트에는 ‘지움’ 표시로 남아요.`)) || BIG !== d) return;
+  document.querySelectorAll("#big button").forEach(b => b.disabled = true);
+  try{ await api("stwDel", { stage:d.s, ids:d.ids }); }catch(err){ toast(err.message); if(BIG === d) openBig(d.s, d.ids); return; }
+  const cut = L => L && L.filter(x => !d.ids.includes(x.id)); WL.items = cut(WL.items); if(ALL) ALL[d.s] = cut(ALL[d.s]);
+  if(BIG === d) closeBig(); await loadTop(); render();
+}
+/* 분류한 질문 크게 보기: 질문과 인원수만. [이름 보기]를 눌러야 명단이 나오고, 창을 닫으면 다시 꺼짐 */
+function openSq(i, who){
+  if(!SR || !SR.items[i]) return; const t = SR.items[i].t, r = SR.res[i]; BIG = { sq:i, at:ST.stage + ST.start };
+  showBig("sq", `<p class="bt" style="--b:${Math.min(8, bigFs(t))}">${esc(t)}</p><div class="bc2">${["o", "c"].map(k => `<div class="${k}"><b>${CRIT[k].name}</b><strong>${r[k]}명</strong>${who ? `<div class="bw">${people(who[k])}</div>` : ""}</div>`).join("")}</div>`, who ? "" : '<button type="button" class="ghost sm" data-act="sqWho">이름 보기</button>');
+}
+async function whoSq(b){ const d = BIG; b.disabled = true; try{ const r = await api("stwSortWho", { i:d.sq }); if(BIG === d){ ["o", "c"].forEach(k => SR.res[d.sq][k] = r.who[k].length); openSq(d.sq, r.who); } }catch(err){ toast(err.message); b.disabled = false; } }
+/* 분류할 질문 고르기 */
+let PK = { key:"", items:null, sel:[], on:false };
+async function loadPick(){ const p = PK; if(p.key) return; p.key = "1"; try{ const d = await api("stwWall", { stage:"wonder" }), seen = {}; p.items = d.items.filter(x => { const k = x.t.replace(/\s+/g, "").replace(/[?？.!]+$/, ""); return seen[k] ? 0 : seen[k] = 1; }); }catch(err){ toast(err.message); p.items = []; } if(PK === p) render(); }
+function pickHtml(){
+  if(!PK.items){ loadPick(); return '<p class="hn">질문을 불러오는 중…</p>'; }
+  return `<div class="hwall wonder" style="height:100%"><div class="hh" style="padding:1vh 1vw 0">분류할 질문을 눌러서 골라요 <span>${PK.sel.length}/10</span></div><p class="hn" style="margin:.4vh 1vw 0;font-size:clamp(12px,2vh,22px);color:var(--muted);font-weight:500">고르지 않고 시작하면 무작위로 10개를 뽑아요.</p>
+    <div class="qwgrid pick" style="--fs:${qwFs(PK.items.length)}vh">${PK.items.map(x => { const n = PK.sel.indexOf(x.id); return `<div class="qw${n >= 0 ? " on" : ""}" role="button" aria-pressed="${n >= 0}" data-act="pk" data-id="${x.id}" style="--rot:0deg">${n >= 0 ? `<i>${n + 1}</i>` : ""}${esc(x.t)}</div>`; }).join("") || '<p class="qwempty">Wonder에서 올라온 질문이 없어요.</p>'}</div></div>`;
+}
 /* Wonder가 끝난 뒤 See·Think·Wonder 전체를 세 칸으로 나란히 */
 let ALL = null;
 async function loadAll(){
@@ -825,18 +925,18 @@ function drawHost(){
   if(T){
     const key = `${ST.game}-${k}`, wall = s.phase === "end" || (wallOn && !live(s.phase));
     if(wall && ALL && k === "wonder"){
-      main = `<div class="hall">${Object.keys(TIMED).map(c => `<div class="hwall ${c}"><div class="hh"><div>${TIMED[c].t} <small>${{ see:"본 것", think:"생각한 것", wonder:"궁금한 것" }[c]}</small></div><span>${ALL[c].length}개</span></div><div class="qwgrid">${ALL[c].map(x => `<div class="qw" style="--rot:0deg">${esc(x.t)}</div>`).join("") || '<p class="qwempty">올라온 글이 없어요.</p>'}</div></div>`).join("")}</div>`;
+      main = `<div class="hall">${Object.keys(TIMED).map(c => `<div class="hwall ${c}"><div class="hh"><div>${TIMED[c].t} <small>${{ see:"본 것", think:"생각한 것", wonder:"궁금한 것" }[c]}</small></div><span>${ALL[c].length}개</span></div><div class="qwgrid">${(c === "see" ? words(ALL[c]).map(g => qw(c, g.t, g.ids, `--rot:0deg;--k:${1 + (g.k - 1) * .4}`)) : ALL[c].map(x => qw(c, x.t, [x.id], "--rot:0deg"))).join("") || '<p class="qwempty">올라온 글이 없어요.</p>'}</div></div>`).join("")}</div>`;
       tops = topHtml("total"); foot = B("allX", "◀ Wonder만 보기", "ghost") + B("all", "🔄 새로 모으기", "ghost") + nextB();
     } else if(wall){
       if(WL.key !== key || !WL.items){ loadWall(); main = '<p class="hn">글을 모으는 중…</p>'; }
-      else main = `<div class="hwall ${k}" style="height:100%"><div class="hh" style="padding:1vh 1vw 0">${T.w} <span>${WL.items.length}개</span></div><div class="qwgrid" style="--fs:${qwFs(WL.items.length)}vh">${WL.items.map((x, i) => `<div class="qw" style="--rot:${((i * 37) % 7 - 3) * .7}deg">${esc(x.t)}</div>`).join("") || '<p class="qwempty">아직 올라온 글이 없어요.</p>'}</div></div>`;
+      else main = `<div class="hwall ${k}" style="height:100%"><div class="hh" style="padding:1vh 1vw 0">${T.w} <span>${WL.items.length}개</span></div>${k === "see" && WL.items.length ? cloudHtml() : `<div class="qwgrid" style="--fs:${qwFs(WL.items.length)}vh">${WL.items.map((x, i) => qw(k, x.t, [x.id], `--rot:${((i * 37) % 7 - 3) * .7}deg`)).join("") || '<p class="qwempty">아직 올라온 글이 없어요.</p>'}</div>`}</div>`;
       if(WL.key === key && WL.items) tops = topHtml(k);
       foot = B("wall", "🔄 새로 모으기", "ghost") + (s.phase === "end" ? B("again", "시간 더 주기", "ghost") : B("wallX", "사진으로 돌아가기", "ghost")) + (k === "wonder" ? B("all", "See·Think·Wonder 한눈에 보기 ▶") + nextB("ghost") : nextB());
     } else {
       const hide = s.phase === "wait" && k === "see";
       const many = !hide && focusN() > 1;
       main = `<div class="hmain ${k}${many ? " wide" : ""}"><div class="hpic${many ? " many" : ""}">${hide ? '<p style="color:#fff;font-size:3vh">시작하면 사진이 나와요</p>' : focusImg(kit())}</div>
-        <div class="hside"><div class="hcard"><h2>${T.t}</h2><p>${T.g}</p>${T.rules ? `<ol>${T.rules.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}</div>
+        <div class="hside"><div class="hcard"><h2>${T.t}</h2><p>${T.g}</p>${noteHtml(k)}${T.rules ? `<ol>${T.rules.map(x => `<li>${x}</li>`).join("")}</ol>` : ""}</div>
         <div class="num${s.phase === "run" && s.left <= 10 ? " hurry" : ""}" id="pNum">${timerText(s)}</div>
         ${s.phase === "wait" ? `<div><span class="adj">${B("sec", "− 1분", "", -60)}${B("sec", "+ 1분", "", 60)}</span></div>` : `<div class="hn">지금까지 <span id="pCnt">${X.n || 0}</span>개${s.phase === "pause" ? " · ⏸ 잠깐 멈춤" : ""}</div>`}</div></div>`;
       foot = live(s.phase) ? (s.phase === "pause" ? B("timer", "▶ 계속", "primary y", "resume") : B("timer", "⏸ 일시정지", "ghost", "pause")) + B("timer", "− 1분", "ghost", "less") + B("timer", "+ 1분", "ghost", "more") + B("timer", "⏹ 끝내고 모두의 글 보기", "ghost", "end")
@@ -852,15 +952,16 @@ function drawHost(){
     const ok = SR && SR.sort && SM && SR.sort.id === SM.id, open = SM && SM.open, items = ok ? SR.items : [], order = items.map((_, i) => i);
     if(SM && !ok && !drawHost.sb){ drawHost.sb = 1; loadSortResult().then(() => setTimeout(() => drawHost.sb = 0, 1500)); }
     if(ok && !open) order.sort((a, b) => (isSplit(SR.res[b]) - isSplit(SR.res[a])) || (Math.min(SR.res[b].o, SR.res[b].c) - Math.min(SR.res[a].o, SR.res[a].c)));
-    main = `<div class="hsort" style="height:100%"><div class="hh">질문 분류하기 ${SM ? `<span>${ok ? SR.n : 0}명 참여</span>` : ""}</div><div class="scrit" style="color:#0B2A6B">${["o", "c"].map(c => `<div class="${c}"><b>${CRIT[c].name}</b>: ${CRIT[c].def}<br><small>단서: ${CRIT[c].clue}</small></div>`).join("")}</div>
-      ${SM ? `<p style="margin:0;font-size:clamp(12px,2vh,22px);color:var(--muted)">${open ? "휴대폰에서 질문을 끌어서 나누는 중이에요." : "의견이 갈린 질문부터 보여요. 왜 다르게 나누었는지 이야기해 봐요."}</p><div class="sgrid">${order.map(i => `<div class="sq${!open && isSplit(SR.res[i]) ? " split" : ""}">${esc(items[i].t)}${!open && isSplit(SR.res[i]) ? '<span class="tag">의견이 갈렸어요</span>' : ""}${barHtml(SR.res[i])}</div>`).join("")}</div>` : '<p class="hn" style="margin-top:4vh">[분류 시작]을 누르면 Wonder 질문 가운데 10개를 뽑아 휴대폰으로 보내요.</p>'}</div>`;
-    foot = SM ? B("sortNew", "🎲 다른 질문 뽑기", "ghost") + B("sortT", open ? "⏹ 마감하고 결과 보기" : "↺ 다시 열기", open ? "primary y" : "ghost") + nextB(open ? "ghost" : "") : B("sortS", "▶ 분류 시작") + nextB("ghost");
+    if(!SM || PK.on){ main = pickHtml(); foot = (SM ? B("pkX", "◀ 돌아가기", "ghost") : "") + B("sortS", PK.sel.length ? `▶ 고른 ${PK.sel.length}개로 분류 시작` : "▶ 무작위 10개로 분류 시작") + nextB("ghost"); }
+    else { main = `<div class="hsort" style="height:100%"><div class="hh">질문 분류하기 ${SM ? `<span>${ok ? SR.n : 0}명 참여</span>` : ""}</div><div class="scrit" style="color:#0B2A6B">${["o", "c"].map(c => `<div class="${c}"><b>${CRIT[c].name}</b>: ${CRIT[c].def}<br><small>단서: ${CRIT[c].clue}</small></div>`).join("")}</div>
+      <p style="margin:0;font-size:clamp(12px,2vh,22px);color:var(--muted)">${open ? "휴대폰에서 질문을 끌어서 나누는 중이에요." : "의견이 갈린 질문부터 보여요. 왜 다르게 나누었는지 이야기해 봐요."}</p><div class="sgrid">${order.map(i => `<div class="sq${!open && isSplit(SR.res[i]) ? " split" : ""}" data-act="sq" data-id="${i}">${esc(items[i].t)}${!open && isSplit(SR.res[i]) ? '<span class="tag">의견이 갈렸어요</span>' : ""}${barHtml(SR.res[i])}</div>`).join("")}</div></div>`;
+    foot = B("sortNew", "질문 다시 고르기", "ghost") + B("sortT", open ? "⏹ 마감하고 결과 보기" : "↺ 다시 열기", open ? "primary y" : "ghost") + nextB(open ? "ghost" : ""); }
   }
   if(k === "moum"){
     const g = (X.groups || []).filter(x => x.n || (X.people || {})[x.m]);
     main = `<div class="hsort" style="height:100%"><div class="hh">모둠 활동 <span>${g.filter(x => x.done).length}/${g.length}모둠 확정</span></div>
-      <ol style="margin:0;padding-left:1.4em;font-size:clamp(16px,3.2vh,38px);line-height:1.5;font-weight:700"><li>우리 모둠이 쓴 질문을 함께 읽기</li><li>닫힌 질문은 열린 질문으로 바꾸기</li><li>가장 탐구하고 싶은 질문 3개를 골라 확정하기</li></ol>
-      <div class="gb c3">${g.map(x => `<section><h3>${x.m}모둠 <small>${x.done ? "✓ 확정" : "진행 중"}</small></h3><p>질문 ${x.n}개 · 바꾼 질문 ${x.e}개 · 후보 ${x.picks.length}/3</p></section>`).join("")}</div></div>`;
+      <div class="mch"><ol>${STEPS.map(x => `<li>${x}</li>`).join("")}</ol>${checkHtml()}</div>
+      <div class="gb c3">${g.map(x => `<section><h3>${x.m}모둠 <small>${x.done ? "✓ 확정" : "진행 중"}</small></h3><p>질문 ${x.n}개 · 👍 받은 질문 ${x.lk || 0}개<br>후보 ${x.picks.length}/3</p></section>`).join("")}</div></div>`;
     foot = nextB();
   }
   if(k === "final"){
@@ -874,7 +975,7 @@ function drawHost(){
     <div class="hfoot">${B("qrBig", "QR", "s qs")}<span class="hn qs" style="font-size:clamp(11px,1.8vh,18px);color:var(--muted)">${me.room}기 · ${N}명</span><span class="sp"></span>${foot}<span class="sp"></span>${B("music", musicOn ? "🔊" : "🔇", "s")}${B("new", "처음부터 새로", "s")}${B("out", "나가기", "s")}</div>`;
   document.querySelectorAll("#host .qwgrid,#host .sgrid,#host .gb").forEach((e, i) => e.scrollTop = sc[i] || 0);
   if(!$("pod").hidden && $("pod").dataset.at !== k + ST.start) closePod();
-  fitFocus(); fitAll();
+  fitFocus(); fitAll(); fitCloud(); if(BIG && BIG.at !== k + ST.start) closeBig();
 }
 
 /* ----- 사진 크게 보기: 누른 곳을 가운데로 키움. 끌면 옮기고, 휠이나 두 손가락으로도 키우고 줄임 ----- */
@@ -928,6 +1029,7 @@ document.addEventListener("click", async e => {
   if(act === "ed"){ const x = X.g.items.find(i => i.id === id); ed = { id, text:X.g.edit[id] || x.t }; render(); $("edIn").focus(); return; }
   if(act === "edX"){ ed = null; render(); return; }
   if(act === "edSave"){ const cur = ed, text = $("edIn").value.trim(); if(text.length < 2) return toast("바꾼 질문을 써 주세요"); b.disabled = true; cur.text = text; ed = null; if(!(await moumDo("edit", { id:cur.id, text }))){ ed = cur; render(); } return; }
+  if(act === "like"){ const on = !likeOf(id).on; LK[id] = on; render(); await moumDo("like", { id, on }); if(LK[id] === on) delete LK[id]; render(); return; }
   if(act === "pick"){ b.disabled = true; return moumDo("pick", { id, on:!!b.dataset.on }); }
   if(act === "done"){ b.disabled = true; ed = null; return moumDo("done", { on:!!b.dataset.on }); }
   if(!me || !me.host) return;
@@ -935,7 +1037,7 @@ document.addEventListener("click", async e => {
   if(act === "kit") return ST.act ? toast("활동을 시작한 뒤에는 자료를 바꿀 수 없어요. [처음부터 새로]를 누른 뒤 바꿔 주세요.") : openKit();
   if(act === "qrBig"){ const u = joinUrl(); $("qrBigImg").innerHTML = qrSvg(u); $("qrBigUrl").textContent = u.replace(/&api=.*/, ""); $("qrBigNote").textContent = `${me.room}기 연수 · 모둠과 이름을 넣어요`; $("qrBig").hidden = false; return; }
   if(act === "music"){ musicOn = !musicOn; if(!musicOn) stopMusic(); else if(ws().phase === "run") startMusic(ST); render(); return; }
-  if(act === "go"){ if(id === ST.stage) return; if(live(ws().phase) && !(await ask("아직 시간이 남았어요. 지금 다른 단계로 넘어갈까요?"))) return; stopMusic(); wallOn = false; ALL = null; drawHost.v = 0; X.n = 0; b.disabled = true; if(!(await hostDo("stwGo", { stage:id }))) render(); return; }
+  if(act === "go"){ if(id === ST.stage) return; if(live(ws().phase) && !(await ask("아직 시간이 남았어요. 지금 다른 단계로 넘어갈까요?"))) return; stopMusic(); wallOn = false; ALL = null; PK = { key:"", items:null, sel:[], on:false }; drawHost.v = 0; X.n = 0; b.disabled = true; if(!(await hostDo("stwGo", { stage:id }))) render(); return; }
   if(act === "sec"){ const k = ST.stage; secs[k] = Math.max(60, Math.min(1800, secOf(k) + +id)); render(); return; }
   if(act === "timer"){ acx(); b.disabled = true; wallOn = false; ALL = null; if(id === "start" || id === "end") WL.key = ""; await hostDo("stwTimer", { op:id, sec:id === "start" ? secOf(ST.stage) : 0 }); render(); return; }
   if(act === "again"){ ALL = null; acx(); b.disabled = true; WL.key = ""; return hostDo("stwTimer", { op:"start", sec:60 }); }
@@ -947,17 +1049,25 @@ document.addEventListener("click", async e => {
   if(act === "wallX"){ wallOn = false; render(); return; }
   if(act === "infoV"){ drawHost.v = +id; render(); return; }
   if(act === "info"){ b.disabled = true; drawHost.v = 0; return hostDo("stwInfo", { n:+id }); }
-  if(act === "sortS" || act === "sortNew"){ if(act === "sortNew" && !(await ask("질문을 새로 뽑을까요? 지금까지 나눈 분류는 화면에서 새로 시작해요."))) return; b.disabled = true; SR = null; if(!(await hostDo("stwSortStart"))) render(); return; }
+  if(act === "big") return openBig(b.dataset.s, id.split(","));
+  if(act === "bigDel") return delBig();
+  if(act === "sq") return openSq(+id);
+  if(act === "sqWho") return whoSq(b);
+  if(act === "pk"){ const i = PK.sel.indexOf(id); if(i >= 0) PK.sel.splice(i, 1); else if(PK.sel.length >= 10) return toast("질문은 10개까지 고를 수 있어요"); else PK.sel.push(id); render(); return; }
+  if(act === "sortNew"){ PK = { key:"", items:null, sel:[], on:true }; render(); return; }
+  if(act === "pkX"){ PK.on = false; render(); return; }
+  if(act === "sortS"){ if(SM && !(await ask("고른 질문으로 새로 시작할까요? 지금까지 나눈 분류는 화면에서 비워져요."))) return; b.disabled = true; SR = null; if(await hostDo("stwSortStart", { ids:PK.sel })) PK.on = false; render(); return; }
   if(act === "sortT"){ b.disabled = true; try{ await api("stwSortClose", { open:!SM.open }); }catch(err){ toast(err.message); } return loadSortResult(); }
-  if(act === "new"){ if(!(await ask("처음부터 새로 시작할까요? 들어온 사람 명단과 글, 분류, 모둠 후보가 화면에서 모두 비워져요. 참가자는 모둠과 이름을 다시 넣고 들어와요. 시트의 기록은 남아요."))) return; stopMusic(); SR = null; ALL = null; WL.key = ""; X = {}; return hostDo("stwNew"); }
+  if(act === "new"){ if(!(await ask("처음부터 새로 시작할까요? 들어온 사람 명단과 글, 분류, 모둠 후보가 화면에서 모두 비워져요. 참가자는 모둠과 이름을 다시 넣고 들어와요. 시트의 기록은 남아요."))) return; stopMusic(); SR = null; ALL = null; WL.key = ""; PK = { key:"", items:null, sel:[], on:false }; X = {}; return hostDo("stwNew"); }
 });
 document.addEventListener("input", e => { if(e.target.id === "edIn" && ed) ed.text = e.target.value; });
 $("kitBox").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if(b && KD) kitClick(b); });
-$("kitBox").addEventListener("input", e => { const f = e.target.dataset.f, c = KD && KD.info[+e.target.dataset.i]; if(!f || !c) return; const v = e.target.value;
+$("kitBox").addEventListener("input", e => { if(KD && e.target.dataset.f === "note"){ KD.note = e.target.value; return; } const f = e.target.dataset.f, c = KD && KD.info[+e.target.dataset.i]; if(!f || !c) return; const v = e.target.value;
   if(f === "p") c.p = v.split("\n").map(x => x.trim()).filter(Boolean); else if(f === "list"){ if(e.target.checked) c.list = 1; else delete c.list; } else c[f] = v.trim();
   if(f === "t") e.target.closest("details").querySelector("summary span").textContent = v.trim() || "새 자료"; });
 $("kitBox").addEventListener("toggle", e => { const c = KD && KD.info[+e.target.dataset.i]; if(c) c.open = e.target.open; }, true);
 $("pod").onclick = e => { if(!e.target.closest(".pds")) closePod(); };
+$("big").onclick = e => { if(!e.target.closest(".bin") || e.target.closest(".bx")) closeBig(); };
 $("qrBig").onclick = () => { $("qrBig").hidden = true; };
 $("jGo").onclick = joinPlay; $("hGo").onclick = joinHost;
 document.addEventListener("keydown", e => {
@@ -965,7 +1075,7 @@ document.addEventListener("keydown", e => {
   if(e.target.id === "wIn" && e.key === "Enter"){ e.preventDefault(); add(); }
   if(e.target.id === "jName" && e.key === "Enter"){ e.preventDefault(); joinPlay(); }
   if(e.target.id === "jKey" && e.key === "Enter"){ e.preventDefault(); joinHost(); }
-  if(e.key === "Escape"){ closeZoom(); closePod(); $("qrBig").hidden = true; }
+  if(e.key === "Escape"){ closeZoom(); closePod(); closeBig(); $("qrBig").hidden = true; }
 });
 
 /* ----- 긴박감 음악 — 음원 없이 브라우저에서 만든 소리 (진행자 화면만) ----- */

@@ -230,7 +230,7 @@ function sortAns_(room, id){
  * 그림 보고 질문 쏟아내기(yeonsu.html)와 저장하는 곳이 달라서 서로 섞이지 않아요.
  * 글은 ‘STW 글’ 시트에, 모둠이 바꾸고 고른 질문은 ‘STW 모둠’ 시트에 쌓여요.
  * ===================================================================== */
-const STW_HEAD = ["시각", "기수", "게임", "단계", "모둠", "이름", "참가자ID", "글번호", "글", "활동"];
+const STW_HEAD = ["시각", "기수", "게임", "단계", "모둠", "이름", "참가자ID", "글번호", "글", "활동", "지움"];
 const STW_GHEAD = ["시각", "기수", "게임", "모둠", "후보 1", "후보 2", "후보 3", "확정", "기록(JSON)", "활동"];
 
 function stw_(p, room){
@@ -252,7 +252,7 @@ function stw_(p, room){
         return reply(st0, more);
       }
       const more = {};
-      if(st0.stage === "moum") more.g = stwGroup_(room, st0.game, stwMoum_(p.moum));
+      if(st0.stage === "moum") more.g = stwGroup_(room, st0.game, stwMoum_(p.moum), String(p.uid || ""));
       if(st0.stage === "final") more.groups = stwGroups_(room, st0.game);
       return reply(st0, more);
     }
@@ -307,7 +307,7 @@ function stw_(p, room){
     /* 진행자: 질문 초점 사진과 ‘정보 받기’ 자료 바꾸기. 이 기수에만 쓰이고, 시작한 뒤에는 바꾸지 못함 (kit가 비어 있으면 기본 자료로) */
     case "stwKitSet": {
       need();
-      const kit = p.kit ? JSON.stringify({ pic:String(p.kit.pic || ""), info:Array.isArray(p.kit.info) ? p.kit.info.slice(0, 12) : null }) : "";
+      const kit = p.kit ? JSON.stringify({ pic:String(p.kit.pic || ""), info:Array.isArray(p.kit.info) ? p.kit.info.slice(0, 12) : null, note:String(p.kit.note || "").trim().slice(0, 80) }) : "";
       if(kit.length > 30000) throw new Error("글이 너무 길어요. 설명을 줄여 주세요.");
       return reply(locked(() => {
         const st = stwState_(room);
@@ -328,7 +328,7 @@ function stw_(p, room){
     /* 참가자: 글 올리기 */
     case "stwAdd": {
       const who = stwWho_(p), text = String(p.text || "").trim().slice(0, 200), now = Date.now(), st = st0;
-      if(text.length < 2) throw new Error("내용을 써 주세요.");
+      if(text.length < (st.stage === "see" ? 1 : 2)) throw new Error("내용을 써 주세요.");   /* See는 ‘책’처럼 한 글자도 받음 */
       if(st.pausedAt) throw new Error("진행자가 잠깐 멈췄어요. 다시 시작하면 써 주세요.");
       if(p.stage !== st.stage || !STW_SEC[st.stage] || !st.start || now < st.start - 1000 || now > st.start + st.sec * 1000 + 4000) throw new Error("지금은 글을 올리는 시간이 아니에요.");
       const it = { id:"q" + Utilities.getUuid().slice(0, 8), u:who.uid, nm:who.name, m:who.moum, t:text };
@@ -348,22 +348,39 @@ function stw_(p, room){
       const who = stwWho_(p);
       return reply(st0, { mine:STW_SEC[p.stage] ? stwItems_(room, st0.game, p.stage).filter(x => x.u === who.uid).map(x => x.t) : [] });
     }
-    /* 단계에 올라온 전체 글 (이름은 보내지 않음) */
+    /* 단계에 올라온 전체 글 (이름과 글번호는 진행자에게만 보냄) */
     case "stwWall": {
       if(!STW_SEC[p.stage]) throw new Error("없는 단계예요.");
-      return reply(st0, { stage:p.stage, items:stwItems_(room, st0.game, p.stage).map(x => ({ t:x.t, m:x.m })) });
+      return reply(st0, { stage:p.stage, items:stwItems_(room, st0.game, p.stage).map(x => host ? { t:x.t, m:x.m, id:x.id, nm:x.nm } : { t:x.t, m:x.m }) });
+    }
+    /* 진행자: 글 지우기 — 화면과 순위, 분류, 모둠 활동에서 빠짐. 시트의 줄은 남기고 K열에 ‘지움’이라고 적음 */
+    case "stwDel": {
+      need(); if(!STW_SEC[p.stage]) throw new Error("없는 단계예요.");
+      const ids = (Array.isArray(p.ids) ? p.ids : []).map(String).slice(0, 300);
+      locked(() => {
+        const o = stwLoad_(room, st0.game, p.stage, stwRange_());
+        stwRange_().forEach(m => { const left = o[m].filter(x => ids.indexOf(x.id) < 0); if(left.length !== o[m].length) cache.put(stwKey_(room, st0.game, p.stage, m), JSON.stringify(left), CACHE_SEC); });
+      });
+      const sh = book_().getSheetByName("STW 글");
+      if(sh && sh.getLastRow() >= 2){
+        if(!sh.getRange(1, 11).getValue()) sh.getRange(1, 11).setValue("지움");
+        sh.getRange(2, 8, sh.getLastRow() - 1, 1).getValues().forEach((r, i) => { if(ids.indexOf(String(r[0])) >= 0) sh.getRange(i + 2, 11).setValue("지움"); });
+      }
+      return reply(st0);
     }
 
     /* 진행자: 글을 많이 쓴 사람 3위까지 (단계마다, 세 단계 합계) */
     case "stwTop": need(); return reply(st0, { top:stwTop_(room, st0.game) });
 
-    /* 분류하기 — Wonder 질문 가운데 10개를 뽑음 */
+    /* 분류하기 — 진행자가 고른 질문(ids)으로. 고르지 않았으면 Wonder 질문 가운데 10개를 무작위로 뽑음 */
     case "stwSortStart": {
       need();
-      const seen = {}, pool = [];
-      stwItems_(room, st0.game, "wonder").forEach(x => { const k = x.t.replace(/\s+/g, "").replace(/[?？.!]+$/, ""); if(k && !seen[k]){ seen[k] = 1; pool.push({ t:x.t }); } });
-      if(pool.length < 2) throw new Error("분류할 질문이 너무 적어요.");
-      for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)), x = pool[i]; pool[i] = pool[j]; pool[j] = x; }
+      const seen = {}, pool = [], ids = (Array.isArray(p.ids) ? p.ids : []).map(String).slice(0, SORT_N);
+      let src = stwItems_(room, st0.game, "wonder");
+      if(ids.length) src = ids.map(id => src.filter(x => x.id === id)[0]).filter(Boolean);
+      src.forEach(x => { const k = x.t.replace(/\s+/g, "").replace(/[?？.!]+$/, ""); if(k && !seen[k]){ seen[k] = 1; pool.push({ t:x.t }); } });
+      if(pool.length < (ids.length ? 1 : 2)) throw new Error("분류할 질문이 너무 적어요.");
+      if(!ids.length) for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)), x = pool[i]; pool[i] = pool[j]; pool[j] = x; }
       const items = pool.slice(0, SORT_N), id = String(Date.now());
       sheet_("분류세트", ["시각", "기수", "분류번호", "게임", "질문(JSON)"]).appendRow([new Date(), room + "기", id, "STW" + st0.game, JSON.stringify(items)]);
       cache.put("ysi:" + id, JSON.stringify(items), CACHE_SEC);
@@ -376,7 +393,7 @@ function stw_(p, room){
       if(!m || String(p.id) !== m.id) throw new Error("분류 활동이 바뀌었어요. 화면을 새로 고쳐 주세요.");
       if(!m.open) throw new Error("분류가 마감됐어요.");
       Object.keys(src).forEach(k => { if(/^\d+$/.test(k) && +k < m.n && (src[k] === "o" || src[k] === "c")) a[k] = src[k]; });
-      locked(() => { const all = sortAns_(room, m.id); all[who.uid] = { name:who.name, a }; cache.put("ysa:" + room + ":" + m.id, JSON.stringify(all), CACHE_SEC); });
+      locked(() => { const all = sortAns_(room, m.id); all[who.uid] = { name:who.name, m:who.moum, a }; cache.put("ysa:" + room + ":" + m.id, JSON.stringify(all), CACHE_SEC); });
       try{ sheet_("분류", ["시각", "기수", "분류번호", "이름", "참가자ID", "답(JSON)"]).appendRow([new Date(), room + "기", m.id, stwCell_(who.name), who.uid, JSON.stringify(a)]); }catch(err){ console.error(err); }
       return { ok:true, now:Date.now() };
     }
@@ -391,25 +408,40 @@ function stw_(p, room){
       return reply(st0, { items, res, n:Object.keys(all).length });
     }
 
-    /* 모둠 화면 — 질문 바꾸기(edit) · 후보 고르기(pick) · 확정(done) */
+    /* 진행자가 [이름 보기]를 눌렀을 때만: 이 질문을 개방형(o)·폐쇄형(c)으로 고른 사람 */
+    case "stwSortWho": {
+      need(); const m = stwSort_(room), who = { o:[], c:[] }, all = m ? sortAns_(room, m.id) : {};
+      Object.keys(all).forEach(u => { const v = (all[u].a || {})[p.i]; if(who[v]) who[v].push({ nm:all[u].name, m:all[u].m || 0 }); });
+      return reply(st0, { who });
+    }
+
+    /* 모둠 화면 — 👍(like, 개수 제한 없음) · 다듬기(edit) · 후보 3개 고르기(pick) · 확정(done) */
     case "stwMoum": {
       const who = stwWho_(p);
       if(st0.stage !== "moum") throw new Error("지금은 모둠 질문을 고치는 시간이 아니에요.");
       return locked(() => {
         const items = stwOf_(room, st0.game, "wonder", who.moum), g = stwG_(room, st0.game, who.moum), id = String(p.id || "");
         const has = items.some(x => x.id === id);
+        g.pick = g.pick.filter(i => items.some(x => x.id === i));
         if(p.op === "done"){ if(p.on && !g.pick.length) throw new Error("후보 질문을 먼저 골라 주세요."); g.done = !!p.on; }
         else {
           if(g.done) throw new Error("이미 확정했어요. [다시 고치기]를 누르면 바꿀 수 있어요.");
           if(!has) throw new Error("질문을 찾을 수 없어요.");
           if(p.op === "edit"){ const t = String(p.text || "").trim().slice(0, 200), o = items.filter(x => x.id === id)[0].t; if(t && t !== o) g.edit[id] = t; else delete g.edit[id]; }
+          else if(p.op === "like"){
+            /* 여러 명이 잇달아 누르므로 시트에는 적지 않고, 다듬거나 고를 때 함께 적음 */
+            const L = g.like = g.like || {}, a = (L[id] || []).filter(u => u !== who.uid); if(p.on) a.push(who.uid);
+            if(a.length) L[id] = a; else delete L[id];
+            cache.put(stwGKey_(room, st0.game, who.moum), JSON.stringify(g), CACHE_SEC);
+            return reply(st0, { g:stwGView_(items, g, who.uid) });
+          }
           else if(p.op === "pick"){
             g.pick = g.pick.filter(x => x !== id);
             if(p.on){ if(g.pick.length >= 3) throw new Error("후보는 3개까지 고를 수 있어요. 하나를 빼고 골라 주세요."); g.pick.push(id); }
           }
         }
         stwGSave_(room, st0.game, who.moum, g, items);
-        return reply(st0, { g:{ items:items.map(x => ({ id:x.id, nm:x.nm, t:x.t })), edit:g.edit, pick:g.pick, done:g.done } });
+        return reply(st0, { g:stwGView_(items, g, who.uid) });
       });
     }
   }
@@ -498,8 +530,8 @@ function stwLoad_(room, game, stage, moums){
   moums.forEach(m => { const v = hit[stwKey_(room, game, stage, m)]; if(v){ out[m] = JSON.parse(v); } else { out[m] = []; miss.push(m); } });
   if(miss.length){
     const sh = book_().getSheetByName("STW 글");
-    if(sh && sh.getLastRow() >= 2) sh.getRange(2, 1, sh.getLastRow() - 1, 9).getValues().forEach(r => {
-      if(String(r[1]) !== room + "기" || String(r[2]) !== String(game) || String(r[3]) !== stage || miss.indexOf(+r[4]) < 0) return;
+    if(sh && sh.getLastRow() >= 2) sh.getRange(2, 1, sh.getLastRow() - 1, 11).getValues().forEach(r => {
+      if(r[10] === "지움" || String(r[1]) !== room + "기" || String(r[2]) !== String(game) || String(r[3]) !== stage || miss.indexOf(+r[4]) < 0) return;
       out[+r[4]].push({ id:String(r[7]), u:String(r[6]), nm:String(r[5]), m:+r[4], t:String(r[8]) });
     });
   }
@@ -558,13 +590,16 @@ function stwGSave_(room, game, m, g, items){
 function stwPicks_(g, items){
   return g.pick.map(id => { const x = items.filter(i => i.id === id)[0]; return x ? (g.edit[id] ? { t:g.edit[id], o:x.t } : { t:x.t }) : null; }).filter(Boolean);
 }
-function stwGroup_(room, game, m){
-  const items = stwOf_(room, game, "wonder", m), g = stwG_(room, game, m);
-  return { items:items.map(x => ({ id:x.id, nm:x.nm, t:x.t })), edit:g.edit, pick:g.pick, done:g.done };
+/* 모둠 화면에 보낼 것 — 👍는 개수(lk)와 내가 누른 것(my)만 보내고, 누가 눌렀는지는 보내지 않음 */
+function stwGView_(items, g, uid){
+  const has = {}, L = g.like || {}, lk = {}; items.forEach(x => { has[x.id] = 1; });
+  Object.keys(L).forEach(id => { if(has[id]) lk[id] = L[id].length; });
+  return { items:items.map(x => ({ id:x.id, nm:x.nm, t:x.t })), edit:g.edit, pick:g.pick.filter(id => has[id]), done:g.done, lk, my:Object.keys(lk).filter(id => L[id].indexOf(uid) >= 0) };
 }
+function stwGroup_(room, game, m, uid){ return stwGView_(stwOf_(room, game, "wonder", m), stwG_(room, game, m), uid); }
 function stwGroups_(room, game){
   const o = stwLoad_(room, game, "wonder", stwRange_());
-  return stwRange_().map(m => { const g = stwG_(room, game, m); return { m, n:o[m].length, e:Object.keys(g.edit).length, done:g.done, picks:stwPicks_(g, o[m]) }; });
+  return stwRange_().map(m => { const g = stwG_(room, game, m); return { m, n:o[m].length, e:Object.keys(g.edit).length, lk:o[m].filter(x => (g.like || {})[x.id]).length, done:g.done, picks:stwPicks_(g, o[m]) }; });
 }
 
 /* 연수 기수 — 숫자만 (‘3기’라고 써도 3) */
